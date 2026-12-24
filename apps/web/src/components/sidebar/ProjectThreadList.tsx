@@ -26,6 +26,7 @@ import { writeThreadDrag } from "./threadDrag";
 
 const COLLAPSED_PROJECTS_KEY = "t3code:sidebar-collapsed-projects";
 const CollapsedProjects = Schema.Array(Schema.String);
+const PROJECT_DRAG_TYPE = "application/x-t3-project-folder";
 
 function StatusMark({ thread }: { thread: EnvironmentThreadShell }) {
   const gt = useGT();
@@ -75,16 +76,39 @@ function Section(props: {
   open: boolean;
   onToggle: () => void;
   action?: ReactNode;
+  onContextMenu?: ((event: ReactMouseEvent) => void) | undefined;
+  onDragProject?: ((dragging: boolean) => void) | undefined;
+  onDropProject?: (() => void) | undefined;
   children: ReactNode;
 }) {
   return (
-    <li className="list-none">
+    <li className="mt-4 list-none first:mt-0">
       <div className="group/section flex items-center gap-1">
         <button
           type="button"
           aria-expanded={props.open}
           onClick={props.onToggle}
-          className="flex h-7 min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md px-1.5 text-left text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          onContextMenu={props.onContextMenu}
+          draggable={!!props.onDragProject}
+          onDragStart={(event) => {
+            event.dataTransfer.setData(PROJECT_DRAG_TYPE, "");
+            event.dataTransfer.effectAllowed = "move";
+            props.onDragProject?.(true);
+          }}
+          onDragEnd={() => props.onDragProject?.(false)}
+          onDragOver={(event) => {
+            if (!props.onDropProject || !event.dataTransfer.types.includes(PROJECT_DRAG_TYPE))
+              return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+          }}
+          onDrop={(event) => {
+            if (!props.onDropProject || !event.dataTransfer.types.includes(PROJECT_DRAG_TYPE))
+              return;
+            event.preventDefault();
+            props.onDropProject();
+          }}
+          className="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <ChevronRightIcon
             aria-hidden
@@ -95,7 +119,7 @@ function Section(props: {
         </button>
         {props.action}
       </div>
-      {props.open ? <ul className="flex flex-col gap-px pb-1">{props.children}</ul> : null}
+      {props.open ? <ul className="flex flex-col gap-1 pt-1">{props.children}</ul> : null}
     </li>
   );
 }
@@ -122,6 +146,13 @@ export function ProjectThreadList(props: {
     position: { x: number; y: number },
     source: ContextMenuSource,
   ) => void;
+  onProjectContextMenu: (
+    group: SidebarProjectSnapshot,
+    position: { x: number; y: number },
+    source: ContextMenuSource,
+  ) => void;
+  onDragProject: (projectKey: string | null) => void;
+  onDropProject: (group: SidebarProjectSnapshot) => void;
 }) {
   const gt = useGT();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
@@ -148,7 +179,7 @@ export function ProjectThreadList(props: {
           onClick={() => props.onOpen(ref)}
           onContextMenu={openMenu}
           className={cn(
-            "group/chat flex h-8 w-full cursor-pointer items-center gap-2 rounded-md pr-2 pl-6 text-left text-sm hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "group/chat flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg pr-3 pl-7 text-left text-base hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             key === props.routeThreadKey ? "bg-accent text-foreground" : "text-foreground/75",
           )}
         >
@@ -190,6 +221,16 @@ export function ProjectThreadList(props: {
             label={group.displayName}
             count={chats.length}
             open={open}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              props.onProjectContextMenu(
+                group,
+                { x: event.clientX, y: event.clientY },
+                contextMenuSourceOf(event),
+              );
+            }}
+            onDragProject={(dragging) => props.onDragProject(dragging ? group.projectKey : null)}
+            onDropProject={() => props.onDropProject(group)}
             onToggle={() =>
               setCollapsed((keys) =>
                 open ? [...keys, group.projectKey] : keys.filter((key) => key !== group.projectKey),

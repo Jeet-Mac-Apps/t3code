@@ -5,8 +5,6 @@ import {
 import type { ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
 
 import { useGT } from "gt-react";
-import { SlidersHorizontalIcon } from "lucide-react";
-
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ComposerControl, type ComposerControlSize } from "./ComposerControl";
 import { useComposerMenuProps } from "./composerEventScope";
@@ -20,15 +18,18 @@ const GREEN = "#22c55e";
 const RED = "#ef4444";
 const ORANGE = "#f97316";
 const YELLOW = "#eab308";
+const DEEP_ORANGE = "#c2410c";
 
 const FAMILIES = ["haiku", "sonnet", "opus"] as const;
 type Family = (typeof FAMILIES)[number];
 
-/** Max and Ultracode are deliberately not offered. */
-const LEVEL_COLORS: Record<Family, Readonly<Record<string, string>>> = {
-  haiku: { low: GREEN, medium: RED, high: ORANGE },
-  sonnet: { low: GREEN, medium: RED, high: ORANGE },
-  opus: { low: GREEN, medium: RED, high: YELLOW, xhigh: ORANGE },
+const FAMILY_COLORS: Record<Family, string> = { haiku: GREEN, sonnet: YELLOW, opus: RED };
+const EFFORT_COLORS: Readonly<Record<string, string>> = {
+  low: GREEN,
+  medium: YELLOW,
+  high: ORANGE,
+  xhigh: DEEP_ORANGE,
+  max: RED,
 };
 const LEVEL_LABELS: Record<string, string> = {
   low: "Low",
@@ -68,10 +69,12 @@ function ThinkingSlider(props: { traits: TraitsSelectionInput; family: Family })
   const traits = useTraitsSelection(props.traits);
   const descriptor = traits.selectDescriptors.find(isReasoningControl);
   if (!descriptor) return null;
-  const colors = LEVEL_COLORS[props.family];
   const stops = selectableProviderOptionChoices(descriptor).flatMap((option) => {
-    const color = colors[option.id];
-    return color ? [{ id: option.id, label: LEVEL_LABELS[option.id] ?? option.label, color }] : [];
+    const color = EFFORT_COLORS[option.id];
+    // Max and Ultracode are deliberately not offered.
+    return color && option.id !== "max"
+      ? [{ id: option.id, label: LEVEL_LABELS[option.id] ?? option.label, color }]
+      : [];
   });
   if (stops.length === 0) return null;
   return (
@@ -85,6 +88,24 @@ function ThinkingSlider(props: { traits: TraitsSelectionInput; family: Family })
       onChange={(value) => traits.changeSelect(descriptor, value)}
     />
   );
+}
+
+function Dot(props: { color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="size-2.5 shrink-0 rounded-full"
+      style={{ backgroundColor: props.color }}
+    />
+  );
+}
+
+function EffortDot(props: { traits: TraitsSelectionInput }) {
+  const traits = useTraitsSelection(props.traits);
+  const descriptor = traits.selectDescriptors.find(isReasoningControl);
+  const value = descriptor ? traits.selectValue(descriptor) : undefined;
+  const color = value ? EFFORT_COLORS[value] : undefined;
+  return color ? <Dot color={color} /> : null;
 }
 
 export function ClaudeSliderPicker(props: {
@@ -122,7 +143,10 @@ export function ClaudeSliderPicker(props: {
           />
         }
       >
-        <SlidersHorizontalIcon aria-hidden="true" />
+        <span className="flex items-center gap-1">
+          <Dot color={FAMILY_COLORS[family]} />
+          {props.traits ? <EffortDot traits={props.traits} /> : null}
+        </span>
         <span className="sr-only">{name}</span>
       </PopoverTrigger>
       <PopoverPopup

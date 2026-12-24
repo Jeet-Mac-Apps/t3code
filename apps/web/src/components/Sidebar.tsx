@@ -152,7 +152,7 @@ import { registerAdvanceToNextThread } from "../advanceToNextThread";
 import { registerSettleAndAdvance, registerSnoozeAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
 import { readNewThreadProjectRef } from "../lib/newThreadProject";
-import { useClientSettings } from "../hooks/useSettings";
+import { useClientSettings, useUpdatePrimarySettings } from "../hooks/useSettings";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import {
@@ -1106,6 +1106,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   });
   const boringSidebarEnabled = useClientSettings((settings) => settings.boringSidebarEnabled);
+  const updateSettings = useUpdatePrimarySettings();
   const manualProjectOrder = useClientSettings(
     (settings) => settings.sidebarProjectSortOrder === "manual",
   );
@@ -1411,6 +1412,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       : projectGroups.find((group) => group.projectKey === draggedProjectKey);
   const dropProject = useStableCallback((target: SidebarProjectSnapshot) => {
     if (!draggedProject) return;
+    // A hand-placed order only shows when the sidebar sorts manually.
+    if (!manualProjectOrder) updateSettings({ sidebarProjectSortOrder: "manual" });
     useUiStateStore
       .getState()
       .reorderProjects(
@@ -4044,6 +4047,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 onContextMenu={(ref, position, source) =>
                   handleThreadContextMenu(ref, position, source, true)
                 }
+                onProjectContextMenu={handleProjectFolderContextMenu}
+                onDragProject={setDraggedProjectKey}
+                onDropProject={dropProject}
               />
             </>
           ) : null}
