@@ -448,9 +448,9 @@ export const ChatHeader = memo(function ChatHeader({
       </WorkspaceBreadcrumb>
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
       <div className="ms-auto flex shrink-0 items-center gap-2">
-        <UpdateButton />
         <HeaderUsage environmentId={activeThreadEnvironmentId} />
         <PerformanceButton environmentId={activeThreadEnvironmentId} />
+        <UpdateButton />
       </div>
     </div>
   );
