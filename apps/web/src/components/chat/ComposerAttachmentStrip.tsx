@@ -538,7 +538,7 @@ export function ComposerAttachmentFileList({
   const locale = useFormattingLocale();
   const uploadsByImageId = useAttachmentUploadStore((state) => state.uploadsByImageId);
   return (
-    <div className="mb-3 flex flex-col gap-1">
+    <div className="mb-3 flex flex-wrap gap-2">
       {files.map((file) => {
         const fileCanUpload =
           supportsAttachmentUploads &&
@@ -549,7 +549,7 @@ export function ComposerAttachmentFileList({
         return (
           <div
             key={file.id}
-            className="flex min-w-0 items-center gap-2 py-1 text-sm text-foreground"
+            className="flex min-w-0 max-w-64 items-center gap-2 rounded-lg border border-border py-1 ps-2.5 pe-1 text-sm text-foreground"
           >
             <PierreEntryIcon pathValue={file.name} kind="file" theme={resolvedTheme} />
             <button

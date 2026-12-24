@@ -296,6 +296,7 @@ import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { FileLinkOpenerContext } from "../files/fileLinkOpener";
 import { openFileLinkFromChat } from "../files/FilePreviewDialog";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
+import { ScribeMicButton } from "./ScribeMicButton";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
 import { getComposerPromptInjectionState, getComposerReasoningStep } from "./composerProviderState";
@@ -325,7 +326,6 @@ import { ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react"
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import { openAssistantCitation, sideChatParentId } from "../../lib/assistantCitationNavigation";
-import { MicIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { closeOpenPopups } from "../ui/open-popups";
 import { Spinner } from "../ui/spinner";
@@ -971,22 +971,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const prompt = composerDraft.prompt;
   const composerImages = attachmentDraft.images;
   const composerFiles = attachmentDraft.files;
-  const inlineFileIdSet = (() => {
-    if (questionAttachmentTarget || composerFiles.length === 0) return new Set<string>();
-    const contextIds = new Set(collectInlineContextIds(prompt));
-    return new Set(
-      composerFiles
-        .filter((file) => contextIds.has(toKindScopedComposerContextId("file", file.id)))
-        .map((file) => file.id),
-    );
-  })();
   const composerVideos = composerFiles.filter((file) =>
     isPreviewableComposerVideo(file, environmentId),
   );
   const composerOtherFiles = composerOtherFilesForPresentation(
     composerFiles,
     environmentId,
-    inlineFileIdSet,
+    // Every file is previewed above the text, whether or not the text marks its place.
+    new Set<string>(),
   );
   const composerTerminalContexts = composerDraft.terminalContexts;
   const composerPreviewAnnotations = composerDraft.previewAnnotations;
@@ -2595,19 +2587,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   // The desktop app dictates through Scribe, which types into whichever field has focus.
   const scribeButton =
     typeof window !== "undefined" && window.desktopBridge ? (
-      <Button
-        type="button"
-        variant="ghost-muted"
-        size="icon-sm"
-        aria-label={gt`Dictate with Scribe`}
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={() => {
-          composerEditorRef.current?.focusAtEnd();
-          void window.desktopBridge?.openExternal("scribe://toggle");
-        }}
-      >
-        <MicIcon />
-      </Button>
+      <ScribeMicButton onStart={() => composerEditorRef.current?.focusAtEnd()} />
     ) : null;
   const speechControls = scribeButton ? (
     scribeButton

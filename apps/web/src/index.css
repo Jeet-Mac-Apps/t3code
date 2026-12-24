@@ -3020,10 +3020,37 @@ code {
 }
 
 /* The composer is joined to the bottom edge, so its lower corners are square. */
-[data-chat-composer-overlay] [data-slot="composer-host"],
-[data-chat-composer-overlay] [data-slot="composer-host"]::after,
-[data-chat-composer-overlay] [data-slot="composer-shell"]::before,
-[data-chat-composer-overlay] [data-slot="composer-host"] > * {
+:is([data-chat-composer-overlay]:not([data-draft-hero])) [data-slot="composer-host"],
+:is([data-chat-composer-overlay]:not([data-draft-hero])) [data-slot="composer-host"]::after,
+:is([data-chat-composer-overlay]:not([data-draft-hero])) [data-slot="composer-shell"]::before,
+:is([data-chat-composer-overlay]:not([data-draft-hero])) [data-slot="composer-host"] > * {
   border-end-start-radius: 0 !important;
   border-end-end-radius: 0 !important;
+}
+
+/* A new chat shows where it will run right under the project name. */
+[data-draft-hero] [data-slot="composer-shell"] {
+  display: flex;
+  flex-direction: column;
+}
+
+[data-draft-hero] [data-slot="composer-shell"] > :has([data-slot="composer-context-strip"]) {
+  order: -1;
+  margin-bottom: 0.5rem;
+}
+
+/* Attachments are previewed above the text; in the text each is only a marker of its place. */
+[data-context-kind="image"] > *,
+[data-context-kind="video"] > *,
+[data-context-kind="file"] > * {
+  max-width: 1.15rem;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+[data-context-kind="file"] *,
+[data-context-kind="image"] *,
+[data-context-kind="video"] * {
+  text-overflow: clip;
 }

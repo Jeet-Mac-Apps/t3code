@@ -108,7 +108,7 @@ function ProcessList({ environmentId }: { environmentId: EnvironmentId }) {
               onClick={() =>
                 void signalProcess({
                   environmentId,
-                  input: { pid: entry.pid, startTimeMs: entry.startTimeMs, signal: "SIGINT" },
+                  input: { pid: entry.pid, startTimeMs: entry.startTimeMs, signal: "SIGKILL" },
                 }).then(refresh)
               }
             >
@@ -161,6 +161,9 @@ export function PerformanceButton({ environmentId }: { environmentId: Environmen
             <LeafIcon />
             {saving ? gt`Power saving is on` : gt`Turn on power saving`}
           </Button>
+          <p className="px-1 text-muted-foreground">
+            {gt`Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.`}
+          </p>
           {open ? <ProcessList environmentId={environmentId} /> : null}
         </div>
       </PopoverPopup>

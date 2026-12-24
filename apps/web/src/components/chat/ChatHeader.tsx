@@ -310,7 +310,7 @@ export const ChatHeader = memo(function ChatHeader({
       ref={breadcrumbContainerRef}
       className={cn(
         "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
-        rightPanelOpen ? "pr-10" : "pr-24",
+        rightPanelOpen ? "pr-10" : "pr-1",
       )}
       onContextMenu={handleHeaderContextMenu}
     >
@@ -318,7 +318,7 @@ export const ChatHeader = memo(function ChatHeader({
         <Button
           variant="ghost-muted"
           size="icon-xs"
-          className="shrink-0 [-webkit-app-region:no-drag]"
+          className="-ms-2 me-1 shrink-0 [-webkit-app-region:no-drag]"
           aria-label={gt`New chat`}
           onClick={() =>
             void handleNewThread(scopeProjectRef(activeThreadEnvironmentId, activeProject.id))
@@ -447,9 +447,11 @@ export const ChatHeader = memo(function ChatHeader({
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
-      <HeaderUsage environmentId={activeThreadEnvironmentId} />
-      <PerformanceButton environmentId={activeThreadEnvironmentId} />
-      <UpdateButton />
+      <div className="ms-auto flex shrink-0 items-center gap-2">
+        <PerformanceButton environmentId={activeThreadEnvironmentId} />
+        <UpdateButton />
+        <HeaderUsage environmentId={activeThreadEnvironmentId} />
+      </div>
     </div>
   );
 });

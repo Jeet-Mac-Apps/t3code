@@ -10,6 +10,9 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- one short-lived question to a local CLI
+import * as NodeChildProcess from "node:child_process";
+
 import * as Electron from "electron";
 
 // Remote editor deep links and local editor file links must reach the OS handler.
@@ -32,8 +35,21 @@ const isAppLaunchUrl = (url: URL) =>
   url.hash.length === 0 &&
   [...url.searchParams.keys()].join() === "text";
 
-// The composer's mic button. Only the toggle link, which neither returns nor takes text.
-const isScribeToggleUrl = (url: URL) => url.href === "scribe://toggle";
+// The composer's mic button. Neither command returns or takes text, only whether Scribe listens.
+const SCRIBE_COMMANDS = new Map([
+  ["scribe://toggle", "toggle"],
+  ["scribe://status", "status"],
+]);
+
+const askScribe = (command: string) =>
+  new Promise<boolean>((resolve) => {
+    NodeChildProcess.execFile(
+      `${process.env.HOME}/.local/bin/scribe`,
+      [command],
+      { timeout: 3000 },
+      (_error, stdout) => resolve(/"phase"\s*:\s*"listening"/.test(String(stdout))),
+    );
+  });
 
 // Zed embeds [user@]host in the path; reject passwords and ports there.
 const ZED_SSH_PATHNAME = /^\/(?:[^/@:]+@)?[^/@:]+\/.*$/;
@@ -65,7 +81,6 @@ export function parseSafeExternalUrl(rawUrl: unknown): Option.Option<string> {
     const url = new URL(rawUrl);
     return SAFE_WEB_PROTOCOLS.has(url.protocol) ||
       isAppLaunchUrl(url) ||
-      isScribeToggleUrl(url) ||
       isRemoteEditorUrl(url) ||
       isLocalEditorFileUrl(url)
       ? Option.some(url.href)
@@ -94,6 +109,8 @@ export class ElectronShell extends Context.Service<
 /** @public */
 export const make = ElectronShell.of({
   openExternal: Effect.fn("ElectronShell.openExternal")(function (rawUrl) {
+    const scribe = typeof rawUrl === "string" ? SCRIBE_COMMANDS.get(rawUrl) : undefined;
+    if (scribe) return Effect.promise(() => askScribe(scribe));
     if (rawUrl === UPDATE_URL) {
       return Effect.promise(() =>
         Electron.shell.openPath(updateScriptPath()).then(

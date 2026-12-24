@@ -809,6 +809,7 @@ function ComposerContextReferenceNodeView({ node, editor, getPos, deleteNode }: 
     <NodeViewWrapper
       as="span"
       className={CHIP_NODE_SELECTION_CLASS_NAME}
+      data-context-kind={node.attrs.kind as string}
       onKeyDown={(event: ReactKeyboardEvent<HTMLElement>) => {
         // Paste and drop still add chips while dictation makes the editor read-only; a focused chip removes itself.
         if (
