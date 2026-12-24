@@ -20,14 +20,14 @@ function Meter(props: { label: string; percent: number; resetsAt: string | undef
   const detail = at ? gt`${{ used }}% used, resets ${{ at }}` : gt`${{ used }}% used`;
   return (
     <span
-      className="group/meter flex items-center justify-end gap-1.5"
+      className="flex items-center justify-end gap-1.5"
       role="meter"
       aria-label={props.label}
       aria-valuenow={used}
       aria-valuetext={detail}
     >
       {at ? (
-        <span className="text-muted-foreground opacity-0 transition-opacity duration-300 group-hover/meter:opacity-100">
+        <span className="text-muted-foreground opacity-0 transition-opacity duration-300 group-hover/usage:opacity-100">
           {at}
         </span>
       ) : null}
@@ -60,7 +60,7 @@ export function HeaderUsage(props: { environmentId: EnvironmentId }) {
   const weekly = pick("weekly");
   if (!session && !weekly) return null;
   return (
-    <div className="flex shrink-0 flex-col justify-center gap-1 text-3xs leading-3 [-webkit-app-region:no-drag]">
+    <div className="group/usage flex shrink-0 flex-col justify-center gap-1 text-3xs leading-3 [-webkit-app-region:no-drag]">
       {session ? (
         <Meter label={gt`5h`} percent={session.usedPercent} resetsAt={session.resetsAt} />
       ) : null}

@@ -42,13 +42,21 @@ export function ContextMeter() {
           />
         }
       >
-        <span
-          className="flex size-7 items-center justify-center rounded-full"
-          style={{ background: `conic-gradient(${color} ${percent}%, #5b9dff33 0)` }}
-        >
-          <span className="flex size-5.5 items-center justify-center rounded-full bg-background text-3xs tabular-nums">
-            {percent}
-          </span>
+        {/* Only the ring is painted, so the composer's own glass shows behind the number. */}
+        <span className="relative flex size-7 items-center justify-center text-3xs tabular-nums">
+          <svg viewBox="0 0 28 28" className="absolute inset-0 -rotate-90" fill="none" aria-hidden>
+            <circle cx="14" cy="14" r="12.5" stroke={`${BLUE}33`} strokeWidth="3" />
+            <circle
+              cx="14"
+              cy="14"
+              r="12.5"
+              stroke={color}
+              strokeWidth="3"
+              pathLength="100"
+              strokeDasharray={`${percent} 100`}
+            />
+          </svg>
+          {percent}
         </span>
       </PopoverTrigger>
       <PopoverPopup side="top" align="start">
