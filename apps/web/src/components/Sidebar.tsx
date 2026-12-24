@@ -1,4 +1,5 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { ProjectThreadList } from "./sidebar/ProjectThreadList";
 import { type M, msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
 import { attachSidebarTree } from "../lib/sidebarTree";
@@ -503,6 +504,9 @@ function deriveSidebarReorderKeys(input: {
 function scrollSidebarToTop(content: HTMLElement | null) {
   content?.closest("[data-slot=scroll-area-viewport]")?.scrollTo({ top: 0 });
 }
+
+/** One section per project replaces the flat sortable list, which stays unrendered below. */
+const PROJECT_GROUPED_LIST: boolean = true;
 
 function threadShellKey(thread: Pick<SidebarThreadSummary, "environmentId" | "id">): string {
   return scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
@@ -1489,12 +1493,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     searchableThreads,
     settledVisibleCount,
     settledCount,
-    olderSettledShelf,
-    olderSettledFailed,
-    hiddenSettledCount,
-    showMoreSettled,
     settledShelfExpanded,
     toggleSettledShelf,
+    hiddenSettledCount,
+    showMoreSettled,
     snoozedShelfExpanded,
     toggleSnoozedShelf,
     workingShelfExpanded,
@@ -2575,10 +2577,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       items.push({ kind: "marker", marker: "snoozed-header" });
       items.push(...rowsOf(visibleSnoozedThreads, "snoozed"));
     }
-    items.push({ kind: "marker", marker: "settled-header" });
-    const settledRows = rowsOf(renderedSettledThreads, "settled");
-    items.push({ kind: "marker", marker: "settled-placeholder" });
-    items.push(...settledRows);
     return items;
   })();
   // Preserve the list while streamed updates leave order unchanged to retain row memoization.
@@ -4011,6 +4009,45 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             </div>
           ) : null}
           {showThreadList ? (
+            <>
+              <ul className="flex flex-col gap-px">
+                <SidebarDraftBlock
+                  draftIds={draftIds}
+                  routeDraftComposer={routeDraftComposer}
+                  terminalLabels={draftTerminalLabels}
+                  jumpLabelByDraftId={draftJumpLabelById}
+                  projectByKey={projectByKey}
+                  projectIconFallbacksByKey={projectIconFallbacksByKey}
+                  projectDisplayNameByKey={projectDisplayNameByKey}
+                  routeDraftId={routeDraftIdForRows}
+                  layout={rowLayout}
+                  onNavigateToDraft={navigateToDraft}
+                  onDraftContextMenu={handleDraftContextMenu}
+                  onFileDropDraft={handleFileDrop}
+                />
+              </ul>
+              <ProjectThreadList
+                projectGroups={projectGroups}
+                threads={[...pinnedThreads, ...activeThreads, ...workingThreads, ...snoozedThreads]}
+                settledThreads={renderedSettledThreads}
+                settledCount={settledCount}
+                settledExpanded={settledShelfExpanded}
+                onToggleSettled={toggleSettledShelf}
+                hiddenSettledCount={hiddenSettledCount}
+                onShowMoreSettled={showMoreSettled}
+                workingExpanded={workingShelfExpanded}
+                onToggleWorking={toggleWorkingShelf}
+                routeThreadKey={routeRowThreadKey}
+                scoped={scopedProjectKeys !== null}
+                onOpen={navigateToThread}
+                onNewThread={(ref) => void handleNewThread(ref)}
+                onContextMenu={(ref, position, source) =>
+                  handleThreadContextMenu(ref, position, source, true)
+                }
+              />
+            </>
+          ) : null}
+          {showThreadList && !PROJECT_GROUPED_LIST ? (
             <DndContext
               sensors={dndSensors}
               autoScroll={isContextDrag ? false : SIDEBAR_AUTO_SCROLL}
@@ -4121,7 +4158,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 ? "unsettle"
                                 : "settle"
                           }
-                          settlementSupported={serverConfigs.has(thread.environmentId)}
+                          settlementSupported={false}
                           snoozeSupported={serverConfigs.has(thread.environmentId)}
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           multiplePullRequestsSupported={serverConfigs.has(thread.environmentId)}
@@ -4465,42 +4502,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     }
                     return items;
                   })()}
-                  {settledShelfExpanded && hiddenSettledCount > 0 ? (
-                    <li className="list-none">
-                      <button
-                        type="button"
-                        data-sidebar-row="settled:more"
-                        data-sidebar-parent="shelf:settled"
-                        aria-disabled={olderSettledShelf.loading}
-                        onClick={() => {
-                          if (olderSettledShelf.loading) return;
-                          olderSettledShelf.retry();
-                          // A failed page was already counted when it was first asked for.
-                          if (!olderSettledFailed) showMoreSettled();
-                        }}
-                        className={REVEAL_ROW_CLASS_NAME}
-                      >
-                        {/* Plus means "add", so revealing more uses a chevron. */}
-                        <ChevronDownIcon aria-hidden className="size-4 shrink-0" />
-                        {olderSettledShelf.loading
-                          ? gt`Loading`
-                          : olderSettledFailed
-                            ? gt`Could not load older threads. Retry`
-                            : gt`${plural(
-                                {
-                                  count: Math.min(
-                                    hiddenSettledCount,
-                                    THREAD_LIST_SETTLED_PAGE_COUNT,
-                                  ),
-                                },
-                                {
-                                  one: part`Show ${{ count: Math.min(hiddenSettledCount, THREAD_LIST_SETTLED_PAGE_COUNT) }} more`,
-                                  other: part`Show ${{ count: Math.min(hiddenSettledCount, THREAD_LIST_SETTLED_PAGE_COUNT) }} more`,
-                                },
-                              )}`}
-                      </button>
-                    </li>
-                  ) : null}
                 </ul>
               </SidebarSortableContext>
             </DndContext>

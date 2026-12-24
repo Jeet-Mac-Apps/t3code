@@ -2,6 +2,7 @@ import {
   composerRequiresModifier,
   composerShortcutEmpty,
 } from "@t3tools/client-runtime/composer-shortcut-context";
+import { readThreadDrag, THREAD_DRAG_TYPE } from "./sidebar/threadDrag";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { msg, useGT, useMessages, plural, part as gtPart } from "gt-react";
@@ -409,7 +410,6 @@ import {
   PanelLayoutControls,
   type PanelLayoutControlsProps,
   RightPanelMaximizeControl,
-  ThreadPanelHeaderControl,
   WorkspaceTitlebarControls,
 } from "./chat/PanelLayoutControls";
 import type { ExpandedImagePreview } from "./chat/ExpandedImagePreview";
@@ -4152,13 +4152,16 @@ export default function ChatView(props: ChatViewProps) {
     keybindings,
     "rightPanel.toggleMaximized",
   );
+  // Shortcuts open the terminal and the panels, so the header carries no toggles for them.
   const panelToggleControls = (
     <PanelLayoutControls
       {...panelToggleControlProps}
-      showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
+      showThreadPanelControl={false}
+      showTerminalControl={false}
+      showRightPanelControl={false}
     />
   );
-  const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
+  const threadPanelHeaderControl = null;
   const panelLayoutControls = (
     <WorkspaceTitlebarControls
       showMaximizeControl={!shouldUsePlanSidebarSheet}
@@ -4281,9 +4284,32 @@ export default function ChatView(props: ChatViewProps) {
             composerOverlayElement={isDraftHeroState ? null : composerOverlayElement}
             data-chat-workspace-drop-target="true"
             onDragEnter={workspaceFileDropHandlers.onDragEnter}
-            onDragOver={workspaceFileDropHandlers.onDragOver}
+            onDragOver={(event) => {
+              if (event.dataTransfer.types.includes(THREAD_DRAG_TYPE)) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "link";
+                return;
+              }
+              workspaceFileDropHandlers.onDragOver(event);
+            }}
             onDragLeave={workspaceFileDropHandlers.onDragLeave}
-            onDrop={workspaceFileDropHandlers.onDrop}
+            onDrop={(event) => {
+              if (!event.dataTransfer.types.includes(THREAD_DRAG_TYPE)) {
+                workspaceFileDropHandlers.onDrop(event);
+                return;
+              }
+              event.preventDefault();
+              const dragged = readThreadDrag(event.dataTransfer);
+              if (!dragged || !activeThreadRef) return;
+              if (dragged.environmentId !== activeThreadRef.environmentId) {
+                toastManager.add({
+                  type: "warning",
+                  title: gt`Split view needs two chats on the same machine`,
+                });
+                return;
+              }
+              useRightPanelStore.getState().openThread(activeThreadRef, dragged.threadId);
+            }}
           >
             <ThreadFind stepRef={findStepRef} onClose={focusComposerStable} />
             {isWorkspaceFileDragActive ? <WorkspaceFileDropOverlay /> : null}

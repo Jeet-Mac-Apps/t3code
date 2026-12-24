@@ -1020,6 +1020,8 @@ export const ServerProcessDiagnosticsEntry = Schema.Struct({
   name: Schema.optionalKey(TrimmedNonEmptyString),
   depth: NonNegativeInt,
   childPids: Schema.Array(PositiveInt),
+  /** The chat this agent process belongs to, when it can be told. */
+  threadTitle: Schema.optional(Schema.String),
 });
 export type ServerProcessDiagnosticsEntry = typeof ServerProcessDiagnosticsEntry.Type;
 

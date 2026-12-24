@@ -445,7 +445,14 @@ export function useThreadActionMenu(input: {
           return;
       }
     };
-    return { items, run };
+    const location = thread.worktreePath ?? projectCwd;
+    const folder = location?.split(/[\\/]/).filter(Boolean).at(-1);
+    return {
+      items: folder
+        ? [{ id: "copy-path" as const, label: folder, icon: "folder" }, ...items]
+        : items,
+      run,
+    };
   };
 
   const openMenu = (position: { x: number; y: number }, source?: ContextMenuSource) => {

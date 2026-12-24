@@ -325,6 +325,7 @@ import { ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react"
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
 import { openAssistantCitation, sideChatParentId } from "../../lib/assistantCitationNavigation";
+import { MicIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { closeOpenPopups } from "../ui/open-popups";
 import { Spinner } from "../ui/spinner";
@@ -2591,38 +2592,56 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const startSetupRecording = useStableCallback(() => void speechInput.setup.startRecording());
   // Another draft's recording dims this mic in place, so the footer keeps its width.
   const showMic = speechInput.available || speechDownload || speechInput.busyElsewhere;
-  const speechControls =
-    showMic || speechInput.state.phase === "error" ? (
-      <>
-        <ComposerSpeechNotice
-          state={speechInput.state}
+  // The desktop app dictates through Scribe, which types into whichever field has focus.
+  const scribeButton =
+    typeof window !== "undefined" && window.desktopBridge ? (
+      <Button
+        type="button"
+        variant="ghost-muted"
+        size="icon-sm"
+        aria-label={gt`Dictate with Scribe`}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          composerEditorRef.current?.focusAtEnd();
+          void window.desktopBridge?.openExternal("scribe://toggle");
+        }}
+      >
+        <MicIcon />
+      </Button>
+    ) : null;
+  const speechControls = scribeButton ? (
+    scribeButton
+  ) : showMic || speechInput.state.phase === "error" ? (
+    <>
+      <ComposerSpeechNotice
+        state={speechInput.state}
+        download={speechDownload}
+        disabled={
+          dictationDisabled ||
+          (!speechInput.available && speechInput.state.errorAction !== "settings")
+        }
+        onStart={() => void speechInput.start()}
+        onCancel={() => speechInput.cancel()}
+        onCancelDownload={() => void speechInput.setup.cancelDownload()}
+        onSkipPostProcessing={() => speechInput.skipPostProcessing()}
+      />
+      {showMic ? (
+        <ComposerSpeechControls
+          floatingStatus
           download={speechDownload}
-          disabled={
-            dictationDisabled ||
-            (!speechInput.available && speechInput.state.errorAction !== "settings")
-          }
+          state={speechInput.state}
+          shortcutLabel={dictationShortcutLabel}
+          rawAudio={speechInput.rawAudio}
+          disabled={dictationDisabled || speechInput.busyElsewhere}
           onStart={() => void speechInput.start()}
+          onPrewarm={speechInput.prewarm}
+          onStop={() => void speechInput.stop()}
           onCancel={() => speechInput.cancel()}
-          onCancelDownload={() => void speechInput.setup.cancelDownload()}
           onSkipPostProcessing={() => speechInput.skipPostProcessing()}
         />
-        {showMic ? (
-          <ComposerSpeechControls
-            floatingStatus
-            download={speechDownload}
-            state={speechInput.state}
-            shortcutLabel={dictationShortcutLabel}
-            rawAudio={speechInput.rawAudio}
-            disabled={dictationDisabled || speechInput.busyElsewhere}
-            onStart={() => void speechInput.start()}
-            onPrewarm={speechInput.prewarm}
-            onStop={() => void speechInput.stop()}
-            onCancel={() => speechInput.cancel()}
-            onSkipPostProcessing={() => speechInput.skipPostProcessing()}
-          />
-        ) : null}
-      </>
-    ) : null;
+      ) : null}
+    </>
+  ) : null;
 
   const resolveActiveComposerTrigger = (): {
     snapshot: { value: string; cursor: number; expandedCursor: number };

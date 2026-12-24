@@ -41,5 +41,9 @@ export function getTriggerDisplayModelName(
   driverKind: ProviderDriverKind | null | undefined,
 ): string {
   const shortName = resolveModelShortName(model, driverKind);
-  return getDisplayModelName({ ...model, shortName }, { preferShortName: true });
+  const label = getDisplayModelName({ ...model, shortName }, { preferShortName: true });
+  // Claude models are picked by series, always the newest, so the version adds nothing.
+  return driverKind === "claudeAgent"
+    ? label.replace(/^(?:Claude )?(Haiku|Sonnet|Opus|Fable)\b[ \d.]*$/, "$1")
+    : label;
 }

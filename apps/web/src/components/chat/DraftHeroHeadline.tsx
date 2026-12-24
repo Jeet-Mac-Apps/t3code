@@ -11,13 +11,14 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
 import { FolderPlusIcon, ListTreeIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { openCommandPalette } from "~/commandPaletteBus";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useOrderWhileOpen } from "~/hooks/useOrderWhileOpen";
+import { matchProjectFromPrompt } from "~/lib/matchProjectFromPrompt";
 import { moveDraftToProject } from "~/lib/moveDraftToProject";
 import { readNewThreadProject } from "~/lib/newThreadProject";
 import { useProjectPin } from "~/hooks/useProjectGroupUpdate";
@@ -158,6 +159,28 @@ export function DraftHeroHeadline({
       ? `${session.environmentId}:${session.projectId}:${session.logicalProjectKey}`
       : null;
   };
+  // A chat with no project moves into the one its first message names. Once per draft, so picking
+  // "No project" again sticks.
+  const prompt = useComposerDraftStore((store) =>
+    draftId ? (store.getComposerDraft(draftId)?.prompt ?? "") : "",
+  );
+  const autoFiledRef = useRef<DraftId | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- waits for typing to pause, then moves the draft in the composer store
+  useEffect(() => {
+    if (!draftId || !isScratchDraft || autoFiledRef.current === draftId) return;
+    const timer = setTimeout(() => {
+      const named = matchProjectFromPrompt(
+        prompt,
+        projects.filter(
+          (project) =>
+            project.environmentId === activeProject?.environmentId &&
+            !isScratchProject(project, scratchWorkspaceRootFor(project.environmentId)),
+        ),
+      );
+      if (named && moveDraftToProject(draftId, named)) autoFiledRef.current = draftId;
+    }, 600);
+    return () => clearTimeout(timer);
+  });
   const selectProject = (project: (typeof projects)[number]) => {
     if (!draftId) {
       return;

@@ -348,6 +348,7 @@ import * as IssueTrackerConnections from "./issue/IssueTrackerConnections.ts";
 import * as PullRequestReviewGuideService from "./pullRequest/PullRequestReviewGuideService.ts";
 import { listLinkedPullRequestThreads } from "./pullRequest/linkedThreads.ts";
 import { pullRequestSyncKey } from "./pullRequest/pullRequestSyncKey.ts";
+import { annotateProcessThreads } from "./diagnostics/annotateProcessThreads.ts";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as PullRequestSyncReactor from "./orchestration-v2/PullRequestSyncReactor.ts";
 import * as SourceControlDiscovery from "./sourceControl/SourceControlDiscovery.ts";
@@ -4448,7 +4449,10 @@ const layerWsRpc = (
               traceFilePath: config.serverTracePath,
               maxFiles: config.traceMaxFiles,
             }),
-          [WS_METHODS.serverGetProcessDiagnostics]: (_input) => processDiagnostics.read,
+          [WS_METHODS.serverGetProcessDiagnostics]: (_input) =>
+            processDiagnostics.read.pipe(
+              Effect.flatMap((result) => annotateProcessThreads(sql, result)),
+            ),
           [WS_METHODS.serverGetHostResources]: (_input) => hostResources.read,
           [WS_METHODS.serverGetProcessResourceHistory]: (input) =>
             processResourceMonitor.readHistory(input),

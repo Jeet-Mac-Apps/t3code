@@ -336,7 +336,8 @@ const EMPTY_THREAD_STATE: ThreadRightPanelState = {
 };
 
 const DEFAULT_THREAD_PANEL_VISIBILITY: ThreadPanelVisibility = {
-  inlineOpen: true,
+  // No header button opens it in this build; the shortcut still does.
+  inlineOpen: false,
   popoverOpen: false,
 };
 
