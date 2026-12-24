@@ -18,8 +18,9 @@ import { canSnooze, effectiveSnoozed } from "@t3tools/client-runtime/state/threa
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
-import type { ContextMenuSource } from "@t3tools/contracts/ipc";
+import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts/ipc";
 import { useRouter } from "@tanstack/react-router";
+import { showContextMenuFallback } from "../contextMenuFallback";
 import { type M, useMessages, msg } from "gt-react";
 
 import { pickSnoozePreset, resolveSnoozePresets } from "../components/Sidebar.snooze";
@@ -76,10 +77,46 @@ function failureToast(title: string, error: unknown, m: M) {
   );
 }
 
+// The chat name's own menu leaves out what the owner of this build never uses.
+const TITLE_MENU_HIDDEN = new Set<string>([
+  "find",
+  "pin",
+  "unpin",
+  "settle",
+  "unsettle",
+  "snooze",
+  "unsnooze",
+  "regenerate-title",
+  "copy",
+  "continue-elsewhere",
+  "auto-settle",
+]);
+
+/** Project name on top, then the kept items, numbered so a digit key picks one. */
+export function buildTitleMenuItems<T extends string>(
+  items: ReadonlyArray<ContextMenuItem<T>>,
+  projectName: string | undefined,
+): ContextMenuItem<T>[] {
+  let number = 0;
+  const kept = items
+    .filter((item) => !TITLE_MENU_HIDDEN.has(item.id))
+    .map((item) => {
+      const next = item.id === "copy-thread" ? { ...item, icon: "copy" } : { ...item };
+      delete next.detail;
+      if (next.disabled || number >= 10) return next;
+      number += 1;
+      return { ...next, detail: String(number % 10) };
+    });
+  return projectName
+    ? [{ id: "project-name" as T, label: projectName, header: true }, ...kept]
+    : kept;
+}
+
 export function useThreadActionMenu(input: {
   readonly threadRef: ScopedThreadRef | null;
   /** Null where the caller has no project at hand; the thread's own is then looked up. */
   readonly projectCwd: string | null;
+  readonly projectName?: string | undefined;
   /** Omitted where no inline title editor is rendered; the rename item is then disabled. */
   readonly onStartRename?: (() => void) | undefined;
   readonly onFind?: ((threadRef: ScopedThreadRef) => void) | undefined;
@@ -88,7 +125,15 @@ export function useThreadActionMenu(input: {
   readonly shortcutLabel?: ThreadActionMenuState["shortcutLabel"];
 }) {
   const m = useMessages();
-  const { threadRef, projectCwd, onStartRename, onFind, canShareWithGuest, shortcutLabel } = input;
+  const {
+    threadRef,
+    projectCwd,
+    projectName,
+    onStartRename,
+    onFind,
+    canShareWithGuest,
+    shortcutLabel,
+  } = input;
   const router = useRouter();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
@@ -468,7 +513,9 @@ export function useThreadActionMenu(input: {
         );
         return;
       }
-      const clicked = await settlePromise(() => api.contextMenu.show(menu.items, position, source));
+      const clicked = await settlePromise(() =>
+        showContextMenuFallback(buildTitleMenuItems(menu.items, projectName), position, source, m),
+      );
       if (clicked._tag === "Failure" || clicked.value === null) return;
       await menu.run(clicked.value);
     })();

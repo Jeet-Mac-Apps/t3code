@@ -402,8 +402,14 @@ export function showContextMenuFallback<T extends string>(
           // Tab closes the menu and continues from the element that opened it.
           cleanup(null);
           return;
-        default:
-          return;
+        default: {
+          if (event.metaKey || event.ctrlKey || event.altKey || !/^\d$/.test(event.key)) return;
+          const numbered = buttons.find((button) => button.dataset.contextMenuDetail === event.key);
+          if (!numbered) return;
+          canDismissFromPointer = true;
+          numbered.click();
+          break;
+        }
       }
       stopSafePolygonFromLevel(0);
       event.preventDefault();
@@ -571,6 +577,7 @@ export function showContextMenuFallback<T extends string>(
           detail.style.cssText =
             "margin-inline-start:auto;flex-shrink:0;padding-inline-start:1rem;color:var(--contrast-muted-foreground);font-size:0.75rem;";
           detail.textContent = item.detail;
+          button.dataset.contextMenuDetail = item.detail;
           button.appendChild(detail);
         }
 

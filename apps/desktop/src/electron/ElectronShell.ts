@@ -52,6 +52,10 @@ const isRemoteEditorUrl = (url: URL) =>
         url.pathname.startsWith("/ssh-remote+") &&
         url.pathname.length > "/ssh-remote+".length);
 
+// The header's "Update now": opens this build's own updater script, a fixed path and nothing else.
+const UPDATE_URL = "t3-update://run";
+const updateScriptPath = () => `${process.env.HOME}/Documents/Scripts/update-t3.command`;
+
 export function parseSafeExternalUrl(rawUrl: unknown): Option.Option<string> {
   if (typeof rawUrl !== "string") {
     return Option.none();
@@ -90,6 +94,14 @@ export class ElectronShell extends Context.Service<
 /** @public */
 export const make = ElectronShell.of({
   openExternal: Effect.fn("ElectronShell.openExternal")(function (rawUrl) {
+    if (rawUrl === UPDATE_URL) {
+      return Effect.promise(() =>
+        Electron.shell.openPath(updateScriptPath()).then(
+          (error) => error === "",
+          () => false,
+        ),
+      );
+    }
     return Option.match(parseSafeExternalUrl(rawUrl), {
       onNone: () => Effect.succeed(false),
       onSome: (externalUrl) =>

@@ -2,7 +2,7 @@ import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { contextMenuSourceOf } from "~/contextMenuSource";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   resolveProjectDisplayTitle,
@@ -15,7 +15,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { scratchProjectDefaultLabel } from "@t3tools/client-runtime/state/scratch-project-title";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, SquarePenIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -49,7 +49,10 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { PerformanceButton } from "./PerformanceButton";
+import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
+import { Button } from "../ui/button";
 import { HeaderUsage } from "./HeaderUsage";
+import { UpdateButton } from "./UpdateButton";
 import { GuestShareIndicator } from "./GuestShareControls";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -127,6 +130,7 @@ export const ChatHeader = memo(function ChatHeader({
     canShareWithGuestAtom(originThreadEnvironmentId ?? activeThreadEnvironmentId),
   );
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const handleNewThread = useNewThreadHandler();
   const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
     reportFailure: false,
   });
@@ -238,6 +242,7 @@ export const ChatHeader = memo(function ChatHeader({
   const { openMenu, closeMenu } = useThreadActionMenu({
     threadRef: isServerThread ? activeThreadRef : null,
     projectCwd: activeProjectCwd,
+    projectName: activeProjectName,
     onStartRename: startRename,
     onFind: onFindInThread,
     canShareWithGuest,
@@ -309,6 +314,19 @@ export const ChatHeader = memo(function ChatHeader({
       )}
       onContextMenu={handleHeaderContextMenu}
     >
+      {activeProject ? (
+        <Button
+          variant="ghost-muted"
+          size="icon-xs"
+          className="shrink-0 [-webkit-app-region:no-drag]"
+          aria-label={gt`New chat`}
+          onClick={() =>
+            void handleNewThread(scopeProjectRef(activeThreadEnvironmentId, activeProject.id))
+          }
+        >
+          <SquarePenIcon />
+        </Button>
+      ) : null}
       <WorkspaceBreadcrumb
         ariaLabel={gt`Thread breadcrumb`}
         className="flex-1 overflow-clip [overflow-clip-margin:2px]"
@@ -354,7 +372,7 @@ export const ChatHeader = memo(function ChatHeader({
               autoFocus
               dir="auto"
               aria-label={gt`Thread title`}
-              className="min-w-0 flex-1 rounded-sm bg-transparent text-sm font-medium text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+              className="min-w-0 max-w-full [field-sizing:content] rounded-sm bg-transparent text-sm font-medium text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
               defaultValue={renamingTitle}
               onBlur={(event) => {
                 if (renameCommittedRef.current) return;
@@ -431,6 +449,7 @@ export const ChatHeader = memo(function ChatHeader({
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
       <HeaderUsage environmentId={activeThreadEnvironmentId} />
       <PerformanceButton environmentId={activeThreadEnvironmentId} />
+      <UpdateButton />
     </div>
   );
 });

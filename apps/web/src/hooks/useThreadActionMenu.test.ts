@@ -91,6 +91,7 @@ vi.mock("../state/use-atom-command", () => ({
     return AsyncResult.success(undefined);
   },
 }));
+vi.mock("../contextMenuFallback", () => ({ showContextMenuFallback: state.show }));
 vi.mock("../localApi", () => ({
   readLocalApi: () => ({
     contextMenu: { show: state.show, close: () => {} },
@@ -167,7 +168,7 @@ vi.mock("./useThreadActions", () => ({
 }));
 
 import { registerSettleAndAdvance, registerSnoozeAndAdvance } from "../settleAndAdvance";
-import { useThreadActionMenu } from "./useThreadActionMenu";
+import { buildTitleMenuItems, useThreadActionMenu } from "./useThreadActionMenu";
 
 const target = {
   environmentId: EnvironmentId.make("secondary"),
@@ -257,5 +258,25 @@ describe("thread menu snooze", () => {
     createMenu().openMenu(position);
     await state.completed.promise;
     expect(state.effects).toEqual(["snoozeThread"]);
+  });
+});
+
+describe("chat name menu", () => {
+  it("puts the project first, drops unused items and numbers the rest", () => {
+    const items = buildTitleMenuItems(
+      [
+        { id: "find", label: "Find in thread" },
+        { id: "rename", label: "Rename", detail: "F2" },
+        { id: "copy-thread", label: "Copy link", icon: "message-square" },
+        { id: "copy", label: "Copy other" },
+      ],
+      "Mac Apps",
+    );
+    expect(items.map((item) => [item.label, item.detail])).toEqual([
+      ["Mac Apps", undefined],
+      ["Rename", "1"],
+      ["Copy link", "2"],
+    ]);
+    expect(items[2]?.icon).toBe("copy");
   });
 });
