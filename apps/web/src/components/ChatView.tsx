@@ -4153,13 +4153,13 @@ export default function ChatView(props: ChatViewProps) {
     keybindings,
     "rightPanel.toggleMaximized",
   );
-  // Shortcuts open the terminal and the panels, so the header carries no toggles for them.
+  // Shortcuts open the terminal and the panels; only an open right panel shows its close button.
   const panelToggleControls = (
     <PanelLayoutControls
       {...panelToggleControlProps}
       showThreadPanelControl={false}
       showTerminalControl={false}
-      showRightPanelControl={false}
+      showRightPanelControl={rightPanelOpen}
     />
   );
   const threadPanelHeaderControl = null;

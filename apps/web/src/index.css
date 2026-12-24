@@ -3039,18 +3039,9 @@ code {
   margin-bottom: 0.5rem;
 }
 
-/* Attachments are previewed above the text; in the text each is only a marker of its place. */
-[data-context-kind="image"] > *,
-[data-context-kind="video"] > *,
-[data-context-kind="file"] > * {
-  max-width: 1.15rem;
-  overflow: hidden;
-  text-overflow: clip;
-  white-space: nowrap;
-}
-
-[data-context-kind="file"] *,
-[data-context-kind="image"] *,
-[data-context-kind="video"] * {
-  text-overflow: clip;
+/* Attachments are previewed above the text; in the text each is only its icon, marking its place. */
+:is([data-context-kind="image"], [data-context-kind="video"], [data-context-kind="file"])
+  [data-slot="context-chip"]
+  > :not(svg, img, [data-app-bundle-icon]) {
+  display: none;
 }
