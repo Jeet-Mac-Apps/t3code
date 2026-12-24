@@ -188,6 +188,7 @@ export const make = Effect.gen(function* () {
         // Electron reads a single & as a mnemonic marker and drops it.
         label: item.label.replaceAll("&", "&&"),
         enabled: !item.disabled,
+        ...(item.shortcut ? { accelerator: item.shortcut } : {}),
         ...(typeof item.checked === "boolean" ? { type: "checkbox", checked: item.checked } : {}),
       };
       if (item.children && item.children.length > 0) {

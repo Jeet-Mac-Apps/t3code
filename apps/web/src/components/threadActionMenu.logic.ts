@@ -519,11 +519,13 @@ export function buildSidebarThreadMenuItems(
     [
       {
         id: "archive",
+        shortcut: "A",
         label: resolve(msg({ context: "verb, archive the thread" })`Archive`),
         disabled: state.isRunning,
       },
       {
         id: "delete",
+        shortcut: "D",
         label: state.confirmsDelete
           ? resolve(msg({ context: "verb, delete the thread" })`Delete…`)
           : resolve(msg({ context: "verb, delete the thread" })`Delete`),
@@ -697,6 +699,7 @@ export function buildThreadActionMenuItems(
     { id: "project-settings", label: resolve(msg("Project settings")), icon: "settings" },
     {
       id: "archive",
+      shortcut: "A",
       label: resolve(msg("Archive thread")),
       icon: "archive",
       disabled: state.isRunning,
@@ -704,6 +707,7 @@ export function buildThreadActionMenuItems(
     },
     {
       id: "delete",
+      shortcut: "D",
       label: resolve(msg({ context: "verb, delete the thread" })`Delete`),
       destructive: true,
       icon: "trash",

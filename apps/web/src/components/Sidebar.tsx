@@ -3036,6 +3036,97 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     }
   };
 
+  const archiveThreadKeys = useStableCallback(async (threadKeys: readonly string[]) => {
+    const api = readLocalApi();
+    const targets = threadKeys.flatMap((key) => threadByKeyRef.current.get(key) ?? []);
+    if (!api || targets.length === 0) return;
+    if (!checkThreadOperations(targets, undefined, messages)) return;
+    if (confirmThreadArchive) {
+      const count = targets.length;
+      const confirmed = await settlePromise(() =>
+        api.dialogs.confirm(gt`Archive ${{ count }} chat(s)?`),
+      );
+      if (confirmed._tag === "Failure" || !confirmed.value) return;
+    }
+    clearSelection();
+    for (const thread of targets) {
+      const result = await archiveThread(scopeThreadRef(thread.environmentId, thread.id));
+      if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+        const error = squashAtomCommandFailure(result);
+        toastManager.add(
+          stackedThreadToast({
+            type: "error",
+            title: gt`Failed to archive thread`,
+            description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
+          }),
+        );
+      }
+    }
+  });
+
+  const deleteThreadKeys = useStableCallback(
+    async (threadKeys: readonly string[], confirm: boolean) => {
+      const api = readLocalApi();
+      if (!api || threadKeys.length === 0) return;
+      const count = threadKeys.length;
+      if (confirm) {
+        const confirmed = await settlePromise(() =>
+          api.dialogs.confirm(
+            [
+              gt`${plural(
+                { count },
+                {
+                  one: part`Delete ${{ count }} thread?`,
+                  other: part`Delete ${{ count }} threads?`,
+                },
+              )}`,
+              gt`This permanently clears conversation history for these threads.`,
+            ].join("\n"),
+            { variant: "destructive" },
+          ),
+        );
+        if (confirmed._tag === "Failure" || !confirmed.value) return;
+      }
+      if (
+        !checkThreadOperations(
+          threadKeys.flatMap((threadKey) => {
+            const thread = threadByKeyRef.current.get(threadKey);
+            return thread ? [thread] : [];
+          }),
+          undefined,
+          messages,
+        )
+      )
+        return;
+      const { deletedThreadKeys, firstFailure } = await deleteSelectedThreadEntries({
+        entries: threadKeys.map((threadKey) => ({ threadKey })),
+        delete: async ({ threadKey }, deletedThreadKeys) => {
+          const thread = threadByKeyRef.current.get(threadKey);
+          if (!thread) return null;
+          return deleteThread(scopeThreadRef(thread.environmentId, thread.id), {
+            deletedThreadKeys,
+          });
+        },
+      });
+      if (firstFailure !== null) {
+        const firstError = squashAtomCommandFailure(firstFailure);
+        toastManager.add(
+          stackedThreadToast({
+            type: "error",
+            title: gt`Failed to delete threads`,
+            description: thrownErrorMessage(firstError, messages) ?? gt`An error occurred.`,
+          }),
+        );
+      }
+      removeFromSelection(
+        getThreadKeysToDeselectAfterDelete(threadKeys, deletedThreadKeys, (threadKey) => {
+          const threadRef = parseScopedThreadKey(threadKey);
+          return threadRef !== null && readThreadShell(threadRef) !== null;
+        }),
+      );
+    },
+  );
+
   const handleMultiSelectContextMenu = useStableCallback(
     async (position: { x: number; y: number }, source: ContextMenuSource) => {
       const api = readLocalApi();
@@ -3165,7 +3256,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             ],
             [
               {
+                id: "archive",
+                shortcut: "A",
+                label: gt`Archive (${{ count }})`,
+                disabled: !canOperateThreads(selectedThreads),
+              },
+              {
                 id: "delete",
+                shortcut: "D",
                 label: gt`Delete (${{ count }})`,
                 destructive: true,
                 disabled: !canOperateThreads(selectedThreads),
@@ -3268,62 +3366,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         clearSelection();
         return;
       }
-      if (clicked.value !== "delete") return;
-      if (confirmThreadDelete) {
-        const confirmed = await settlePromise(() =>
-          api.dialogs.confirm(
-            [
-              gt`${plural(
-                { count },
-                {
-                  one: part`Delete ${{ count }} thread?`,
-                  other: part`Delete ${{ count }} threads?`,
-                },
-              )}`,
-              gt`This permanently clears conversation history for these threads.`,
-            ].join("\n"),
-            { variant: "destructive" },
-          ),
-        );
-        if (confirmed._tag === "Failure" || !confirmed.value) return;
-      }
-      if (
-        !checkThreadOperations(
-          threadKeys.flatMap((threadKey) => {
-            const thread = threadByKeyRef.current.get(threadKey);
-            return thread ? [thread] : [];
-          }),
-          undefined,
-          messages,
-        )
-      )
+      if (clicked.value === "archive") {
+        await archiveThreadKeys(threadKeys);
         return;
-      const { deletedThreadKeys, firstFailure } = await deleteSelectedThreadEntries({
-        entries: threadKeys.map((threadKey) => ({ threadKey })),
-        delete: async ({ threadKey }, deletedThreadKeys) => {
-          const thread = threadByKeyRef.current.get(threadKey);
-          if (!thread) return null;
-          return deleteThread(scopeThreadRef(thread.environmentId, thread.id), {
-            deletedThreadKeys,
-          });
-        },
-      });
-      if (firstFailure !== null) {
-        const firstError = squashAtomCommandFailure(firstFailure);
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: gt`Failed to delete threads`,
-            description: thrownErrorMessage(firstError, messages) ?? gt`An error occurred.`,
-          }),
-        );
       }
-      removeFromSelection(
-        getThreadKeysToDeselectAfterDelete(selectedThreadKeys, deletedThreadKeys, (threadKey) => {
-          const threadRef = parseScopedThreadKey(threadKey);
-          return threadRef !== null && readThreadShell(threadRef) !== null;
-        }),
-      );
+      if (clicked.value !== "delete") return;
+      await deleteThreadKeys(threadKeys, confirmThreadDelete);
     },
   );
 
@@ -4050,6 +4098,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 onProjectContextMenu={handleProjectFolderContextMenu}
                 onDragProject={setDraggedProjectKey}
                 onDropProject={dropProject}
+                onArchiveChats={(keys) => void archiveThreadKeys(keys)}
+                // A key press is easy to make by accident, so it always asks.
+                onDeleteChats={(keys) => void deleteThreadKeys(keys, true)}
               />
             </>
           ) : null}

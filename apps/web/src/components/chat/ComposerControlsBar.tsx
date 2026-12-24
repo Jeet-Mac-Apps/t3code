@@ -18,6 +18,7 @@ import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import type { EffortDisplay } from "@t3tools/contracts/settings";
 import { cn } from "~/lib/utils";
+import { ContextMeter } from "./ContextMeter";
 import { ClaudeSliderPicker, latestClaudeModels } from "./ClaudeSliderPicker";
 import { resolveComposerTraitsInput } from "./composerProviderState";
 import { useApplyThreadModelPick } from "./useApplyThreadModelPick";
@@ -189,23 +190,26 @@ export function ComposerControlsBar(props: {
     selectedProvider === "claudeAgent" &&
     !multipleModelsEnabled &&
     latestClaudeModels(claudeModels).length > 0 ? (
-      <ClaudeSliderPicker
-        instanceId={selectedInstanceId}
-        model={selectedModelForPickerWithCustomFallback}
-        models={claudeModels}
-        traits={traitsInput}
-        size={controlSize}
-        disabled={providerCatalogPending || isSendBusy}
-        open={modelPickerOpen}
-        shortcuts={pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"}
-        runtimeMode={compatibleRuntimeMode}
-        runtimeModeOptions={compatibleRuntimeModeOptions}
-        onOpenChange={onModelPickerOpenChange}
-        onModelChange={(instanceId, model) =>
-          onProviderModelSelect(instanceId, model, { focusComposer: false })
-        }
-        onRuntimeModeChange={handleRuntimeModeChange}
-      />
+      <>
+        <ContextMeter />
+        <ClaudeSliderPicker
+          instanceId={selectedInstanceId}
+          model={selectedModelForPickerWithCustomFallback}
+          models={claudeModels}
+          traits={traitsInput}
+          size={controlSize}
+          disabled={providerCatalogPending || isSendBusy}
+          open={modelPickerOpen}
+          shortcuts={pickerOwnsModeShortcut ? "composer.effort composer.mode" : "composer.effort"}
+          runtimeMode={compatibleRuntimeMode}
+          runtimeModeOptions={compatibleRuntimeModeOptions}
+          onOpenChange={onModelPickerOpenChange}
+          onModelChange={(instanceId, model) =>
+            onProviderModelSelect(instanceId, model, { focusComposer: false })
+          }
+          onRuntimeModeChange={handleRuntimeModeChange}
+        />
+      </>
     ) : (
       <ComposerModelPicker
         environmentId={environmentId}

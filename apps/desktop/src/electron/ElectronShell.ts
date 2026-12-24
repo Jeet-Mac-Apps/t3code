@@ -51,6 +51,34 @@ const askScribe = (command: string) =>
     );
   });
 
+let installsOnQuit = false;
+
+/** Lets the updater script put the waiting build in place once the app has gone. */
+function installOnQuit() {
+  if (installsOnQuit) return;
+  installsOnQuit = true;
+  Electron.app.once("quit", () => {
+    NodeChildProcess.spawn("/bin/zsh", [updateScriptPath(), "--on-quit"], {
+      detached: true,
+      stdio: "ignore",
+    }).unref();
+  });
+}
+
+/** The updater script's `--check` succeeds while a newer local build is not installed. */
+const askForLocalBuild = () =>
+  new Promise<boolean>((resolve) => {
+    NodeChildProcess.execFile(
+      "/bin/zsh",
+      [updateScriptPath(), "--check"],
+      { timeout: 10_000 },
+      (error) => {
+        if (!error) installOnQuit();
+        resolve(!error);
+      },
+    );
+  });
+
 // Zed embeds [user@]host in the path; reject passwords and ports there.
 const ZED_SSH_PATHNAME = /^\/(?:[^/@:]+@)?[^/@:]+\/.*$/;
 
@@ -111,6 +139,7 @@ export const make = ElectronShell.of({
   openExternal: Effect.fn("ElectronShell.openExternal")(function (rawUrl) {
     const scribe = typeof rawUrl === "string" ? SCRIBE_COMMANDS.get(rawUrl) : undefined;
     if (scribe) return Effect.promise(() => askScribe(scribe));
+    if (rawUrl === "t3-update://check") return Effect.promise(askForLocalBuild);
     if (rawUrl === UPDATE_URL) {
       return Effect.promise(() =>
         Electron.shell.openPath(updateScriptPath()).then(

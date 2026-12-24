@@ -373,6 +373,7 @@ import {
   useThreadCheckpointSummaries,
 } from "../state/entities";
 import { useEnvironmentShellHasSnapshot } from "../state/shell";
+import { ComposerContextWindow } from "./chat/ContextMeter";
 import { ChatComposer, type ChatComposerHandle } from "./chat/ChatComposer";
 import {
   buildComposerPromptHistoryEntries,
@@ -4560,7 +4561,8 @@ export default function ChatView(props: ChatViewProps) {
                               />
                             ) : null}
                             {!composerMounted ? null : (
-                              <ChatComposer
+                              <ComposerContextWindow value={activeContextWindow}>
+<ChatComposer
                                 onPromptEdit={prepareWorktreeOnEdit}
                                 canOperateThread={canOperateThread}
                                 reportedModelSelection={reportedModelSelection}
@@ -4735,6 +4737,7 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 onMoveEditingQueuedMessageToStash={queuedRunEdit.removeEditedRun}
                               />
+</ComposerContextWindow>
                             )}
                           </div>
                         </ComposerSurface.Host>
