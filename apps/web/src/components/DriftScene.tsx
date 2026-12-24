@@ -83,8 +83,8 @@ void main() {
   float full_ = glow * glow;
   vec3 base = vec3(
     mix(0.0, mix(0.01, 0.14, full_), glow),
-    mix(0.0431, mix(0.36, 0.74, full_), glow),
-    mix(0.1804, 1.0, glow * (1.45 - 0.45 * glow))) + grain;
+    mix(0.0196, mix(0.36, 0.74, full_), glow),
+    mix(0.102, 1.0, glow * (1.45 - 0.45 * glow))) + grain;
   color = vec4(clamp(mix(base, vec3(1.0), ink), 0.0, 1.0), 1.0);
 }`;
 
