@@ -40,6 +40,7 @@ import {
   usePanelAnimationSettings,
   usePanelNavigationSuppression,
 } from "../panelAnimations";
+import { DriftScene } from "./DriftScene";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
@@ -329,7 +330,30 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   // Wrapped fills the window under the dialogs, where this control would sit on top of it.
   const wrappedOpen = useLocation({ select: (location) => location.pathname === "/wrapped" });
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, open, setOpen } = useSidebar();
+  // Hovering the toggle shows a closed sidebar until the pointer leaves it; a click keeps it.
+  const [peeking, setPeeking] = useState(false);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- document pointer listeners that close the peeked sidebar
+  useEffect(() => {
+    if (!peeking) return;
+    const close = () => {
+      setPeeking(false);
+      setOpen(false);
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      const target = event.target as Element;
+      // Menus opened from the sidebar may reach past its edge.
+      if (target.closest?.('[data-slot$="-popup"], [data-sidebar-control]')) return;
+      const sidebar = document.querySelector<HTMLElement>('[data-slot="sidebar-container"]');
+      if (sidebar && event.clientX > sidebar.offsetWidth) close();
+    };
+    document.addEventListener("pointermove", onPointerMove);
+    document.documentElement.addEventListener("pointerleave", close);
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", close);
+    };
+  }, [peeking, setOpen]);
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
   const isSidebarVisible = useSidebarVisibility();
   const environmentIdentificationMode = useEnvironmentIdentificationMode();
@@ -412,6 +436,17 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
                 isSidebarVisible && stageBackdropVariant && "relative top-auto translate-y-0",
               )}
               aria-label={gt`Toggle main sidebar`}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "mouse" || open) return;
+                setPeeking(true);
+                setOpen(true);
+              }}
+              onClick={(event) => {
+                if (!peeking) return;
+                // Keeps the peeked sidebar open instead of toggling it shut.
+                event.preventDefault();
+                setPeeking(false);
+              }}
             />
           }
           label={
@@ -520,6 +555,7 @@ export function AppSidebarLayout({
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />
+        <DriftScene />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

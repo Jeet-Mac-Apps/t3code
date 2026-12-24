@@ -5,6 +5,7 @@ import {
 import type { ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
 
 import { useGT } from "gt-react";
+import { SlidersHorizontalIcon } from "lucide-react";
 
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ComposerControl, type ComposerControlSize } from "./ComposerControl";
@@ -121,13 +122,14 @@ export function ClaudeSliderPicker(props: {
           />
         }
       >
-        <span className="truncate">{name}</span>
+        <SlidersHorizontalIcon aria-hidden="true" />
+        <span className="sr-only">{name}</span>
       </PopoverTrigger>
       <PopoverPopup
         {...menuProps}
         aria-label={gt`Model and thinking`}
         side="top"
-        align="end"
+        align="start"
         padding="none"
       >
         <div className="w-72">
