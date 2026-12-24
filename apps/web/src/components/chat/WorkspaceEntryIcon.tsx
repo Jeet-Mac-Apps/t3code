@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
@@ -29,10 +30,22 @@ export function WorkspaceEntryTooltip(props: {
   label?: string;
   environmentId?: EnvironmentId | null | undefined;
   cwd?: string | undefined;
+  /** Buttons shown at the right end in place of the file size. */
+  actions?: ReactNode;
 }) {
   const metadata = useFileMetadata(props.environmentId, props.path, props.cwd);
   const messages = useMessages();
   const locale = useFormattingLocale();
+  if (props.actions) {
+    return (
+      <span className="flex items-center gap-2">
+        <span className="min-w-0">
+          <TooltipPath>{props.label ?? props.path}</TooltipPath>
+        </span>
+        <span className="flex shrink-0 gap-0.5">{props.actions}</span>
+      </span>
+    );
+  }
   return (
     <>
       <TooltipPath>{props.label ?? props.path}</TooltipPath>

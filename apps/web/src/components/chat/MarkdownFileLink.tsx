@@ -13,7 +13,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import { memo, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { useGT, useMessages } from "gt-react";
-import { FolderIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
 
 import { contextMenuSourceOf, openContextMenuFromKeyboard } from "../../contextMenuSource";
 import { readLocalApi } from "../../localApi";
@@ -22,6 +22,7 @@ import { shouldOpenMarkdownFileLinkInEditor } from "../../markdown-links";
 import type { markdownFileCopyPaths } from "../../markdownFileHostPath";
 import { documentChipKindForFileName } from "../../pierre-icons";
 import { ContextChip } from "../ContextChip";
+import { Button } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SharedTooltipTrigger, useSharedTooltip, withSharedTooltip } from "../ui/shared-tooltip";
 import { MarkdownLinkContext } from "./ChatMarkdownMedia";
@@ -384,7 +385,31 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
   };
 
   const tooltipContent = (
-    <WorkspaceEntryTooltip path={iconPath} label={targetPath} environmentId={environmentId} />
+    <WorkspaceEntryTooltip
+      path={iconPath}
+      label={targetPath}
+      environmentId={environmentId}
+      actions={
+        <>
+          <CopyPathButton
+            onCopy={() =>
+              handleCopy(() => resolveCopyPaths().then((paths) => paths.fullPath), "Full path")
+            }
+          />
+          {onReveal && revealLabel ? (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={revealLabel}
+              title={revealLabel}
+              onClick={handleRevealInFileManager}
+            >
+              <FolderOpenIcon />
+            </Button>
+          ) : null}
+        </>
+      }
+    />
   );
   const sharedTooltip = useSharedTooltip({
     render: () => tooltipContent,
@@ -501,6 +526,25 @@ function areMarkdownFileLinkPropsEqual(
     previous.onDownload === next.onDownload &&
     previous.onCopyFile === next.onCopyFile &&
     previous.children === next.children
+  );
+}
+
+function CopyPathButton(props: { onCopy: () => void }) {
+  const gt = useGT();
+  const [copied, setCopied] = useState(false);
+  return (
+    <Button
+      variant="ghost"
+      size="icon-xs"
+      aria-label={gt`Copy path`}
+      title={gt`Copy path`}
+      onClick={() => {
+        props.onCopy();
+        setCopied(true);
+      }}
+    >
+      {copied ? <CheckIcon /> : <CopyIcon />}
+    </Button>
   );
 }
 
