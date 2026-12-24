@@ -10,15 +10,19 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 export const ComposerContextWindow = createContext<ContextWindowSnapshot | null>(null);
 
 const BLUE = "#5b9dff";
+// Claude compacts this far short of the chosen window (see ClaudeAdapter on the server).
+const COMPACT_RESERVE = 33_000;
 
 /** A ring with the percent used; clicking it shows where the tokens are. */
 export function ContextMeter() {
   const gt = useGT();
   const usage = use(ComposerContextWindow);
   const locale = useFormattingLocale();
-  const max = usage?.maxTokens;
-  if (!usage || !max || usage.usedPercentage === null) return null;
-  const percent = Math.round(Math.max(0, Math.min(100, usage.usedPercentage)));
+  if (!usage?.maxTokens) return null;
+  const threshold = usage.autoCompactThreshold;
+  // The chosen auto-compact window is the real limit, not the model's full context.
+  const max = threshold ? Math.min(usage.maxTokens, threshold + COMPACT_RESERVE) : usage.maxTokens;
+  const percent = Math.round(Math.max(0, Math.min(100, (usage.usedTokens / max) * 100)));
   const color = percent >= 90 ? "#ef4444" : percent >= 80 ? "#f97316" : BLUE;
   const cached = usage.cachedInputTokens ?? 0;
   const input = Math.max(0, (usage.inputTokens ?? 0) - cached);
@@ -30,7 +34,6 @@ export function ContextMeter() {
     // Whatever the provider does not itemise.
     { label: gt`Other`, tokens: usage.usedTokens - cached - input - output, color: "#64748b" },
   ].filter((part) => part.tokens > 0);
-  const threshold = usage.autoCompactThreshold;
   return (
     <Popover>
       <PopoverTrigger
@@ -81,6 +84,9 @@ export function ContextMeter() {
               <span className="size-2 rounded-full" style={{ backgroundColor: part.color }} />
               <span className="flex-1 text-muted-foreground">{part.label}</span>
               <span className="tabular-nums">{formatContextWindowTokens(part.tokens, locale)}</span>
+              <span className="w-8 text-end text-muted-foreground tabular-nums">
+                {Math.round((part.tokens / max) * 100)}%
+              </span>
             </p>
           ))}
           {threshold ? (
