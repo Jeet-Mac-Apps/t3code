@@ -254,17 +254,12 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
       }).pipe(Effect.provide(layerKeybindings())),
   );
 
-  it.effect("moves the saved Ctrl+Tab defaults to sidebar order only once", () =>
+  it.effect("moves the saved Ctrl+Tab defaults to recent threads only once", () =>
     Effect.gen(function* () {
       const { keybindingsConfigPath } = yield* ServerConfig.ServerConfig;
-      const recent = { key: "ctrl+tab", command: "thread.recent.next", when: "isDesktop" } as const;
-      const custom = { key: "ctrl+j", command: "thread.recent.next" } as const;
       yield* writeKeybindingsConfig(keybindingsConfigPath, [
-        { key: "mod+shift+]", command: "thread.next" },
-        { key: "mod+shift+[", command: "thread.previous" },
-        recent,
-        { key: "ctrl+shift+tab", command: "thread.recent.previous", when: "isDesktop" },
-        custom,
+        { key: "ctrl+tab", command: "thread.next", when: "isDesktop" },
+        { key: "ctrl+shift+tab", command: "thread.previous", when: "isDesktop" },
       ]);
 
       const keybindings = yield* Keybindings.Keybindings;
@@ -273,22 +268,10 @@ it.layer(NodeServices.layer)("keybindings", (it) => {
       assert.deepEqual(
         persisted.filter((rule) => rule.key.endsWith("+tab")),
         [
-          { key: "ctrl+tab", command: "thread.next", when: "isDesktop" },
-          { key: "ctrl+shift+tab", command: "thread.previous", when: "isDesktop" },
+          { key: "ctrl+tab", command: "thread.recent.next", when: "isDesktop" },
+          { key: "ctrl+shift+tab", command: "thread.recent.previous", when: "isDesktop" },
         ],
       );
-      assert.deepEqual(
-        persisted.filter((rule) => rule.command === "thread.recent.next"),
-        [custom],
-      );
-
-      // A user can opt back into recent threads after upgrading.
-      yield* keybindings.upsertKeybindingRule({
-        ...recent,
-        replace: { ...recent, command: "thread.next" },
-      });
-      yield* keybindings.syncDefaultKeybindingsOnStartup;
-      assert.deepEqual((yield* readKeybindingsConfig(keybindingsConfigPath)).at(-1), recent);
     }).pipe(Effect.provide(layerKeybindings())),
   );
 

@@ -3810,7 +3810,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             }}
           >
             <SidebarThreadHeader
-              hasProjects={projects.length > 0 || excludedIds.length > 0}
+              hasProjects={projectScopeKeys.length > 0 || excludedIds.length > 0}
               projectScope={
                 <SidebarProjectScopeMenu
                   triggerRef={projectScopeTriggerRef}

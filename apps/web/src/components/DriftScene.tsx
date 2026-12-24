@@ -122,11 +122,11 @@ export function DriftScene() {
     let drawn = "";
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
-      // 30 frames a second is plenty for movement this slow.
-      if (now - last < 32) return;
+      // 20 frames a second is plenty for movement this slow, and none while in the background.
+      if (now - last < 48 || (!document.hasFocus() && drawn !== "")) return;
       last = now;
       if (getComputedStyle(canvas).display === "none") return;
-      const ratio = Math.min(window.devicePixelRatio, 1.5);
+      const ratio = 1;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       const wanted = `${width}x${height}@${ratio}`;

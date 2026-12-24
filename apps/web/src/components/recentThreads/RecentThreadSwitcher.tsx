@@ -16,7 +16,7 @@ import { threadRecentUse } from "@t3tools/shared/paletteSearch";
 import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { use, useId, useState, useSyncExternalStore } from "react";
+import { Fragment, use, useId, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { resolveShortcutCommand } from "../../keybindings";
@@ -58,8 +58,9 @@ import {
   type SwitcherOpen,
   type SwitcherResult,
 } from "./recentThreadSwitcher.logic";
-import { recentThreadList } from "./recentThreadVisits.logic";
+import { frequentThreadList, recentThreadList } from "./recentThreadVisits.logic";
 import {
+  readFrequentThreads,
   readThreadVisits,
   recordThreadVisit,
   setRecentThreadSwitcherOpen,
@@ -72,6 +73,8 @@ interface SwitcherView {
   readonly open: SwitcherOpen;
   // Read once, when the switcher opens.
   readonly now: string;
+  /** Where the frequently opened threads start. */
+  readonly frequentFrom: number;
 }
 
 type Dispatch = (event: SwitcherEvent) => void;
@@ -120,8 +123,12 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
     void router.navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
   };
 
-  const apply = (result: SwitcherResult, now = view?.now ?? "") => {
-    view = result.state === null ? null : { open: result.state, now };
+  const apply = (
+    result: SwitcherResult,
+    now = view?.now ?? "",
+    frequentFrom = view?.frequentFrom ?? 0,
+  ) => {
+    view = result.state === null ? null : { open: result.state, now, frequentFrom };
     setRecentThreadSwitcherOpen(view !== null);
     for (const listener of listeners) listener();
     if (view === null) {
@@ -140,19 +147,21 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
   };
 
   const readList = (backwards: boolean) => {
-    const { keys, ownCount } = recentThreadList(readThreadVisits(), openableThreadKeys(), () =>
+    const openable = openableThreadKeys();
+    const { keys: recent, ownCount } = recentThreadList(readThreadVisits(), openable, () =>
       registry.get(environmentThreadShells.liveNavigationThreadShellsAtom).map((thread) => ({
         key: threadKeyOf(thread),
         // Not `threadSearchSubject`: its cache holds one subject per shell, the palette's.
         recentUse: threadRecentUse(threadSearchRecency(thread)),
       })),
     );
+    const keys = [...recent, ...frequentThreadList(readFrequentThreads(), recent, openable)];
     // The first row is covered unless the window is on its thread. The latest location already
     // names a switch that has not resolved yet, so a quick second tap sees where the first went.
     const firstRef = keys[0] === undefined ? null : parseScopedThreadKey(keys[0]);
     const covered =
       firstRef === null || !isThreadRoutePathname(router.latestLocation.pathname, firstRef);
-    return { keys, options: { backwards, covered, ownCount } };
+    return { keys, frequentFrom: recent.length, options: { backwards, covered, ownCount } };
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -180,7 +189,7 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
       if (target !== null) navigateTo(target);
       return;
     }
-    apply(openSwitcher(list.keys, list.options), new Date().toISOString());
+    apply(openSwitcher(list.keys, list.options), new Date().toISOString(), list.frequentFrom);
     if (view === null) return;
     // Capture scopes run newest first, so this one beats any a component (the composer's stash)
     // registered since mount.
@@ -306,18 +315,26 @@ function RecentThreadList(props: {
             className="min-h-0 overflow-y-auto overscroll-contain"
           >
             {open.order.map((key, index) => (
-              <RecentThreadRow
-                key={key}
-                threadKey={key}
-                index={index}
-                view={props.view}
-                projectLookups={projectLookups}
-                environmentLabelById={environmentLabelById}
-                environmentMachineById={environmentMachineById}
-                providerEntriesByEnvironment={providerEntriesByEnvironment}
-                liveRegion={props.liveRegion}
-                dispatch={props.dispatch}
-              />
+              <Fragment key={key}>
+                {index === props.view.frequentFrom ? (
+                  <div role="presentation" className="mt-1 border-t border-border px-2 pt-2 pb-1">
+                    <span className="text-muted-foreground text-xs">
+                      <T>Frequently opened</T>
+                    </span>
+                  </div>
+                ) : null}
+                <RecentThreadRow
+                  threadKey={key}
+                  index={index}
+                  view={props.view}
+                  projectLookups={projectLookups}
+                  environmentLabelById={environmentLabelById}
+                  environmentMachineById={environmentMachineById}
+                  providerEntriesByEnvironment={providerEntriesByEnvironment}
+                  liveRegion={props.liveRegion}
+                  dispatch={props.dispatch}
+                />
+              </Fragment>
             ))}
           </div>
         </div>

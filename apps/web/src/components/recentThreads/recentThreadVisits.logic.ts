@@ -1,4 +1,5 @@
 export const RECENT_THREAD_LIMIT = 10;
+export const FREQUENT_THREAD_LIMIT = 5;
 
 interface RecentThreadFillCandidate {
   readonly key: string;
@@ -11,7 +12,7 @@ export function recentThreadList(
   visibleKeys: ReadonlySet<string>,
   fill: readonly RecentThreadFillCandidate[] | (() => readonly RecentThreadFillCandidate[]),
 ): { readonly keys: readonly string[]; readonly ownCount: number } {
-  const keys = visits.filter((key) => visibleKeys.has(key));
+  const keys = visits.filter((key) => visibleKeys.has(key)).slice(0, RECENT_THREAD_LIMIT);
   const ownCount = keys.length;
   if (ownCount >= RECENT_THREAD_LIMIT) return { keys, ownCount };
   const candidates = typeof fill === "function" ? fill() : fill;
@@ -23,4 +24,16 @@ export function recentThreadList(
     keys.push(candidate.key);
   }
   return { keys, ownCount };
+}
+
+/** Often-opened threads not already among the recent ones, listed below them. */
+export function frequentThreadList(
+  frequent: readonly string[],
+  recent: readonly string[],
+  visibleKeys: ReadonlySet<string>,
+): string[] {
+  const listed = new Set(recent);
+  return frequent
+    .filter((key) => visibleKeys.has(key) && !listed.has(key))
+    .slice(0, FREQUENT_THREAD_LIMIT);
 }

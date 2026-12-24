@@ -20,11 +20,11 @@ describe("recentThreadList", () => {
     assert.deepEqual(list.keys.slice(2), ["f11", "f10", "f9", "f8", "f7", "f6", "f5", "f4"]);
   });
 
-  it("never cuts visits and adds no fill past the limit", () => {
+  it("cuts visits at the limit and adds no fill past it", () => {
     const visits = Array.from({ length: 11 }, (_, index) => `v${index}`);
     const visible = new Set([...visits, "f0"]);
     const list = recentThreadList(visits, visible, candidates(1));
-    assert.deepEqual(list.keys, visits);
-    assert.strictEqual(list.ownCount, 11);
+    assert.deepEqual(list.keys, visits.slice(0, 10));
+    assert.strictEqual(list.ownCount, 10);
   });
 });

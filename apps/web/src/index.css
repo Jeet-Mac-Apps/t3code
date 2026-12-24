@@ -3018,3 +3018,12 @@ code {
   z-index: -1;
   pointer-events: none;
 }
+
+/* The composer is joined to the bottom edge, so its lower corners are square. */
+[data-chat-composer-overlay] [data-slot="composer-host"],
+[data-chat-composer-overlay] [data-slot="composer-host"]::after,
+[data-chat-composer-overlay] [data-slot="composer-shell"]::before,
+[data-chat-composer-overlay] [data-slot="composer-host"] > * {
+  border-end-start-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+}
