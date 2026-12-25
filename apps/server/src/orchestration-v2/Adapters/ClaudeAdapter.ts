@@ -1774,6 +1774,7 @@ export const makeClaudeQueryRunner = (
     );
     const catalogDirectory = state && path.join(state.stateDir, "mcp-catalogs");
     const agentScope = yield* AgentScope;
+    const performanceSettings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService);
     const providerProcesses = yield* ProviderProcesses.ProviderProcesses;
     const platform = yield* HostProcess.Platform;
     const runFork = Effect.runForkWith(yield* Effect.context<never>());
@@ -2029,6 +2030,13 @@ export const makeClaudeQueryRunner = (
       };
       let descendants: ReturnType<typeof trackDescendants> | undefined;
       const cliId = NodeCrypto.randomUUID();
+      const agentPriority =
+        platform === "darwin" && Option.isSome(performanceSettings)
+          ? yield* performanceSettings.value.getSettings.pipe(
+              Effect.map((settings) => settings.agentPriority),
+              Effect.orElseSucceed(() => "normal" as const),
+            )
+          : "normal";
       const spawnProcess =
         options.spawnClaudeCodeProcess ??
         ((spawnOptions: ClaudeSpawnOptions) => {
@@ -2036,13 +2044,23 @@ export const makeClaudeQueryRunner = (
             // Node can report "exit" before it has read the stderr the CLI wrote.
             let stderrDone = () => {};
             stderrClosed = new Promise((resolve) => (stderrDone = resolve));
+            const cliId = NodeCrypto.randomUUID();
+            // taskpolicy execs the CLI, so the pid stays and everything it runs inherits the class.
+            const launchOptions =
+              agentPriority === "normal"
+                ? spawnOptions
+                : {
+                    ...spawnOptions,
+                    command: "/usr/sbin/taskpolicy",
+                    args: ["-c", agentPriority, spawnOptions.command, ...spawnOptions.args],
+                  };
             const child = spawnClaudeProcessGroup(
               unit === undefined
                 ? {
-                    ...spawnOptions,
-                    env: { ...spawnOptions.env, [CLAUDE_CLI_MARKER_ENV]: cliId },
+                    ...launchOptions,
+                    env: { ...launchOptions.env, [CLAUDE_CLI_MARKER_ENV]: cliId },
                   }
-                : spawnOptions,
+                : launchOptions,
               stopScope,
               appendStderr,
               stderrDone,

@@ -461,6 +461,13 @@ const SavedTelemetryTier = Schema.Unknown.pipe(
   Schema.withDecodingDefault(Effect.succeed(DEFAULT_TELEMETRY_TIER)),
 );
 
+/** macOS scheduling class Claude sessions start in. Everything they run inherits it. */
+export const AgentPriority = Schema.Literals(["normal", "utility", "background"]);
+export type AgentPriority = typeof AgentPriority.Type;
+
+export const PerformancePriority = Schema.Literals(["performance", "equal", "quality"]);
+export type PerformancePriority = typeof PerformancePriority.Type;
+
 export const ClientSettingsSchema = Schema.Struct({
   notificationMode: NotificationMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("off" as const)),
@@ -551,6 +558,13 @@ export const ClientSettingsSchema = Schema.Struct({
   glassOpacity: GlassOpacity.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_GLASS_OPACITY)),
   ),
+  performancePriority: PerformancePriority.pipe(
+    Schema.withDecodingDefault(Effect.succeed("equal" as const)),
+  ),
+  /** Step of the performance slider, 1 to 5. Null until the user picks one. */
+  performanceTier: Schema.NullOr(
+    Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 5 })),
+  ).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   fontSizeInterface: InterfaceFontSize.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_INTERFACE_FONT_SIZE)),
   ),
@@ -1341,6 +1355,7 @@ export const PROJECT_SCOPED_SERVER_SETTING_KEYS = [
   "sidebarAutoSettleAfterDays",
   "sidebarAutoSettleKeepPullRequests",
   "continueThreadsAfterServerUpdate",
+  "agentPriority",
   "responseStreamingMode",
   "speechProjectCustomWords",
   "mcpServers",
@@ -1381,6 +1396,7 @@ export const ProjectSettingsOverrides = Schema.Struct({
   sidebarAutoSettleAfterDays: Schema.optionalKey(Schema.NullOr(SidebarAutoSettleAfterDays)),
   sidebarAutoSettleKeepPullRequests: Schema.optionalKey(Schema.Boolean),
   continueThreadsAfterServerUpdate: Schema.optionalKey(Schema.Boolean),
+  agentPriority: Schema.optionalKey(AgentPriority),
   responseStreamingMode: Schema.optionalKey(ResponseStreamingMode),
   speechProjectCustomWords: Schema.optionalKey(SpeechCustomWords),
   providerInstances: Schema.optionalKey(
@@ -1560,6 +1576,7 @@ export const ServerSettings = Schema.Struct({
   previousWorktreesDirectories: Schema.Array(TrimmedString).pipe(
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
+  agentPriority: AgentPriority.pipe(Schema.withDecodingDefault(Effect.succeed("normal" as const))),
   responseStreamingMode: ResponseStreamingMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("paragraph" as const)),
   ),
@@ -2387,6 +2404,7 @@ export const ServerSettingsPatch = Schema.Struct({
   worktreesDirectory: Schema.optionalKey(TrimmedString),
   fastWorktreeCheckout: Schema.optionalKey(Schema.Boolean),
   deleteOldToolCalls: Schema.optionalKey(Schema.Boolean),
+  agentPriority: Schema.optionalKey(AgentPriority),
   responseStreamingMode: Schema.optionalKey(ResponseStreamingMode),
   agentFeedback: Schema.optionalKey(Schema.Struct({ mode: AgentFeedbackMode })),
   telemetryTier: Schema.optionalKey(TelemetryTier),

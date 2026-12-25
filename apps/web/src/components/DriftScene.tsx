@@ -130,12 +130,17 @@ export function DriftScene() {
     const inputs = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
     for (const input of inputs)
       window.addEventListener(input, touched, { capture: true, passive: true });
+    // The performance slider picks the rate; 0 holds one picture.
+    const rate = () => Number(document.documentElement.dataset.perfScene ?? 10) || 0;
     // 10 frames a second is plenty for movement this slow. Waiting on a timer, not on every
     // display refresh, lets the page sleep between frames.
     const schedule = () => {
-      timer = window.setTimeout(() => {
-        frame = requestAnimationFrame(draw);
-      }, 100);
+      timer = window.setTimeout(
+        () => {
+          frame = requestAnimationFrame(draw);
+        },
+        1000 / (rate() || 2),
+      );
     };
     const draw = () => {
       schedule();
@@ -147,7 +152,7 @@ export function DriftScene() {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       const wanted = `${width}x${height}@${ratio}`;
-      if (still.matches && drawn === wanted) return;
+      if ((still.matches || rate() === 0) && drawn === wanted) return;
       if (drawn !== wanted) {
         canvas.width = Math.round(width * ratio);
         canvas.height = Math.round(height * ratio);
@@ -156,7 +161,7 @@ export function DriftScene() {
       }
       gl.uniform2f(size, width, height);
       gl.uniform1f(ratioAt, ratio);
-      clock += 0.1;
+      clock += 1 / (rate() || 10);
       gl.uniform1f(time, still.matches ? 0 : clock);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };

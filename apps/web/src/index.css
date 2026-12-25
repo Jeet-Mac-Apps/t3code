@@ -3045,3 +3045,22 @@ code {
   > :not(svg, img, [data-app-bundle-icon]) {
   display: none;
 }
+
+/* Set by the performance slider. They outrank a theme's own glass and motion. */
+html[data-perf-scene="off"] [data-drift-scene] {
+  display: none !important;
+}
+html[data-perf-blur="off"] {
+  --md-glass: rgb(2 8 28);
+}
+html[data-perf-blur="off"] *,
+html[data-perf-blur="off"] *::before,
+html[data-perf-blur="off"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf-motion="off"] *,
+html[data-perf-motion="off"] *::before,
+html[data-perf-motion="off"] *::after {
+  transition: none !important;
+}

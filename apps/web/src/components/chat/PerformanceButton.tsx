@@ -4,16 +4,16 @@ import {
   type ServerProcessDiagnosticsEntry,
 } from "@t3tools/contracts";
 import { useGT, useMessages } from "gt-react";
-import { GaugeIcon, LeafIcon, XIcon } from "lucide-react";
+import { GaugeIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { serverEnvironment } from "../../state/server";
 import { readEnvironmentScope } from "../../state/session";
 import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { PerformanceTierPanel } from "./PerformanceTierPanel";
 
 const BUSY_CPU_PERCENT = 30;
 const BIG_MEMORY_BYTES = 500 * 1024 * 1024;
@@ -121,13 +121,11 @@ function ProcessList({ environmentId }: { environmentId: EnvironmentId }) {
   );
 }
 
-/** What this machine is spending on T3 Code, and what can be switched off. */
+/** How hard this machine works for T3 Code, and what it is running. */
 export function PerformanceButton({ environmentId }: { environmentId: EnvironmentId }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
-  const activity = useEnvironmentSettings(environmentId, (settings) => settings.backgroundActivity);
-  const updateSettings = useUpdateEnvironmentSettings(environmentId);
-  const saving = activity.profile === "battery-saver";
+  const [processes, setProcesses] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -144,27 +142,16 @@ export function PerformanceButton({ environmentId }: { environmentId: Environmen
       </PopoverTrigger>
       <PopoverPopup side="bottom" align="end">
         <div className="flex w-80 flex-col gap-2 text-xs">
+          <PerformanceTierPanel />
           <Button
-            variant={saving ? "default" : "outline"}
+            variant="ghost-muted"
             size="sm"
-            aria-pressed={saving}
-            onClick={() =>
-              updateSettings({
-                backgroundActivity: {
-                  schemaVersion: 1,
-                  profile: saving ? "balanced" : "battery-saver",
-                  overrides: {},
-                },
-              })
-            }
+            aria-expanded={processes}
+            onClick={() => setProcesses(!processes)}
           >
-            <LeafIcon />
-            {saving ? gt`Power saving is on` : gt`Turn on power saving`}
+            {gt`Running processes`}
           </Button>
-          <p className="px-1 text-muted-foreground">
-            {gt`Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.`}
-          </p>
-          {open ? <ProcessList environmentId={environmentId} /> : null}
+          {open && processes ? <ProcessList environmentId={environmentId} /> : null}
         </div>
       </PopoverPopup>
     </Popover>
