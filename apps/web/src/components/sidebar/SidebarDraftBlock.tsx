@@ -245,7 +245,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
         >
           <div className="flex h-5 min-w-0 items-center gap-1.5">
             <SquarePenIcon aria-hidden className={draftPenClassName} />
-            {props.project ? (
+            {props.project && props.projectDisplayName !== "No project" ? (
               <ProjectFavicon
                 project={props.project}
                 fallbackProjects={props.projectIconFallbacks}
@@ -256,7 +256,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               className="min-w-0 flex-1 truncate text-xs font-medium text-secondary-label"
               dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
             >
-              {props.projectDisplayName}
+              {props.projectDisplayName === "No project" ? null : props.projectDisplayName}
             </span>
             <span
               className={cn(

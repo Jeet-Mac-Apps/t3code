@@ -10,7 +10,6 @@ import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { useFormattingLocale } from "~/i18n/I18nProvider";
 import { T, useGT, useMessages, plural, part } from "gt-react";
 import {
-  CircleAlertIcon,
   FileIcon,
   FolderIcon,
   ImageIcon,
@@ -197,7 +196,6 @@ export function ComposerAttachmentMediaRow({
   pendingSnapShotAnimations,
   pendingSnapShotIds,
   uncommittedSnapShotIds,
-  nonPersistedImageIds,
   snapShotAnimations,
   supportsAttachmentUploads,
   maxFileAttachmentBytes,
@@ -218,7 +216,6 @@ export function ComposerAttachmentMediaRow({
   readonly pendingSnapShotAnimations: ReadonlyArray<PendingSnapShotAnimation>;
   readonly pendingSnapShotIds: ReadonlyArray<string>;
   readonly uncommittedSnapShotIds: ReadonlyArray<string>;
-  readonly nonPersistedImageIds: ReadonlyArray<string>;
   readonly snapShotAnimations: boolean;
   readonly supportsAttachmentUploads: boolean;
   readonly maxFileAttachmentBytes: number | null;
@@ -236,7 +233,6 @@ export function ComposerAttachmentMediaRow({
   const messages = useMessages();
   const uploadsByImageId = useAttachmentUploadStore((state) => state.uploadsByImageId);
   const pendingSnapShotIdSet = new Set(pendingSnapShotIds);
-  const nonPersistedImageIdSet = new Set(nonPersistedImageIds);
   const tiles: {
     id: string;
     image: ComposerImageAttachment | PreparingComposerImage;
@@ -334,26 +330,6 @@ export function ComposerAttachmentMediaRow({
                   )}
                 />
               ) : null}
-              {nonPersistedImageIdSet.has(image.id) && (
-                <SharedTooltipTrigger
-                  render={
-                    <span
-                      role="img"
-                      aria-label={gt`Draft attachment may not persist`}
-                      className="absolute left-1 top-1 inline-flex items-center justify-center rounded bg-background/85 p-0.5 text-warning-foreground"
-                    >
-                      <CircleAlertIcon className="size-3" />
-                    </span>
-                  }
-                  label={
-                    <>
-                      <T>
-                        Draft attachment could not be saved locally and may be lost on navigation.
-                      </T>
-                    </>
-                  }
-                />
-              )}
               {(!ready || upload?.status === "uploading") && (
                 <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-background/85 px-1 text-center text-3xs text-foreground">
                   {upload?.status === "uploading" ? (

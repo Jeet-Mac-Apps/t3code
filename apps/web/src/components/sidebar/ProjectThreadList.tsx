@@ -1,18 +1,14 @@
-import {
-  scopedThreadKey,
-  scopeProjectRef,
-  scopeThreadRef,
-} from "@t3tools/client-runtime/environment";
+import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import {
   resolveThreadListRowStatus,
   hasUnseenCompletion,
 } from "@t3tools/client-runtime/state/thread-status";
-import type { ContextMenuSource, ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts";
+import type { ContextMenuSource, ScopedThreadRef, ThreadGroup } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
-import { CheckIcon, ChevronRightIcon, CloudIcon, LaptopIcon, SquarePenIcon } from "lucide-react";
+import { CheckIcon, ChevronRightIcon, CloudIcon, SquarePenIcon } from "lucide-react";
 import {
   type DragEvent as ReactDragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -24,19 +20,30 @@ import {
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { cn } from "../../lib/utils";
-import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
 import { useUiStateStore } from "../../uiStateStore";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { arrangeChats, type DropZone, moveChat } from "./chatArrangement";
-import { ProjectLook } from "./ProjectLook";
 import { writeThreadDrag } from "./threadDrag";
 
-const COLLAPSED_PROJECTS_KEY = "t3code:sidebar-collapsed-projects";
-const CollapsedProjects = Schema.Array(Schema.String);
-const PROJECT_DRAG_TYPE = "application/x-t3-project-folder";
+const EXPANDED_GROUPS_KEY = "t3code:sidebar-expanded-groups";
+const ExpandedGroups = Schema.Array(Schema.String);
+/** The groups carried over from Claude Desktop, in its order. They are listed even when empty. */
+const PINNED_GROUPS: ReadonlyArray<ThreadGroup> = [
+  { id: "cg-5910bf4b-fb36-4abb-849b-8166bef3caf1", name: "Apps" },
+  { id: "cg-2c2f4a16-5c00-417a-a458-f16f5fed1507", name: "TSS" },
+  { id: "cg-4cf1f619-d2a5-46d8-9c62-2cf5d8c0b848", name: "TSS Editing" },
+  { id: "cg-7cdcab21-dac6-451a-b671-62800e3a5f0c", name: "MacOS" },
+  { id: "cg-c7eefce6-7349-47b2-97f8-3c1173c76934", name: "Exam" },
+  { id: "cg-c4b0a8f9-bd3f-4d7d-b7eb-1f15434f6939", name: "Jeex" },
+  { id: "cg-0bc448de-2656-4ce3-ae26-1a1c7d37a7ea", name: "Claude" },
+  { id: "cg-9d155f39-808d-4dd9-86b0-23dca56e9e7a", name: "Gaming" },
+  { id: "cg-c5088272-4eca-4d09-84fe-564b6544894b", name: "Personal" },
+  { id: "cg-9bddf797-ff80-4e45-9514-892ebdbffd07", name: "MU" },
+  { id: "cg-b2a9048c-f182-470b-91dc-666ee83d7034", name: "Tech & PM" },
+];
 const ArrangementSchema = Schema.Struct({
   order: Schema.Array(Schema.String),
   parents: Schema.Record(Schema.String, Schema.String),
@@ -94,72 +101,41 @@ function StatusMark({ thread }: { thread: EnvironmentThreadShell }) {
 
 function Section(props: {
   label: string;
-  /** A project folder's coloured icon. Without one this is a shelf, which shows its count. */
-  icon?: ReactNode;
   count?: number;
   open: boolean;
   onToggle: () => void;
   action?: ReactNode;
-  onContextMenu?: ((event: ReactMouseEvent) => void) | undefined;
-  onDragProject?: ((dragging: boolean) => void) | undefined;
-  onDropProject?: (() => void) | undefined;
   children: ReactNode;
 }) {
   return (
-    <li className="mt-4 list-none first:mt-0">
-      <div className="group/section flex items-center gap-1">
-        {props.icon}
+    <li className="list-none">
+      <div className="group/section flex h-8 items-center gap-1 rounded-lg pr-1 hover:bg-accent/50">
         <button
           type="button"
           aria-expanded={props.open}
           onClick={props.onToggle}
-          onContextMenu={props.onContextMenu}
-          draggable={!!props.onDragProject}
-          onDragStart={(event) => {
-            event.dataTransfer.setData(PROJECT_DRAG_TYPE, "");
-            event.dataTransfer.effectAllowed = "move";
-            props.onDragProject?.(true);
-          }}
-          onDragEnd={() => props.onDragProject?.(false)}
-          onDragOver={(event) => {
-            if (!props.onDropProject || !event.dataTransfer.types.includes(PROJECT_DRAG_TYPE))
-              return;
-            event.preventDefault();
-            event.dataTransfer.dropEffect = "move";
-          }}
-          onDrop={(event) => {
-            if (!props.onDropProject || !event.dataTransfer.types.includes(PROJECT_DRAG_TYPE))
-              return;
-            event.preventDefault();
-            props.onDropProject();
-          }}
-          className="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <span className="min-w-0 truncate">{props.label}</span>
           {props.count === undefined ? null : (
             <span className="shrink-0 font-normal tabular-nums opacity-60">{props.count}</span>
           )}
-        </button>
-        {props.action}
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden
-          onClick={props.onToggle}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-        >
           <ChevronRightIcon
-            className={cn("size-4 transition-transform", props.open && "rotate-90")}
+            aria-hidden
+            className={cn(
+              "size-3.5 shrink-0 opacity-70 transition-transform",
+              props.open && "rotate-90",
+            )}
           />
         </button>
+        {props.action}
       </div>
-      {props.open ? <ul className="flex flex-col gap-1 pt-1">{props.children}</ul> : null}
+      {props.open ? <ul className="flex flex-col gap-px pt-px pb-2">{props.children}</ul> : null}
     </li>
   );
 }
 
 export function ProjectThreadList(props: {
-  projectGroups: readonly SidebarProjectSnapshot[];
   /** Pinned, active and snoozed chats in the order to show them. */
   threads: readonly EnvironmentThreadShell[];
   settledThreads: readonly EnvironmentThreadShell[];
@@ -171,28 +147,19 @@ export function ProjectThreadList(props: {
   workingExpanded: boolean;
   onToggleWorking: () => void;
   routeThreadKey: string | null;
-  /** A project scope is picked, so projects without chats are not listed. */
-  scoped: boolean;
   onOpen: (ref: ScopedThreadRef) => void;
-  onNewThread: (ref: ScopedProjectRef) => void;
+  onNewThread: (group: ThreadGroup) => void;
   onContextMenu: (
     ref: ScopedThreadRef,
     position: { x: number; y: number },
     source: ContextMenuSource,
   ) => void;
-  onProjectContextMenu: (
-    group: SidebarProjectSnapshot,
-    position: { x: number; y: number },
-    source: ContextMenuSource,
-  ) => void;
-  onDragProject: (projectKey: string | null) => void;
-  onDropProject: (group: SidebarProjectSnapshot) => void;
   onArchiveChats: (threadKeys: ReadonlyArray<string>) => void;
   onDeleteChats: (threadKeys: ReadonlyArray<string>) => void;
 }) {
   const gt = useGT();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
-  const [collapsed, setCollapsed] = useLocalStorage(COLLAPSED_PROJECTS_KEY, [], CollapsedProjects);
+  const [expanded, setExpanded] = useLocalStorage(EXPANDED_GROUPS_KEY, [], ExpandedGroups);
 
   const [arrangement, setArrangement] = useLocalStorage(
     "t3code:sidebar-chat-arrangement",
@@ -253,7 +220,7 @@ export function ProjectThreadList(props: {
       props.onContextMenu(ref, { x: event.clientX, y: event.clientY }, contextMenuSourceOf(event));
     };
     return (
-      <li key={key} className="list-none" style={{ paddingLeft: `${depth * 18}px` }}>
+      <li key={key} className="list-none" style={{ paddingLeft: `${depth * 14}px` }}>
         <button
           type="button"
           draggable
@@ -295,8 +262,8 @@ export function ProjectThreadList(props: {
           onKeyDown={(event) => handleRowKey(event, key)}
           onContextMenu={openMenu}
           className={cn(
-            "group/chat flex h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg pr-3 pl-7 text-left text-base hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-            key === props.routeThreadKey ? "bg-accent text-foreground" : "text-foreground/75",
+            "group/chat flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            key === props.routeThreadKey ? "bg-accent text-foreground" : "text-foreground/80",
             selected.has(key) && "bg-primary/20 text-foreground",
             over?.key === key &&
               {
@@ -308,13 +275,7 @@ export function ProjectThreadList(props: {
         >
           <span className="min-w-0 flex-1 truncate">{thread.title}</span>
           <StatusMark thread={thread} />
-          {local ? (
-            <LaptopIcon
-              role="img"
-              aria-label={gt`On this Mac`}
-              className="size-3.5 shrink-0 text-muted-foreground/60"
-            />
-          ) : (
+          {local ? null : (
             <CloudIcon
               role="img"
               aria-label={gt`Cloud or remote`}
@@ -326,67 +287,53 @@ export function ProjectThreadList(props: {
     );
   };
 
+  const groups = new Map(PINNED_GROUPS.map((group) => [group.id, group]));
+  for (const { group } of [...idle, ...props.settledThreads]) {
+    if (group && !groups.has(group.id)) groups.set(group.id, group);
+  }
+  const rows = (chats: ReadonlyArray<EnvironmentThreadShell>) => {
+    const byKey = new Map(
+      chats.map((thread) => [
+        scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+        thread,
+      ]),
+    );
+    const keys = [...byKey.keys()];
+    return arrangeChats(keys, arrangement).map((item) =>
+      row(byKey.get(item.key)!, item.depth, keys),
+    );
+  };
+
   return (
     <ul data-chat-list className="flex flex-1 flex-col gap-0.5">
-      {props.projectGroups.map((group) => {
-        const members = new Set(
-          group.memberProjectRefs.map((ref) => `${ref.environmentId}:${ref.projectId}`),
-        );
-        const chats = idle.filter((thread) =>
-          members.has(`${thread.environmentId}:${thread.projectId}`),
-        );
-        if (props.scoped && chats.length === 0) return null;
-        const open = !collapsed.includes(group.projectKey);
-        const byKey = new Map(
-          chats.map((thread) => [
-            scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
-            thread,
-          ]),
-        );
-        const keys = [...byKey.keys()];
-        const target = group.memberProjects[0];
+      {[...groups.values()].map((group) => {
+        const open = expanded.includes(group.id);
         return (
           <Section
-            key={group.projectKey}
-            label={group.displayName}
-            icon={<ProjectLook projectKey={group.projectKey} name={group.displayName} />}
+            key={group.id}
+            label={group.name}
             open={open}
-            onContextMenu={(event) => {
-              event.preventDefault();
-              props.onProjectContextMenu(
-                group,
-                { x: event.clientX, y: event.clientY },
-                contextMenuSourceOf(event),
-              );
-            }}
-            onDragProject={(dragging) => props.onDragProject(dragging ? group.projectKey : null)}
-            onDropProject={() => props.onDropProject(group)}
             onToggle={() =>
-              setCollapsed((keys) =>
-                open ? [...keys, group.projectKey] : keys.filter((key) => key !== group.projectKey),
+              setExpanded((ids) =>
+                open ? ids.filter((id) => id !== group.id) : [...ids, group.id],
               )
             }
             action={
-              target ? (
-                <button
-                  type="button"
-                  aria-label={gt`New chat in ${{ project: group.displayName }}`}
-                  onClick={() =>
-                    props.onNewThread(scopeProjectRef(target.environmentId, target.id))
-                  }
-                  className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover/section:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <SquarePenIcon aria-hidden className="size-3.5" />
-                </button>
-              ) : null
+              <button
+                type="button"
+                aria-label={gt`New chat in ${{ group: group.name }}`}
+                onClick={() => props.onNewThread(group)}
+                className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover/section:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <SquarePenIcon aria-hidden className="size-3.5" />
+              </button>
             }
           >
-            {arrangeChats(keys, arrangement).map((item) =>
-              row(byKey.get(item.key)!, item.depth, keys),
-            )}
+            {rows(idle.filter((thread) => thread.group?.id === group.id))}
           </Section>
         );
       })}
+      {rows(idle.filter((thread) => !thread.group))}
       <li aria-hidden className="min-h-2 flex-1 list-none" />
       {working.length > 0 ? (
         <Section

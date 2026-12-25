@@ -4078,7 +4078,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 />
               </ul>
               <ProjectThreadList
-                projectGroups={projectGroups}
                 threads={[...pinnedThreads, ...activeThreads, ...workingThreads, ...snoozedThreads]}
                 settledThreads={renderedSettledThreads}
                 settledCount={settledCount}
@@ -4089,15 +4088,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 workingExpanded={workingShelfExpanded}
                 onToggleWorking={toggleWorkingShelf}
                 routeThreadKey={routeRowThreadKey}
-                scoped={scopedProjectKeys !== null}
                 onOpen={navigateToThread}
-                onNewThread={(ref) => void handleNewThread(ref)}
+                onNewThread={(group) => {
+                  const ref = newThreadContext.defaultProjectRef;
+                  if (!ref) return openCommandPalette({ open: "new-thread-in" });
+                  if (isMobile) setOpenMobile(false);
+                  void handleNewThread(ref, { group });
+                }}
                 onContextMenu={(ref, position, source) =>
                   handleThreadContextMenu(ref, position, source, true)
                 }
-                onProjectContextMenu={handleProjectFolderContextMenu}
-                onDragProject={setDraggedProjectKey}
-                onDropProject={dropProject}
                 onArchiveChats={(keys) => void archiveThreadKeys(keys)}
                 // A key press is easy to make by accident, so it always asks.
                 onDeleteChats={(keys) => void deleteThreadKeys(keys, true)}

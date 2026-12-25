@@ -148,6 +148,9 @@ export function DraftHeroHeadline({
     activeProject !== null &&
     isScratchProject(activeProject, scratchWorkspaceRootFor(activeProject.environmentId));
 
+  // A saved folder titled "No project" reads as no project too.
+  const isNoProject = isScratchDraft || activeProject?.title === "No project";
+
   // The picker can change the draft's target while the no-project home is
   // still being opened; a stale continuation must not retarget it again. Picking
   // a project clears the pending request, and the draft session is compared
@@ -214,7 +217,7 @@ export function DraftHeroHeadline({
       activeProjectRef={activeProjectRef}
       activeProjectKey={activeProjectKey}
       resolvedProjectTitle={resolvedProjectTitle}
-      isScratchDraft={isScratchDraft}
+      isScratchDraft={isNoProject}
       showProjectEnvironments={showProjectEnvironments}
       primaryEnvironmentId={primaryEnvironmentId}
       environmentMachineById={environmentMachineById}
@@ -235,7 +238,7 @@ export function DraftHeroHeadline({
 
   const noProjectShortcut = shortcutLabelForCommand(keybindings, "chat.newWithoutProject");
   const orStartWithoutProject =
-    scratchWorkspaceRoot !== null && !isScratchDraft && (hasResolvedProject || canChooseProject) ? (
+    scratchWorkspaceRoot !== null && !isNoProject && (hasResolvedProject || canChooseProject) ? (
       <Tooltip>
         <TooltipTrigger
           render={
@@ -272,13 +275,13 @@ export function DraftHeroHeadline({
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
-      {hasResolvedProject && !isScratchDraft ? (
+      {hasResolvedProject && !isNoProject ? (
         <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
           {projectSelector}
         </DraftHeroProjectHeading>
       ) : (
         <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
-          {isScratchDraft ? (
+          {isNoProject ? (
             <T>What should we work on?</T>
           ) : canChooseProject ? (
             <T>
@@ -291,7 +294,7 @@ export function DraftHeroHeadline({
       )}
       {scratchWorkspaceRoot === null ? null : (
         <p className="mt-2 flex h-6 w-full items-center justify-center text-sm">
-          {isScratchDraft ? projectSelector : orStartWithoutProject}
+          {isNoProject ? projectSelector : orStartWithoutProject}
         </p>
       )}
       {groupName === null || !sendsToGroup ? null : (
@@ -355,6 +358,7 @@ function DraftHeroProjectPicker({
   const menuEntries = hasPopupContent
     ? projectPickerEntries.filter(
         ({ targetProject }) =>
+          targetProject.title !== "No project" &&
           !isScratchProject(targetProject, scratchWorkspaceRootFor(targetProject.environmentId)),
       )
     : [];
