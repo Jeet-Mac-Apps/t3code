@@ -175,6 +175,7 @@ import { environmentPresentations } from "../state/presentation";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { environmentProjects, projectIconFallbacksByKeyAtom } from "../state/projects";
 import { threadEnvironment } from "../state/threads";
+import { useReloadClaudeSidebar } from "../hooks/useReloadClaudeSidebar";
 import { useOlderSettledShelf, useOlderSettledShelfGrowth } from "../state/olderSettledShelf";
 import { useThreadSearch } from "../state/queries";
 import { threadTriagePermitted, useOrchestrationCommand } from "../state/use-orchestration-command";
@@ -1117,6 +1118,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // Row callbacks capture only the handler; the rest of the context changes with the route.
   const { handleNewThread } = newThreadContext;
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const claudeSidebar = useReloadClaudeSidebar();
   const clearSelection = useThreadSelectionStore((s) => s.clearSelection);
   const toggleThreadSelection = useThreadSelectionStore((s) => s.toggleThread);
   const rangeSelectTo = useThreadSelectionStore((s) => s.rangeSelectTo);
@@ -3861,6 +3863,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             }}
           >
             <SidebarThreadHeader
+              onReload={() => void claudeSidebar.reload()}
+              isReloading={claudeSidebar.isReloading}
               hasProjects={projectScopeKeys.length > 0 || excludedIds.length > 0}
               projectScope={
                 <SidebarProjectScopeMenu

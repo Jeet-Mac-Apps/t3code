@@ -89,3 +89,16 @@ export class AgentSessionScanError extends Schema.TaggedError<AgentSessionScanEr
     return `Failed to scan agent sessions during ${this.operation}.`;
   }
 }
+
+export const ClaudeDesktopSidebarResult = Schema.Struct({
+  sessions: Schema.Array(
+    Schema.Struct({
+      cliSessionId: Schema.String,
+      cwd: Schema.String,
+      title: Schema.String,
+      isArchived: Schema.Boolean,
+      group: Schema.NullOr(Schema.String),
+    }),
+  ),
+});
+export type ClaudeDesktopSidebarResult = typeof ClaudeDesktopSidebarResult.Type;

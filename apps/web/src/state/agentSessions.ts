@@ -17,3 +17,13 @@ export const agentSessionImport = createEnvironmentRpcCommand(connectionAtomRunt
   label: "environment-data:agent-sessions:import",
   tag: WS_METHODS.agentSessionsImport,
 });
+
+export const claudeDesktopSidebar = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:desktop-sidebar",
+  tag: WS_METHODS.agentSessionsDesktopSidebar,
+});
+
+export const agentSessionScanNow = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:scan-now",
+  tag: WS_METHODS.agentSessionsScan,
+});

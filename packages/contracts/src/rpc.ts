@@ -137,6 +137,7 @@ import {
   AgentSessionImportResult,
   AgentSessionScanInput,
   AgentSessionScanResult,
+  ClaudeDesktopSidebarResult,
   AgentSessionScanError,
 } from "./agentSessions.ts";
 import {
@@ -568,6 +569,7 @@ export const WS_METHODS = {
   filesystemGetMetadata: "filesystem.getMetadata",
   agentSessionsScan: "agentSessions.scan",
   agentSessionsImport: "agentSessions.import",
+  agentSessionsDesktopSidebar: "agentSessions.desktopSidebar",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
   attachmentsCreateUploadUrl: "attachments.createUploadUrl",
@@ -1979,6 +1981,12 @@ const WsAgentSessionsScanRpc = Rpc.make(WS_METHODS.agentSessionsScan, {
   error: Schema.Union([AgentSessionScanError, EnvironmentAuthorizationError]),
 });
 
+const WsAgentSessionsDesktopSidebarRpc = Rpc.make(WS_METHODS.agentSessionsDesktopSidebar, {
+  payload: Schema.Struct({}),
+  success: ClaudeDesktopSidebarResult,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsAgentSessionsImportRpc = Rpc.make(WS_METHODS.agentSessionsImport, {
   payload: AgentSessionImportInput,
   success: AgentSessionImportResult,
@@ -2994,6 +3002,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkspaceApproveLayoutCommandsRpc,
   WsFilesystemGetMetadataRpc,
   WsAgentSessionsScanRpc,
+  WsAgentSessionsDesktopSidebarRpc,
   WsAgentSessionsImportRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,

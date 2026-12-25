@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { SearchIcon, XIcon } from "lucide-react";
+import { RotateCwIcon, SearchIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -37,6 +37,8 @@ export interface SidebarThreadHeaderProps {
   searchResultKeys: ReadonlyArray<string>;
   searchHighlight: SearchHighlight;
   onClearSearch: () => void;
+  onReload: () => void;
+  isReloading: boolean;
 }
 
 export function SidebarThreadHeader({
@@ -51,6 +53,8 @@ export function SidebarThreadHeader({
   searchResultKeys,
   searchHighlight,
   onClearSearch,
+  onReload,
+  isReloading,
 }: SidebarThreadHeaderProps) {
   const gt = useGT();
 
@@ -86,6 +90,13 @@ export function SidebarThreadHeader({
       </div>
       {/* Only while a filter is on, so it can still be cleared. */}
       {hasProjects ? projectScope : null}
+      <SidebarHeaderIconButton
+        label={gt`Reload from Claude`}
+        disabled={isReloading}
+        onClick={onReload}
+      >
+        <RotateCwIcon className={cn("size-4", isReloading && "animate-spin")} />
+      </SidebarHeaderIconButton>
     </div>
   );
 }
