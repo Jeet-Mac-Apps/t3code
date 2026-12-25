@@ -130,9 +130,10 @@ export function DriftScene() {
     const inputs = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
     for (const input of inputs)
       window.addEventListener(input, touched, { capture: true, passive: true });
-    // The performance slider picks the rate; 0 holds one picture.
-    const rate = () => Number(document.documentElement.dataset.perfScene ?? 10) || 0;
-    // 10 frames a second is plenty for movement this slow. Waiting on a timer, not on every
+    // Set from the performance controls; 0 holds one picture.
+    const rate = () => Math.max(0, Number(document.documentElement.dataset.perfScene ?? 10));
+    const idleAfter = () => Number(document.documentElement.dataset.perfIdle ?? 60) * 1000;
+    // Waiting on a timer, not on every
     // display refresh, lets the page sleep between frames.
     const schedule = () => {
       timer = window.setTimeout(
@@ -146,7 +147,8 @@ export function DriftScene() {
       schedule();
       // None while in the background.
       if (!document.hasFocus() && drawn !== "") return;
-      if (performance.now() - lastInput > 60_000 && drawn !== "") return;
+      const idle = idleAfter();
+      if (idle > 0 && performance.now() - lastInput > idle && drawn !== "") return;
       if (getComputedStyle(canvas).display === "none") return;
       const ratio = 1;
       const width = canvas.clientWidth;

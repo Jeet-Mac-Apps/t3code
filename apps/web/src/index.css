@@ -3046,8 +3046,8 @@ code {
   display: none;
 }
 
-/* Set by the performance slider. They outrank a theme's own glass and motion. */
-html[data-perf-scene="off"] [data-drift-scene] {
+/* Set by the performance controls. They outrank a theme's own glass and motion. */
+html[data-perf-scene="-1"] [data-drift-scene] {
   display: none !important;
 }
 html[data-perf-blur="off"] {
@@ -3059,8 +3059,16 @@ html[data-perf-blur="off"] *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+html[data-perf-motion="reduced"] *,
+html[data-perf-motion="reduced"] *::before,
+html[data-perf-motion="reduced"] *::after,
 html[data-perf-motion="off"] *,
 html[data-perf-motion="off"] *::before,
 html[data-perf-motion="off"] *::after {
   transition: none !important;
+}
+html[data-perf-motion="off"] *,
+html[data-perf-motion="off"] *::before,
+html[data-perf-motion="off"] *::after {
+  animation: none !important;
 }

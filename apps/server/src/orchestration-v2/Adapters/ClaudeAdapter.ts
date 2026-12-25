@@ -3057,7 +3057,30 @@ const subagentInstructions =
       },
     });
 
+export function claudePerformanceRules(
+  settings: {
+    readonly agentChangedFilesOnly: boolean;
+    readonly agentOneHeavyCommand: boolean;
+  },
+  platform: NodeJS.Platform,
+): ReadonlyArray<string> {
+  return [
+    ...(settings.agentChangedFilesOnly
+      ? [
+          "Check only the files you changed: pass those paths to formatters, linters, type checkers and tests. Run whole-project checks only before a push or when the user asks.",
+        ]
+      : []),
+    ...(settings.agentOneHeavyCommand && platform === "darwin"
+      ? [
+          "Run builds, full test suites and whole-project checks through `lockf -k /tmp/agent-heavy.lock <command>`, in the background: it waits for heavy commands of other chats.",
+        ]
+      : []),
+  ];
+}
+
 export function makeClaudeQueryOptions(input: {
+  /** Extra lines for the system prompt, from the performance controls. */
+  readonly performanceRules?: ReadonlyArray<string>;
   readonly modelSelection: ModelSelection;
   readonly modelCatalog?: ClaudeModelCatalog;
   readonly nativeThreadId: string;
@@ -3265,6 +3288,7 @@ export function makeClaudeQueryOptions(input: {
                 ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH}\n`
                 : "")),
         ...launchAppendSystemPrompt,
+        ...(input.performanceRules ?? []),
       ].join("\n\n"),
     },
     ...(deviceInstructions || browserInstructions || input.onStop !== undefined
@@ -16906,7 +16930,14 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               : claudeSdkLaunchArgSettings(launchArgSettings),
             mcpOverrides.sdkSettings,
           );
+          const performanceRules = Option.isSome(serverSettings)
+            ? yield* serverSettings.value.getSettings.pipe(
+                Effect.map((settings) => claudePerformanceRules(settings, hostPlatform)),
+                Effect.orElseSucceed(() => []),
+              )
+            : [];
           const queryOptions = makeClaudeQueryOptions({
+            performanceRules,
             agentFeedback: turnInput.agentFeedback ?? "off",
             modelSelection: turnInput.modelSelection,
             modelCatalog: catalog,

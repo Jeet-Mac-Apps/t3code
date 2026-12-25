@@ -107,6 +107,10 @@ function startClientAppearance(): void {
     if (previous?.appearanceContrast !== settings.appearanceContrast) {
       applyAppearanceContrast(root, settings.appearanceContrast);
     }
+    root.dataset.perfScene = String(settings.performanceSceneFps);
+    root.dataset.perfIdle = String(settings.performanceIdleSeconds);
+    root.dataset.perfBlur = settings.performanceBlur ? "on" : "off";
+    root.dataset.perfMotion = settings.performanceMotion;
     if (previous?.glassOpacity !== settings.glassOpacity) {
       root.style.setProperty("--glass-opacity", `${settings.glassOpacity}%`);
       if (settings.glassOpacity === 100) {

@@ -13,7 +13,8 @@ import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
-import { PerformanceTierPanel } from "./PerformanceTierPanel";
+import { Sheet, SheetHeader, SheetPopup, SheetTitle } from "../ui/sheet";
+import { PerformanceControls, PerformancePresetButtons } from "./PerformanceControls";
 
 const BUSY_CPU_PERCENT = 30;
 const BIG_MEMORY_BYTES = 500 * 1024 * 1024;
@@ -121,39 +122,58 @@ function ProcessList({ environmentId }: { environmentId: EnvironmentId }) {
   );
 }
 
-/** How hard this machine works for T3 Code, and what it is running. */
+/** Hover for presets; click for every control, in a side panel. */
 export function PerformanceButton({ environmentId }: { environmentId: EnvironmentId }) {
   const gt = useGT();
+  const [hovered, setHovered] = useState(false);
   const [open, setOpen] = useState(false);
-  const [processes, setProcesses] = useState(false);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost-muted"
-            size="icon-xs"
-            className="[-webkit-app-region:no-drag]"
-            aria-label={gt`Performance`}
-          />
-        }
+    <>
+      <Popover
+        open={hovered}
+        onOpenChange={(next, details) => {
+          if (details.reason !== "trigger-press") return setHovered(next);
+          setHovered(false);
+          setOpen(true);
+        }}
       >
-        <GaugeIcon />
-      </PopoverTrigger>
-      <PopoverPopup side="bottom" align="end">
-        <div className="flex w-80 flex-col gap-2 text-xs">
-          <PerformanceTierPanel />
-          <Button
-            variant="ghost-muted"
-            size="sm"
-            aria-expanded={processes}
-            onClick={() => setProcesses(!processes)}
-          >
-            {gt`Running processes`}
-          </Button>
-          {open && processes ? <ProcessList environmentId={environmentId} /> : null}
-        </div>
-      </PopoverPopup>
-    </Popover>
+        <PopoverTrigger
+          openOnHover
+          delay={150}
+          render={
+            <Button
+              variant="ghost-muted"
+              size="icon-xs"
+              className="[-webkit-app-region:no-drag]"
+              aria-label={gt`Performance`}
+            />
+          }
+        >
+          <GaugeIcon />
+        </PopoverTrigger>
+        <PopoverPopup side="bottom" align="end">
+          <div className="flex w-72 flex-col gap-2 text-xs">
+            <PerformancePresetButtons environmentId={environmentId} />
+            <p className="text-muted-foreground">{gt`Click the icon for every control.`}</p>
+          </div>
+        </PopoverPopup>
+      </Popover>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetPopup side="right" className="max-w-96">
+          <SheetHeader>
+            <SheetTitle>{gt`Performance`}</SheetTitle>
+          </SheetHeader>
+          <div className="min-h-0 overflow-y-auto px-6 pb-6 text-xs">
+            {open ? (
+              <>
+                <PerformanceControls environmentId={environmentId} />
+                <h3 className="mt-4 mb-1 text-muted-foreground uppercase">{gt`Running now`}</h3>
+                <ProcessList environmentId={environmentId} />
+              </>
+            ) : null}
+          </div>
+        </SheetPopup>
+      </Sheet>
+    </>
   );
 }

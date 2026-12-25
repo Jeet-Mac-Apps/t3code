@@ -41,7 +41,6 @@ import {
   usePanelNavigationSuppression,
 } from "../panelAnimations";
 import { DriftScene } from "./DriftScene";
-import { PerformanceController } from "./PerformanceController";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
@@ -557,7 +556,6 @@ export function AppSidebarLayout({
         <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />
         <DriftScene />
-        <PerformanceController />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

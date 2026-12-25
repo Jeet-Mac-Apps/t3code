@@ -465,8 +465,9 @@ const SavedTelemetryTier = Schema.Unknown.pipe(
 export const AgentPriority = Schema.Literals(["normal", "utility", "background"]);
 export type AgentPriority = typeof AgentPriority.Type;
 
-export const PerformancePriority = Schema.Literals(["performance", "equal", "quality"]);
-export type PerformancePriority = typeof PerformancePriority.Type;
+export const PerformanceSceneFps = Schema.Literals([-1, 0, 5, 10, 20, 30]);
+export const PerformanceIdleSeconds = Schema.Literals([0, 30, 60, 300]);
+export const PerformanceMotion = Schema.Literals(["full", "reduced", "off"]);
 
 export const ClientSettingsSchema = Schema.Struct({
   notificationMode: NotificationMode.pipe(
@@ -558,13 +559,18 @@ export const ClientSettingsSchema = Schema.Struct({
   glassOpacity: GlassOpacity.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_GLASS_OPACITY)),
   ),
-  performancePriority: PerformancePriority.pipe(
-    Schema.withDecodingDefault(Effect.succeed("equal" as const)),
+  /** Background scene: -1 hides it, 0 holds one picture. */
+  performanceSceneFps: PerformanceSceneFps.pipe(
+    Schema.withDecodingDefault(Effect.succeed(10 as const)),
   ),
-  /** Step of the performance slider, 1 to 5. Null until the user picks one. */
-  performanceTier: Schema.NullOr(
-    Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 5 })),
-  ).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
+  /** Seconds without input before the scene holds still; 0 never. */
+  performanceIdleSeconds: PerformanceIdleSeconds.pipe(
+    Schema.withDecodingDefault(Effect.succeed(60 as const)),
+  ),
+  performanceBlur: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  performanceMotion: PerformanceMotion.pipe(
+    Schema.withDecodingDefault(Effect.succeed("full" as const)),
+  ),
   fontSizeInterface: InterfaceFontSize.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_INTERFACE_FONT_SIZE)),
   ),
@@ -1355,6 +1361,8 @@ export const PROJECT_SCOPED_SERVER_SETTING_KEYS = [
   "sidebarAutoSettleAfterDays",
   "sidebarAutoSettleKeepPullRequests",
   "continueThreadsAfterServerUpdate",
+  "agentChangedFilesOnly",
+  "agentOneHeavyCommand",
   "agentPriority",
   "responseStreamingMode",
   "speechProjectCustomWords",
@@ -1396,6 +1404,8 @@ export const ProjectSettingsOverrides = Schema.Struct({
   sidebarAutoSettleAfterDays: Schema.optionalKey(Schema.NullOr(SidebarAutoSettleAfterDays)),
   sidebarAutoSettleKeepPullRequests: Schema.optionalKey(Schema.Boolean),
   continueThreadsAfterServerUpdate: Schema.optionalKey(Schema.Boolean),
+  agentChangedFilesOnly: Schema.optionalKey(Schema.Boolean),
+  agentOneHeavyCommand: Schema.optionalKey(Schema.Boolean),
   agentPriority: Schema.optionalKey(AgentPriority),
   responseStreamingMode: Schema.optionalKey(ResponseStreamingMode),
   speechProjectCustomWords: Schema.optionalKey(SpeechCustomWords),
@@ -1576,6 +1586,8 @@ export const ServerSettings = Schema.Struct({
   previousWorktreesDirectories: Schema.Array(TrimmedString).pipe(
     Schema.withDecodingDefault(Effect.succeed([])),
   ),
+  agentChangedFilesOnly: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  agentOneHeavyCommand: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   agentPriority: AgentPriority.pipe(Schema.withDecodingDefault(Effect.succeed("normal" as const))),
   responseStreamingMode: ResponseStreamingMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("paragraph" as const)),
@@ -2404,6 +2416,8 @@ export const ServerSettingsPatch = Schema.Struct({
   worktreesDirectory: Schema.optionalKey(TrimmedString),
   fastWorktreeCheckout: Schema.optionalKey(Schema.Boolean),
   deleteOldToolCalls: Schema.optionalKey(Schema.Boolean),
+  agentChangedFilesOnly: Schema.optionalKey(Schema.Boolean),
+  agentOneHeavyCommand: Schema.optionalKey(Schema.Boolean),
   agentPriority: Schema.optionalKey(AgentPriority),
   responseStreamingMode: Schema.optionalKey(ResponseStreamingMode),
   agentFeedback: Schema.optionalKey(Schema.Struct({ mode: AgentFeedbackMode })),
