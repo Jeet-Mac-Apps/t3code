@@ -1,22 +1,12 @@
-import { useNavigate } from "@tanstack/react-router";
-import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
+import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ScopedProjectRef } from "@t3tools/contracts";
-import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
-import {
-  BookmarkPlusIcon,
-  CheckIcon,
-  ChevronDownIcon,
-  CloudIcon,
-  LayersIcon,
-  PlusIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { CheckIcon, ChevronDownIcon, CloudIcon, FolderIcon, PlusIcon } from "lucide-react";
 
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
-import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { moveDraftToProject } from "~/lib/moveDraftToProject";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
+import { openCommandPalette } from "~/commandPaletteBus";
 import { useProjects } from "~/state/entities";
 import type { EnvironmentOption } from "../BranchToolbar.logic";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -28,20 +18,11 @@ import {
   MenuItem,
   MenuPopup,
   MenuSeparator,
-  MenuSub,
-  MenuSubPopup,
-  MenuSubTrigger,
   MenuTrigger,
 } from "../ui/menu";
 
-/** A folder and branch the user saved, to start a new chat there again. */
-const Preset = Schema.Struct({
-  projectKey: Schema.String,
-  branch: Schema.NullOr(Schema.String),
-  envMode: Schema.Literals(["local", "worktree"]),
-});
-const Presets = Schema.Array(Preset);
-const NO_PRESETS: typeof Presets.Type = [];
+/** A home directory itself, which gives a chat the whole machine. */
+const HOME_ROOT = /^\/(Users|home)\/[^/]+\/?$/;
 
 export function NewChatRunBar({
   draftId,
@@ -62,50 +43,26 @@ export function NewChatRunBar({
   remoteControlSlot: (element: HTMLSpanElement | null) => void;
 }) {
   const gt = useGT();
-  const navigate = useNavigate();
   const projects = useProjects();
   const openProjectDraft = useNewThreadHandler();
-  const [presets, setPresets] = useLocalStorage("t3code:new-chat-presets", NO_PRESETS, Presets);
-  const branch = useComposerDraftStore((s) => s.getDraftSession(draftId)?.branch ?? null);
-  const envMode = useComposerDraftStore((s) => s.getDraftSession(draftId)?.envMode ?? "local");
   // A boolean, so typing does not re-render the bar.
   const hasPrompt = useComposerDraftStore(
     (s) => (s.getComposerDraft(draftId)?.prompt.trim() ?? "") !== "",
   );
   const current = environments.find((entry) => entry.environmentId === environmentId);
   const currentLabel = !current || current.isPrimary ? gt`Local` : current.label;
-  const projectKey = scopedProjectKey(projectRef);
+  const folders = projects.filter(
+    (project) => project.environmentId === environmentId && !project.isScratch,
+  );
+  const folderLabel = (project: (typeof folders)[number]) =>
+    HOME_ROOT.test(project.workspaceRoot) ? gt`Whole Mac` : project.title;
 
-  const projectFor = (key: string) =>
-    projects.find(
-      (project) => scopedProjectKey(scopeProjectRef(project.environmentId, project.id)) === key,
-    );
-  const presetLabel = (preset: (typeof Presets.Type)[number]) => {
-    const title = projectFor(preset.projectKey)?.title ?? gt`Missing folder`;
-    return preset.branch ? `${title} · ${preset.branch}` : title;
-  };
-  const apply = async (preset: (typeof Presets.Type)[number]) => {
-    const project = projectFor(preset.projectKey);
-    if (!project) return;
-    const ref = scopeProjectRef(project.environmentId, project.id);
-    const workspace = { branch: preset.branch, envMode: preset.envMode };
-    if (preset.projectKey === projectKey || moveDraftToProject(draftId, project)) {
-      useComposerDraftStore.getState().setDraftThreadContext(draftId, {
-        ...workspace,
-        worktreePath: null,
-        projectRef: ref,
-        workspaceExplicit: true,
-      });
-    } else {
-      // An empty draft stays with its project, so open the preset's own.
-      await openProjectDraft(ref, workspace);
+  const choose = async (project: (typeof folders)[number]) => {
+    // A draft with content moves; an empty one stays with its project, so open the folder's own.
+    if (!moveDraftToProject(draftId, project)) {
+      await openProjectDraft(scopeProjectRef(project.environmentId, project.id));
     }
   };
-  const save = () =>
-    setPresets((all) => [
-      ...all.filter((entry) => entry.projectKey !== projectKey || entry.branch !== branch),
-      { projectKey, branch, envMode },
-    ]);
 
   return (
     <div className="pointer-events-auto mt-4 flex h-8 items-center justify-center gap-5 text-sm">
@@ -152,61 +109,25 @@ export function NewChatRunBar({
             ) : null}
           </MenuGroup>
           <MenuSeparator />
-          <MenuSub>
-            <MenuSubTrigger>
-              <LayersIcon />
-              {gt`Environments`}
-            </MenuSubTrigger>
-            <MenuSubPopup className="min-w-60">
-              {presets.map((preset) => (
-                <MenuItem
-                  key={`${preset.projectKey}:${preset.branch}`}
-                  disabled={!projectFor(preset.projectKey)}
-                  onClick={() => void apply(preset)}
-                >
-                  {presetLabel(preset)}
-                  {preset.projectKey === projectKey && preset.branch === branch ? (
-                    <CheckIcon className="ms-auto" />
-                  ) : null}
+          <MenuGroup>
+            <MenuGroupLabel>{gt`Folder`}</MenuGroupLabel>
+            {folders
+              .toSorted(
+                (x, y) =>
+                  Number(HOME_ROOT.test(y.workspaceRoot)) - Number(HOME_ROOT.test(x.workspaceRoot)),
+              )
+              .map((project) => (
+                <MenuItem key={project.id} onClick={() => void choose(project)}>
+                  <FolderIcon />
+                  {folderLabel(project)}
+                  {project.id === projectRef.projectId ? <CheckIcon className="ms-auto" /> : null}
                 </MenuItem>
               ))}
-              {presets.length > 0 ? <MenuSeparator /> : null}
-              <MenuItem onClick={save}>
-                <BookmarkPlusIcon />
-                {gt`Save this folder and branch`}
-              </MenuItem>
-              {presets.length > 0 ? (
-                <MenuSub>
-                  <MenuSubTrigger>
-                    <Trash2Icon />
-                    {gt`Remove`}
-                  </MenuSubTrigger>
-                  <MenuSubPopup>
-                    {presets.map((preset) => (
-                      <MenuItem
-                        key={`${preset.projectKey}:${preset.branch}`}
-                        onClick={() =>
-                          setPresets((all) =>
-                            all.filter(
-                              (entry) =>
-                                entry.projectKey !== preset.projectKey ||
-                                entry.branch !== preset.branch,
-                            ),
-                          )
-                        }
-                      >
-                        {presetLabel(preset)}
-                      </MenuItem>
-                    ))}
-                  </MenuSubPopup>
-                </MenuSub>
-              ) : null}
-            </MenuSubPopup>
-          </MenuSub>
-          <MenuItem onClick={() => void navigate({ to: "/settings/connections" })}>
-            <PlusIcon />
-            {gt`Add SSH connection…`}
-          </MenuItem>
+            <MenuItem onClick={() => openCommandPalette({ open: "add-project", draftId })}>
+              <PlusIcon />
+              {gt`Choose folder…`}
+            </MenuItem>
+          </MenuGroup>
         </MenuPopup>
       </Menu>
       <span ref={remoteControlSlot} className="contents" />

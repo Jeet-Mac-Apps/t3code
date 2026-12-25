@@ -4781,8 +4781,9 @@ export default function ChatView(props: ChatViewProps) {
                                   projectId={activeThread.projectId}
                                   worktreePath={activeThread.worktreePath}
                                   isServerThread={isServerThread}
-                                  showGitControls={workspaceModesOffered}
-                                  showBranchControls={isGitRepo}
+                                  // A new chat picks only where it runs, in the bar above.
+                                  showGitControls={workspaceModesOffered && !isDraftHeroState}
+                                  showBranchControls={isGitRepo && !isDraftHeroState}
                                   {...(routeKind === "draft" && draftId ? { draftId } : {})}
                                   onEnvModeChange={onEnvModeChangeStable}
                                   startFromOrigin={startFromOrigin}
