@@ -2434,6 +2434,17 @@ export const makeClaudeQueryRunner = (
               }),
             ),
           ),
+        setRemoteControl: (enabled, name) =>
+          Effect.tryPromise({
+            try: () =>
+              // The SDK ships this call without a type for it.
+              (
+                queryRuntime as unknown as {
+                  enableRemoteControl: (enabled: boolean, name?: string) => Promise<unknown>;
+                }
+              ).enableRemoteControl(enabled, name),
+            catch: (cause) => queryRunnerError(cause, "enableRemoteControl"),
+          }).pipe(Effect.asVoid),
         applyFlagSettings: (settings) =>
           Effect.tryPromise({
             try: () => queryRuntime.applyFlagSettings(settings),
@@ -2830,6 +2841,18 @@ export const makeClaudeQueryRunner = (
 
 export const makeLayerQueryRunner = (sdk: ClaudeAgentSdkBindings = {}) =>
   Layer.effect(ClaudeAgentSdkQueryRunner, makeClaudeQueryRunner(sdk));
+
+// A refused or unreachable Remote Control must not fail the turn.
+const applyRemoteControl = (query: ClaudeAgentSdkQuerySession, enabled: boolean, name?: string) =>
+  query.setRemoteControl === undefined
+    ? Effect.void
+    : query
+        .setRemoteControl(enabled, name)
+        .pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("orchestration-v2.claude-remote-control-failed", { cause }),
+          ),
+        );
 
 /** Thinking requires a new process. Clearing effort also requires one to reload user settings instead of model defaults. */
 function canApplyClaudeSelectionLive(
@@ -16504,6 +16527,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               }),
             ),
           );
+          if (live.selection.remoteControl !== selection.remoteControl) {
+            yield* applyRemoteControl(live.query, selection.remoteControl, undefined);
+          }
           live.selection = selection;
           autoCompactThresholds.delete(live.nativeThreadId);
           // The running turn reads the new model's point on its next usage.
@@ -17000,6 +17026,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             exitedUnexpectedly:
               closedExistingNativeThreadId === nativeThreadId && (yield* hasUnhandledExit),
           });
+          if (compiledSelection.remoteControl) {
+            yield* applyRemoteControl(querySession, true, turnInput.appThread.title);
+          }
           const closed = yield* Deferred.make<void, never>();
           // A new process reads its own compaction point; the old one's is not carried over.
           autoCompactThresholds.delete(nativeThreadId);

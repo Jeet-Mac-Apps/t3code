@@ -297,6 +297,7 @@ import { FileLinkOpenerContext } from "../files/fileLinkOpener";
 import { openFileLinkFromChat } from "../files/FilePreviewDialog";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { ScribeMicButton } from "./ScribeMicButton";
+import { Switch } from "../ui/switch";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
 import { getComposerPromptInjectionState, getComposerReasoningStep } from "./composerProviderState";
@@ -520,6 +521,8 @@ export interface ChatComposerHandle {
 export interface ChatComposerProps {
   /** Runs on each edit of the message, but not of an answer to a question. */
   onPromptEdit: () => void;
+  /** Where the new chat screen wants the Remote Control switch. */
+  remoteControlSlot?: HTMLElement | null;
   composerDraftTarget: ScopedThreadRef | DraftId;
   environmentId: EnvironmentId;
   canOperateThread: boolean;
@@ -846,6 +849,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     onRestoreEditingQueuedAttachment,
     canMoveEditingQueuedMessageToStash,
     onMoveEditingQueuedMessageToStash,
+    remoteControlSlot,
   } = props;
   const {
     activePendingProgress: incomingPendingProgress,
@@ -2585,7 +2589,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const showMic = speechInput.available || speechDownload || speechInput.busyElsewhere;
   // The desktop app dictates through Scribe, which types into whichever field has focus.
   const scribeButton =
-    typeof window !== "undefined" && window.desktopBridge ? (
+    typeof window !== "undefined" && window.desktopBridge?.scribe ? (
       <ScribeMicButton onStart={() => composerEditorRef.current?.focusAtEnd()} />
     ) : null;
   const speechControls = scribeButton ? (
@@ -5122,6 +5126,37 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       data-chat-composer-form="true"
       {...threadContextDropTargetProps()}
     >
+      {remoteControlSlot && selectedProvider === "claudeAgent"
+        ? createPortal(
+            <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
+              {gt`Remote Control`}
+              <Switch
+                size="sm"
+                checked={
+                  selectedModelOptionsForDispatch?.some(
+                    (option) => option.id === "remoteControl" && option.value === true,
+                  ) ?? false
+                }
+                onCheckedChange={(checked) => {
+                  useComposerDraftStore
+                    .getState()
+                    .setProviderModelOptions(
+                      composerDraftTarget,
+                      selectedProvider,
+                      [
+                        ...(composerModelOptions?.[selectedInstanceId] ?? []).filter(
+                          (option) => option.id !== "remoteControl",
+                        ),
+                        { id: "remoteControl", value: checked },
+                      ],
+                      { instanceId: selectedInstanceId, model: selectedModel, persistSticky: true },
+                    );
+                }}
+              />
+            </label>,
+            remoteControlSlot,
+          )
+        : null}
       {dictationPill === null || composerSuggestionsVisible ? null : dictationPillHost ? (
         createPortal(dictationPill, dictationPillHost)
       ) : (

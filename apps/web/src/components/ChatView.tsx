@@ -380,6 +380,7 @@ import {
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { NewChatRunBar } from "./chat/NewChatRunBar";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -3531,6 +3532,11 @@ export default function ChatView(props: ChatViewProps) {
   // An embedded thread's commands run in its host's terminal, which is the host's checkout.
   const runsOutsideHostCheckout =
     embedded && (activeThread?.worktreePath ?? null) !== panelHostWorktreePath;
+  const [remoteControlSlot, setRemoteControlSlot] = useState<HTMLSpanElement | null>(null);
+  // T3 cannot show a cloud session, so Claude Code creates it from the terminal.
+  const startInCloudStable = useStableCallback((prompt: string) => {
+    runShellCommandStable(`claude --cloud '${prompt.replaceAll("'", `'\\''`)}'`);
+  });
   // A maximized panel covers the terminal drawer the command runs in.
   const runSideChatShellCommandStable = useStableCallback((command: string) => {
     if (activeThreadRef) useRightPanelStore.getState().setMaximized(activeThreadRef, false);
@@ -4511,6 +4517,24 @@ export default function ChatView(props: ChatViewProps) {
                           activeProjectRef={activeProjectRef}
                           activeProjectTitle={activeProject?.title ?? null}
                         />
+                        {draftId && activeProjectRef ? (
+                          <NewChatRunBar
+                            draftId={draftId}
+                            projectRef={activeProjectRef}
+                            environmentId={activeProjectRef.environmentId}
+                            environments={logicalProjectEnvironments}
+                            onEnvironmentChange={
+                              canChangeEnvironment ? onEnvironmentChangeStable : undefined
+                            }
+                            onStartInCloud={
+                              activeProjectRef.environmentId ===
+                                primaryEnvironment?.environmentId && isGitRepo
+                                ? startInCloudStable
+                                : undefined
+                            }
+                            remoteControlSlot={setRemoteControlSlot}
+                          />
+                        ) : null}
                       </div>
                     </div>
                   ) : null}
@@ -4563,6 +4587,7 @@ export default function ChatView(props: ChatViewProps) {
                             {!composerMounted ? null : (
                               <ComposerContextWindow value={activeContextWindow}>
 <ChatComposer
+ remoteControlSlot={isDraftHeroState ? remoteControlSlot : null}
                                 onPromptEdit={prepareWorktreeOnEdit}
                                 canOperateThread={canOperateThread}
                                 reportedModelSelection={reportedModelSelection}

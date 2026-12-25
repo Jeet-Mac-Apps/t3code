@@ -2144,7 +2144,20 @@
   "48b6684ebd5e0190": "会话的工作树设置完成后可用。",
   "f8abce94738017ae": "无法压缩上下文。",
   "b5c3bd0f05b3cde3": "聊天当前无法接收输入。",
+<<<<<<< HEAD
   "a4207f6bc2774754": [["count", "plural", { "other": [["count"], " 条已排队"] }]],
+=======
+  "a4207f6bc2774754": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 条已排队"]
+      }
+    ]
+  ],
+  "6570e0c5968b15ed": "Split view needs two chats on the same machine",
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "e45dcf348dd8213e": "此连接无法修改会话。",
   "4cf9f622f256004d": "找不到工作区文件夹",
   "4a57287a5c4bd4c6": "正在准备机器",
@@ -2696,7 +2709,6 @@
   "40fbe6a49d8e0c2b": "差异",
   "3b14d39c5094189f": "已关联项",
   "1764defd1d3b1deb": "设备",
-  "c3117cc485d775d5": "查看 iOS 模拟器或 Android 模拟器。",
   "e00d3a5841d2ccdc": "在会话继续运行的同时追问一个旁支问题。",
   "39727ba5f67a4a40": [["label"], " 上的会话"],
   "f95dc5670367329e": "待批准",
@@ -2802,9 +2814,11 @@
   "09c559484f1464e3": ["稍后处理（", ["count"], "）"],
   "bc5ec5a92e253965": "自定义…",
   "0dd9c50df357f591": ["标为未读（", ["count"], "）"],
+  "9880288bddc83b5a": ["Archive (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["删除（", ["count"], "）"],
   "0deb66c028bd202e": [["count", "plural", { "other": ["稍后处理 ", ["count"], " 个会话失败"] }]],
   "a775ec2c21165f4b": "无法将会话设为稍后处理",
+  "6625c490cc31605a": ["Archive ", ["count"], " chat(s)?"],
   "f6781685f0d26730": "添加到分组…",
   "78b96e6088c4cb45": "从分组中移除",
   "67b15904fced4288": [["count", "plural", { "other": ["删除 ", ["count"], " 个会话？"] }]],
@@ -2842,7 +2856,6 @@
   "738ac7479292dfc6": "稍后处理",
   "663f4b255cfd45d7": "已搞定",
   "3fa8f2db539948b2": "加载中",
-  "b655b62eded46c1a": "无法加载更早的会话，点击重试",
   "08ff4b5e32bc46b8": "没有匹配的项目。",
   "6392f9e0f61ae70c": "暂无项目",
   "19df05d390e2c3ae": "显示所有项目",
@@ -2905,7 +2918,31 @@
   "b30fabc48dd2052e": ["还有 ", { "i": 1, "v": "v" }, " 项"],
   "c4ad04f7777187ad": ["在已关联项中查看另外 ", { "i": 1, "v": "v" }, " 项"],
   "4d6f7abb7c73b034": "堆叠",
+<<<<<<< HEAD
   "0c48e9d021669ff5": [["count", "plural", { "other": [["count"], " 个 ", ["term", "select", { "cr": "change request", "mr": "merge request", "other": "pull request" }]] }]],
+=======
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          ["count"],
+          " 个 ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "3326a14ee3ac5341": "添加到聊天",
   "54346cbaeca965aa": "复制",
   "e210444d674a40d1": "粘贴",
@@ -2937,12 +2974,6 @@
   "bceed73aed25e9b6": "并排",
   "d3b0cba53b777347": ["关闭 ", ["terminal"], " (", ["shortcut"], ")"],
   "b628586cd575faab": ["关闭 ", ["terminal"]],
-  "e7a3239dc21174b3": ["水平拆分终端（每组最多 ", ["max"], " 个）"],
-  "2dabec80d98ce6b2": ["水平拆分终端（", ["shortcut"], "）"],
-  "aaafb6a4f3355d07": "水平拆分终端",
-  "129d1cbe6990b980": ["垂直拆分终端（每组最多 ", ["max"], " 个）"],
-  "300065c53d4e60d0": ["垂直拆分终端（", ["shortcut"], "）"],
-  "e2efa801a5814a3b": "垂直拆分终端",
   "bd22b36110d6dd8f": ["新建终端（", ["shortcut"], "）"],
   "455a49ba1fb24aef": "新建终端",
   "cbbd08753f9cc234": ["关闭终端（", ["shortcut"], "）"],
@@ -3539,6 +3570,7 @@
   "c19f375703739cc3": "请确认它所在的环境已连接且为最新版本，然后重试。",
   "880f88aeff828c3d": "无法添加会话",
   "e2255e49d1938b75": "这个服务器不支持文件附件。",
+  "575c38fee639b727": "Remote Control",
   "986d460ef539bde2": "展开输入框",
   "8c0b1d41a7ce30df": "请在设置中启用一个提供方",
   "409d88c5c6a1eabc": "随便问点什么…",
@@ -3560,6 +3592,7 @@
   "f8f53a7be3e36bb7": ["切换到", " ", { "i": 1, "v": "v" }],
   "bb5a5ea74c0d66a4": "这个 ChatGPT 连接不支持快速和极速模式。如需使用账户支持的速度选项，请改用现有的 Codex CLI 登录。",
   "5c0eb4217bb673bd": "正在使用 ChatGPT 套餐",
+  "a959d634705a5dc5": "New chat",
   "5ccdfad88d67abce": "会话路径导航",
   "e250dd3ecc9f364a": ["打开父会话：", ["title"]],
   "8db02b98d4297404": [["title"], " 的会话操作"],
@@ -3585,15 +3618,26 @@
   "a78c8455ab1af621": "无法提交审批决定。",
   "3c3c80c2618f768d": [{ "i": 1, "v": "v" }, " 需要批准"],
   "1b1131295f62c44c": "提供方进程已退出。请中断或重启子会话后再回应。",
+<<<<<<< HEAD
   "40adb5cd08074f76": "输出已截断",
   "08f051faff6541de": "复制日志路径",
   "410ca2b79a82f31f": ["无法加载输出：", { "i": 1, "v": "v" }],
+=======
+  "9e9ee68c0264b1f2": ["Model and thinking: ", ["name"]],
+  "e890e6fa2bc085f1": "Model and thinking",
+  "410ca2b79a82f31f": [
+    "无法加载输出：",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b56b7c5d024d2f2": "正在加载输出…",
   "890b662798f00182": "没有输出。",
   "346e42415ac6d374": "更早的输出未显示",
   "c1bd3baa29cca071": "更多输入框控件",
   "3276283a85b605cb": "图片附件",
-  "2b42c1091a72572f": "草稿附件可能无法保留",
   "92628396c558d315": "正在准备",
   "663b7ebb68c09c16": ["重新上传 ", ["name"]],
   "ca2186d929e928bc": ["移除 ", ["name"]],
@@ -3604,9 +3648,12 @@
   "a86d0533b83a8d96": [["count", "plural", { "other": ["再显示 ", ["count"], " 个图片附件"] }]],
   "a13e3bbafd7c8946": "添加附件",
   "0ebf9046d78c81e0": "添加文件或文件夹",
+<<<<<<< HEAD
   "6b9a9acebe42c1e4": "附加",
   "e5c66582b2bd9e12": "附加文件或密钥",
   "3e04fb123bbf31b4": "草稿附件无法保存到本地，离开当前页面后可能丢失。",
+=======
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "81709882b9996586": "添加附件",
   "5f1018e6ac1d0b37": "文件…",
   "5170ee5a3814cc69": "文件夹…",
@@ -3741,6 +3788,10 @@
   "5c40f1cc9782862d": "点击显示账户",
   "e8077c880effb48e": "点击隐藏账户",
   "6df4c22a9ae17336": "管理用量",
+  "c41066f4890ae399": "Context 0% used",
+  "7a02ebd70ebc6e40": "Nothing used yet",
+  "d8206f1f775e01d6": "Cached",
+  "fd93d1db673a5ea5": "New input",
   "afdcf9a76edcdcff": [["additions"], " 处新增，", ["deletions"], " 处删除"],
   "4c363d865e9f082e": "选择项目",
   "348af08b0abfeedd": "添加项目",
@@ -3806,6 +3857,7 @@
   "1ad453f8658db1fe": "它会连同对话和代码一起移动，包括未提交的更改。此副本将变为只读。",
   "6b2743e5e1d65c18": "只有能在这台机器上运行智能体的人，才能移动此会话或拒绝。",
   "21d0ab2cb7685f9c": "暂不",
+  "8a4679c17e7aff11": [["used"], "% used, resets ", ["at"]],
   "599ad83173ef7607": "移动",
   "8d565e4ae2a09706": "关联并移动",
   "7a8be2a02eeeb420": ["展开的 ", ["title"], " 预览"],
@@ -3987,6 +4039,8 @@
   "893bb44a7b9c9094": "刷新",
   "9c1ae7fa9c9b2d0d": "更早的步骤未显示。",
   "19074843c7d134dc": "暂无记录。",
+  "9d05421baf6e6d4b": "Local",
+  "a53eedf09db76975": "Missing folder",
   "fa0f26ad5ff3153c": "打开",
   "e305f798ec528d2f": ["没有通往 ", ["environment"], " 的 SSH 路由"],
   "9ca43e8bca70373f": "没有到这台机器的 SSH 路由",
@@ -4107,6 +4161,12 @@
   "41a63028636d3638": "请更新此环境的 T3 Code 服务器后再浏览 pull request。",
   "9d4dd7d1d3c2c1bf": "issue 不可用",
   "c9036646186708d6": "请更新此环境的 T3 Code 服务器以浏览 issue。",
+  "e530f384a0d19632": "Cancel dictation",
+  "9fd4c06332263a4e": "Stop dictation",
+  "e258bd4d3514b68d": "Writing…",
+  "4a7ccc68d4a00d1a": "Open Scribe to dictate",
+  "dfcc2a58eace15e5": "Scribe could not write that. Try again.",
+  "ed3a5b26eec42cd6": "Dictate with Scribe",
   "d11234c744676a1e": ["显示", ["label"]],
   "fe7cbb7c366db384": "完整密钥会显示在草稿中，发送后也会出现在聊天记录中。",
   "993dcd04611f9571": "安全保存",
@@ -4251,6 +4311,8 @@
   "f70dcd91536eb023": "上下文窗口",
   "000eb0d8ff801e9b": "上下文",
   "0f31682a17c49180": ["已使用 ", ["used"], "%"],
+  "dcd56cb8b2a3dd75": "5h",
+  "c98d609b6b792cae": "Week",
   "dd447f5d45485234": ["已使用 ", ["usedTokens"], " token"],
   "a082cfba804653ff": ["上下文：已使用 ", ["used"], "%"],
   "c881c77ced4aa81e": ["上下文：已使用 ", ["usedTokens"], " token"],
@@ -6215,7 +6277,17 @@
   "ec4bf0bce12d6b9c": "正在关联…",
   "3e42814d5a07cf27": "关联",
   "2fa87a620c5db1e0": "关联 PR",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " 想要合并到 ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 想要合并到 ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "无法保存维护者权限",
   "0132728080519974": ["复制 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 链接失败"],
   "df7748381aa2e73b": ["复制 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 编号失败"],
@@ -6716,7 +6788,14 @@
   "90084d8fffa782d8": "由你关联",
   "d7ed527e069220cf": "从本会话创建",
   "8f6d43742110dd63": "由智能体关联",
-  "a3d03da7c8b9912e": ["关联于", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "关联于",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "在堆叠中发现",
   "edd5611a96a67013": "已忽略",
   "3d6039f3e56f6448": "等待托管平台状态",
@@ -6735,8 +6814,24 @@
   "4b45e056cfaefaf6": "从会话中忽略",
   "5f029a6440de2840": "已关联项不可用",
   "f4c3f09d10b451b3": "此会话的环境不可用。",
-  "d2645d42c8609ac7": [["count", "plural", { "other": ["已关联 ", ["count"], " 个"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 个开放"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已关联 ", ["count"], " 个"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个开放"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "关注中：检查完成、有人评论或分支出现冲突时，智能体会被唤醒",
   "15a560968264b0ed": "打开",
   "a4e0e1e0bad3dcd8": "没有已关联的 PR",
@@ -6839,9 +6934,8 @@
   "095a31bac63ac346": "无法更新会话的 pull request",
   "9ac86d9a92dfda2c": "当前",
   "bbfee7d6375fc94b": ["第 ", ["position"], " 个，共 ", ["count"], " 个"],
-  "f52752fa2ecef485": "当前",
   "1def7da6605df6de": "最近会话",
-  "8e36744e6d4d7f62": "松开以打开",
+  "11ad84fe16195eb3": "Frequently opened",
   "8ea93270a64cab1d": "搜索项目内容…",
   "3a69e037cacc240b": ["在 ", ["project"], " 中搜索文件内容"],
   "add8167a1410648f": "区分大小写",
@@ -7133,6 +7227,9 @@
   "4082cde5252183e6": "访问地址",
   "61918b75e76d6335": "均衡",
   "60be730d7d5032dc": "性能优先",
+  "6328aafcded26b3a": "Power saving is on",
+  "09bc3aeedfa0ef40": "Turn on power saving",
+  "b3b4ed7a6ba14ced": "Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.",
   "1cf82eac83527dee": "省电",
   "a41860df090da07d": "高级",
   "f5d56981bcdd4e88": "客户端闲置、主机锁定或处于低电量模式时暂停检测。",
@@ -7167,7 +7264,15 @@
   "e05df18a60c4310e": "共享策略",
   "1a242d5421628927": "控制后台任务达到设定间隔后是否允许运行。",
   "77fdf9a4e5c0285d": "在后台刷新远程分支状态。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "提供方状态检查间隔",
   "bae66b38e31db722": "刷新提供方的可用状态、版本和认证状态。模型目录是否更新取决于“提供方更新检查”设置。",
   "4105164e21ea3baf": "主机电源监测",
@@ -7399,6 +7504,9 @@
   "ebe3d7c09c1fc470": ["已下载更新 ", ["version"]],
   "44493efcb69fb407": ["有可用更新 ", ["version"]],
   "bc180ba81f137d59": "有可用更新",
+  "02e1dc929e434bfc": ["Version ", ["version"], " is available"],
+  "1d827557e4173a5a": ["You have ", ["current"]],
+  "894197eb97fa1f95": "Your new changes are ready to install",
   "9cbd84a5ede57a8d": "请输入 SSH 主机或别名。",
   "f3e39020b6a86231": "SSH 端口必须在 1 到 65535 之间。",
   "55db22de95835682": "请输入后端主机。",
@@ -8409,6 +8517,16 @@
   "6d08f0285e2bbf34": "添加文件夹",
   "b7820a37d8ff1918": "此文件夹内的仓库一旦存在即属于该项目。添加文件夹可引入其他位置的仓库。",
   "111a44209dc6e701": "移除",
+  "4b47f11f97b68943": "Measuring…",
+  "2d6bea113a4dfdab": "Reopens on your next message",
+  "bca034a748901383": "Claude chat",
+  "7afc08c915e7a4ab": "Remote access tunnel",
+  "64007cb72b926ed5": "Ends access from your other devices",
+  "0551a9c5555bf079": "Usage monitor",
+  "27356d89052afc65": "Turns off these readings",
+  "907ad4cd3d461969": "Ends what runs in it",
+  "8cae4fb7af7f830f": "Ends this process",
+  "845ef4a903c3e66f": "Heavy: stop it if you are not using it",
   "daafb41c2b3c066f": "在工作区文件中",
   "2c5c798252f91fdc": "添加",
   "7e4d1ce9725c2327": "跟踪此项目所在机器上任意位置的仓库或文件夹。",
@@ -9057,6 +9175,11 @@
   "9c285087ff3b7120": "编辑任务",
   "0bb229440fb631b5": "新建任务",
   "54a91ff60df73f67": "运行环境",
+  "12ff96b2936782a6": "Send to Cloud",
+  "3e238a841a229ecc": "Cloud: type a task first",
+  "0f2c9589f075d354": "Save this folder and branch",
+  "795f6b613f378165": "Remove",
+  "25e35141eeef1108": "Add SSH connection…",
   "38a217dd7e45602f": "环境不可用",
   "7fb7c49543b38696": "例如：检查 Sentry issue",
   "fcc3128b08de70fe": "选择项目",
@@ -10854,11 +10977,26 @@
   "a294d1740aa48375": "按下快捷键…",
   "9648647691fbd9e4": "更改快捷键",
   "5d79960ab601b701": "选择快捷键",
+  "ea14e8681c23d3f9": "Cloud or remote",
+  "578a2b7472eb9d40": ["New chat in ", ["group"]],
+  "8e4718c779c60cce": "Settled",
   "2fbd421139ce3c29": "后退",
   "c4828c33d09ed09c": "前进",
+<<<<<<< HEAD
   "18600b36873c0a35": "T3 Code 首页",
   "5afc832c2b411877": "Wrapped 2026",
   "aba2fe3ecdb4e1ed": [["count", "plural", { "other": [["count"], " 个附件"] }]],
+=======
+  "aba2fe3ecdb4e1ed": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 个附件"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "edb38fdc9f7c97fa": "未发送的草稿",
   "90a349d827d1dcf5": "丢弃草稿",
   "849be05c37ee95a4": "拖入文件夹需要使用桌面应用",
@@ -10910,13 +11048,20 @@
   "67f766e89d72d0c8": "取消分组",
   "fff4e0dabbb7668d": "在分组中新建会话",
   "3054a3b9fe618eeb": ["分组：", ["name"]],
-  "689aaab6a2ebc383": ["新建会话（", ["shortcut"], "）"],
   "ec7b0cdfbad3781b": "最近搜索",
   "864ca44018ff0359": "清除搜索记录",
   "fb3e47fd490abb12": "清除会话搜索",
+<<<<<<< HEAD
   "dc86c8aff6df73a3": ["在当前项目中新建会话：Shift+点击（", ["shortcut"], "）"],
   "632c589328065f7f": "在当前项目中新建会话：Shift+单击",
   "0470729a34dd357e": ["这台机器内存不足，此智能体占用了 ", ["usage"], "。停止它可以帮助其余智能体。"],
+=======
+  "0470729a34dd357e": [
+    "这台机器内存不足，此智能体占用了 ",
+    ["usage"],
+    "。停止它可以帮助其余智能体。"
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "1b5ae1eb8c0df5a5": ["这台机器负载过高，而它占用了 ", ["usage"], "。停止它可以帮助其余智能体。"],
   "1e873c0ae926ec7a": [["count", "plural", { "other": [["count"], " 个终端进程正在运行"] }]],
   "5b43574dce682f85": "发生错误",
@@ -11237,6 +11382,9 @@
   "28b61d66af6934a2": "缓存读取",
   "8a51da6d48b38844": "缓存写入",
   "0d0ebe731397aaf5": "输出",
+  "31c71ad58ce1086b": ["Context ", ["percent"], "% used"],
+  "8b55896cd9047cf2": "Free",
+  "d884f077f0f76685": ["Compacts at ", ["tokens"]],
   "df402692553d8fd4": "其他输出",
   "d1d1a52cef61e4ec": "标准",
   "713e62905a105d79": "快速",
@@ -11966,6 +12114,7 @@
   "f98a3eced4876b0c": "娱乐与生活",
   "99787fcc8906b220": "表情",
   "9f218771174cc38d": "字母图标",
+<<<<<<< HEAD
   "d181b3bad4079daa": [["count", "plural", { "other": ["已撰写 ", ["count"], " 份 T3 反馈"] }]],
   "e7c9da1231bedb7a": [["count", "plural", { "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"] }]],
   "99d5c1ebf7b55fa5": [["status", "select", { "completed": "已撰写 T3 反馈", "declined": "已拒绝撰写 T3 反馈", "failed": "撰写 T3 反馈失败", "inProgress": "正在撰写 T3 反馈", "other": "正在撰写 T3 反馈", "stopped": "已停止撰写 T3 反馈" }]],
@@ -11978,13 +12127,147 @@
   "a08fea400d088350": [["count", "plural", { "other": ["尝试列出主屏幕小组件 ", ["count"], " 次"] }]],
   "08021c171417a26b": [["count", "plural", { "other": ["已删除主屏幕小组件 ", ["count"], " 次"] }]],
   "e80093ecda79faa5": [["count", "plural", { "other": ["尝试删除主屏幕小组件 ", ["count"], " 次"] }]],
+=======
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"]
+      }
+    ]
+  ],
+  "99d5c1ebf7b55fa5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已撰写 T3 反馈",
+        "declined": "已拒绝撰写 T3 反馈",
+        "failed": "撰写 T3 反馈失败",
+        "inProgress": "正在撰写 T3 反馈",
+        "other": "正在撰写 T3 反馈",
+        "stopped": "已停止撰写 T3 反馈"
+      }
+    ]
+  ],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试搜索 T3 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "0bbbf11cb77ddc50": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已搜索 T3 工具",
+        "declined": "已拒绝搜索 T3 工具",
+        "failed": "搜索 T3 工具失败",
+        "inProgress": "正在搜索 T3 工具",
+        "other": "正在搜索 T3 工具",
+        "stopped": "已停止搜索 T3 工具"
+      }
+    ]
+  ],
+  "b4ed5e8267765416": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已设置主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "47aa325158f38dbc": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试设置主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "b987a78de71290c0": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已列出主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "a08fea400d088350": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试列出主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "08021c171417a26b": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已删除主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "e80093ecda79faa5": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试删除主屏幕小组件 ", ["count"], " 次"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "c9dfe145a351c5d0": "主屏幕小组件",
   "f50e3d0a2b067ba7": "此平台不支持主屏幕小组件。下一版 T3 Code 手机应用可以添加此小组件。",
   "a0a40e4f3b7652dd": [["label"], "条目"],
   "6bfbb7478e35f0f6": "词典",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": ["（经由 ", { "i": 3, "v": "v" }, "）"] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        "（经由 ",
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "）"
+      ]
+    }
   ],
   "1d39176684bf17b3": "无法插入技能说明。请选择完整且可读的本地技能文件。",
   "c626556267b04869": "听写内容未发送。请先安全保存或移除原草稿中的密钥，然后重新发送。",
@@ -12002,9 +12285,23 @@
   "639231705b9eebf8": "所选登录账户已不再登录，因此使用默认账户。",
   "cdea84304882e4b6": ["读写 ", ["repository"], " 中拉取请求所用的登录账户。默认值遵循版本控制设置中 ", ["owner"], " 所有者的设置。"],
   "a21254b9f28477f8": [["repository"], " 使用的 ", ["label"], " 账户"],
-  "ee6b90e6f14ca6b5": ["默认（", { "t": "RedactedLogin", "i": 1 }, "）"],
+  "ee6b90e6f14ca6b5": [
+    "默认（",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    "）"
+  ],
   "affaa9baf4210546": "默认",
-  "9074ac3bf0bf490a": ["此登录账户已不再登录，因此 ", { "i": 1, "v": "v" }, " 使用默认账户。"],
+  "9074ac3bf0bf490a": [
+    "此登录账户已不再登录，因此 ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " 使用默认账户。"
+  ],
   "4e1b110c75783939": "清除覆盖",
   "8c55d525001ecbb6": "仓库所有者",
   "4e15e440ba9dc3f5": "仓库",

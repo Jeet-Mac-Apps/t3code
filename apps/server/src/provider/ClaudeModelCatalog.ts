@@ -51,7 +51,10 @@ function tryResolveClaudeModelCatalog(
     if (Option.isNone(profile) || Option.isNone(adapter)) return null;
     const model = ModelCatalog.catalogServerModel(resolved, entry);
     models.push({
-      model: { ...model, capabilities: withUltracodeToggle(model.capabilities) },
+      model: {
+        ...model,
+        capabilities: withRemoteControlToggle(withUltracodeToggle(model.capabilities)),
+      },
       runtime: profile.value.claudeCode ?? {},
       compatibility: adapter.value.claudeCode ?? {},
     });
@@ -59,6 +62,17 @@ function tryResolveClaudeModelCatalog(
 
   return {
     models,
+  };
+}
+
+/** Every Claude model offers Remote Control, which is a property of the session. */
+function withRemoteControlToggle(capabilities: ModelCapabilities | null): ModelCapabilities {
+  return {
+    ...capabilities,
+    optionDescriptors: [
+      ...(capabilities?.optionDescriptors ?? []),
+      { id: "remoteControl", label: "Remote Control", type: "boolean" },
+    ],
   };
 }
 

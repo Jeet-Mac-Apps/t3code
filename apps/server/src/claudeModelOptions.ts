@@ -24,6 +24,8 @@ export interface CompiledClaudeModelSelection {
   readonly effort: string | undefined;
   readonly promptEffort: string | undefined;
   readonly settings: Readonly<Record<string, boolean>>;
+  /** Whether claude.ai/code and the Claude mobile app can drive this session. */
+  readonly remoteControl: boolean;
   /** The alias of a custom model named like one, which Claude Code would otherwise expand. */
   readonly pinnedAlias: string | undefined;
   readonly queryIdentity: string;
@@ -57,6 +59,7 @@ export function compileClaudeModelSelection(
     ...(typeof fastMode === "boolean" ? { fastMode } : {}),
     ...(typeof ultracode === "boolean" ? { ultracode } : {}),
   };
+  const remoteControl = getModelSelectionBooleanOptionValue(selection, "remoteControl") === true;
   const apiModelId = resolveClaudeCatalogApiModelId(catalog, selection);
   const promptEffort = resolvePromptInjectedEffort(capabilities, rawEffort) ?? undefined;
   // An alias the catalog routes a built-in model to is Claude Code's own and is not pinned.
@@ -70,11 +73,13 @@ export function compileClaudeModelSelection(
     effort,
     promptEffort,
     settings,
+    remoteControl,
     pinnedAlias,
     queryIdentity: JSON.stringify({
       apiModelId,
       effort: effort ?? null,
       settings,
+      remoteControl,
       pinnedAlias: pinnedAlias ?? null,
     }),
   };

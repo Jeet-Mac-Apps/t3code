@@ -2769,7 +2769,21 @@
   "48b6684ebd5e0190": "Tillgängligt när trådens worktree har konfigurerats.",
   "f8abce94738017ae": "Det gick inte att komprimera kontexten.",
   "b5c3bd0f05b3cde3": "Chatten kan inte ta emot inmatning just nu.",
+<<<<<<< HEAD
   "a4207f6bc2774754": [["count", "plural", { "one": [["count"], " i kö"], "other": [["count"], " i kö"] }]],
+=======
+  "a4207f6bc2774754": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " i kö"],
+        "other": [["count"], " i kö"]
+      }
+    ]
+  ],
+  "6570e0c5968b15ed": "Split view needs two chats on the same machine",
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "e45dcf348dd8213e": "Den här anslutningen kan inte ändra trådar.",
   "4cf9f622f256004d": "Arbetsmappen saknas",
   "4a57287a5c4bd4c6": "Förbereder dator",
@@ -3321,7 +3335,6 @@
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Länkade objekt",
   "1764defd1d3b1deb": "Enhet",
-  "c3117cc485d775d5": "Titta på en iOS-simulator eller Android-emulator.",
   "e00d3a5841d2ccdc": "Ställ en sidofråga medan tråden fortsätter arbeta.",
   "39727ba5f67a4a40": ["Tråd på ", ["label"]],
   "f95dc5670367329e": "behöver godkännande",
@@ -3427,9 +3440,11 @@
   "09c559484f1464e3": ["Snooza (", ["count"], ")"],
   "bc5ec5a92e253965": "Anpassat…",
   "0dd9c50df357f591": ["Markera som oläst (", ["count"], ")"],
+  "9880288bddc83b5a": ["Archive (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["Ta bort (", ["count"], ")"],
   "0deb66c028bd202e": [["count", "plural", { "one": ["Det gick inte att snooza ", ["count"], " tråd"], "other": ["Det gick inte att snooza ", ["count"], " trådar"] }]],
   "a775ec2c21165f4b": "Det gick inte att snooza trådarna",
+  "6625c490cc31605a": ["Archive ", ["count"], " chat(s)?"],
   "f6781685f0d26730": "Lägg till i grupp…",
   "78b96e6088c4cb45": "Ta bort från grupp",
   "67b15904fced4288": [["count", "plural", { "one": ["Ta bort ", ["count"], " tråd?"], "other": ["Ta bort ", ["count"], " trådar?"] }]],
@@ -3467,7 +3482,6 @@
   "738ac7479292dfc6": "Snoozade",
   "663f4b255cfd45d7": "Klara",
   "3fa8f2db539948b2": "Läser in",
-  "b655b62eded46c1a": "Kunde inte läsa in äldre trådar. Försök igen",
   "08ff4b5e32bc46b8": "Inga matchande projekt.",
   "6392f9e0f61ae70c": "Inga projekt än",
   "19df05d390e2c3ae": "Visa alla projekt",
@@ -3554,7 +3568,44 @@
   "b30fabc48dd2052e": ["+", { "i": 1, "v": "v" }, " till"],
   "c4ad04f7777187ad": ["+", { "i": 1, "v": "v" }, " till i Länkade objekt"],
   "4d6f7abb7c73b034": "Stack",
+<<<<<<< HEAD
   "0c48e9d021669ff5": [["count", "plural", { "one": [["count"], " ", ["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }]], "other": [["count"], " ", ["term", "select", { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }]] }]],
+=======
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "3326a14ee3ac5341": "Lägg till i chatten",
   "54346cbaeca965aa": "Kopiera",
   "e210444d674a40d1": "Klistra in",
@@ -3586,12 +3637,6 @@
   "bceed73aed25e9b6": "Sida vid sida",
   "d3b0cba53b777347": ["Stäng ", ["terminal"], " (", ["shortcut"], ")"],
   "b628586cd575faab": ["Stäng ", ["terminal"]],
-  "e7a3239dc21174b3": ["Dela terminalen horisontellt (högst ", ["max"], " per grupp)"],
-  "2dabec80d98ce6b2": ["Dela terminalen horisontellt (", ["shortcut"], ")"],
-  "aaafb6a4f3355d07": "Dela terminalen horisontellt",
-  "129d1cbe6990b980": ["Dela terminalen vertikalt (högst ", ["max"], " per grupp)"],
-  "300065c53d4e60d0": ["Dela terminalen vertikalt (", ["shortcut"], ")"],
-  "e2efa801a5814a3b": "Dela terminalen vertikalt",
   "bd22b36110d6dd8f": ["Ny terminal (", ["shortcut"], ")"],
   "455a49ba1fb24aef": "Ny terminal",
   "cbbd08753f9cc234": ["Stäng terminal (", ["shortcut"], ")"],
@@ -4188,6 +4233,7 @@
   "c19f375703739cc3": "Kontrollera att dess miljö är ansluten och uppdaterad och försök sedan igen.",
   "880f88aeff828c3d": "Det gick inte att lägga till tråden",
   "e2255e49d1938b75": "Den här servern stöder inte filbilagor.",
+  "575c38fee639b727": "Remote Control",
   "986d460ef539bde2": "Expandera inmatningsfältet",
   "8c0b1d41a7ce30df": "Aktivera en leverantör i Inställningar",
   "409d88c5c6a1eabc": "Fråga vad som helst...",
@@ -4209,6 +4255,7 @@
   "f8f53a7be3e36bb7": ["Byt till", " ", { "i": 1, "v": "v" }],
   "bb5a5ea74c0d66a4": "Snabb och Ultrasnabb är inte tillgängliga med den här ChatGPT-anslutningen. Använd en befintlig Codex CLI-inloggning för de hastighetsalternativ ditt konto stöder.",
   "5c0eb4217bb673bd": "Använder ChatGPT-abonnemang",
+  "a959d634705a5dc5": "New chat",
   "5ccdfad88d67abce": "Trådens sökväg",
   "e250dd3ecc9f364a": ["Öppna överordnad tråd: ", ["title"]],
   "8db02b98d4297404": ["Trådåtgärder för ", ["title"]],
@@ -4234,15 +4281,26 @@
   "a78c8455ab1af621": "Det gick inte att skicka godkännandebeslutet.",
   "3c3c80c2618f768d": ["Godkännande behövs från ", { "i": 1, "v": "v" }],
   "1b1131295f62c44c": "Leverantörsprocessen finns inte längre. Avbryt eller starta om undertråden för att svara.",
+<<<<<<< HEAD
   "40adb5cd08074f76": "Utdata har kortats ned",
   "08f051faff6541de": "Kopiera sökväg till loggen",
   "410ca2b79a82f31f": ["Kunde inte läsa in utdata: ", { "i": 1, "v": "v" }],
+=======
+  "9e9ee68c0264b1f2": ["Model and thinking: ", ["name"]],
+  "e890e6fa2bc085f1": "Model and thinking",
+  "410ca2b79a82f31f": [
+    "Kunde inte läsa in utdata: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b56b7c5d024d2f2": "Läser in utdata…",
   "890b662798f00182": "Inga utdata.",
   "346e42415ac6d374": "Tidigare utdata visas inte",
   "c1bd3baa29cca071": "Fler kontroller för inmatningsfältet",
   "3276283a85b605cb": "Bildbilaga",
-  "2b42c1091a72572f": "Utkastets bilaga kanske inte sparas",
   "92628396c558d315": "Förbereder",
   "663b7ebb68c09c16": ["Försök ladda upp ", ["name"], " igen"],
   "ca2186d929e928bc": ["Ta bort ", ["name"]],
@@ -4253,9 +4311,12 @@
   "a86d0533b83a8d96": [["count", "plural", { "one": ["Visa ", ["count"], " bildbilaga till"], "other": ["Visa ", ["count"], " bildbilagor till"] }]],
   "a13e3bbafd7c8946": "Bifoga filer",
   "0ebf9046d78c81e0": "Bifoga filer eller en mapp",
+<<<<<<< HEAD
   "6b9a9acebe42c1e4": "Bifoga",
   "e5c66582b2bd9e12": "Bifoga filer eller en hemlighet",
   "3e04fb123bbf31b4": "Utkastets bilaga kunde inte sparas lokalt och kan gå förlorad vid navigering.",
+=======
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "81709882b9996586": "Bifoga filer",
   "5f1018e6ac1d0b37": "Filer…",
   "5170ee5a3814cc69": "Mapp…",
@@ -4390,6 +4451,10 @@
   "5c40f1cc9782862d": "Klicka för att visa kontot",
   "e8077c880effb48e": "Klicka för att dölja kontot",
   "6df4c22a9ae17336": "Hantera användning",
+  "c41066f4890ae399": "Context 0% used",
+  "7a02ebd70ebc6e40": "Nothing used yet",
+  "d8206f1f775e01d6": "Cached",
+  "fd93d1db673a5ea5": "New input",
   "afdcf9a76edcdcff": [["additions"], " tillägg, ", ["deletions"], " borttagningar"],
   "4c363d865e9f082e": "Välj ett projekt",
   "348af08b0abfeedd": "Lägg till ett projekt",
@@ -4455,6 +4520,7 @@
   "1ad453f8658db1fe": "Den flyttas med sin konversation och sin kod, även ändringar som inte har committats. Den här kopian blir skrivskyddad.",
   "6b2743e5e1d65c18": "Bara den som kan köra agenter på den här datorn kan flytta tråden eller avböja.",
   "21d0ab2cb7685f9c": "Inte nu",
+  "8a4679c17e7aff11": [["used"], "% used, resets ", ["at"]],
   "599ad83173ef7607": "Flytta",
   "8d565e4ae2a09706": "Länka och flytta",
   "7a8be2a02eeeb420": ["Expanderad förhandsvisning av ", ["title"]],
@@ -4636,6 +4702,8 @@
   "893bb44a7b9c9094": "Uppdatera",
   "9c1ae7fa9c9b2d0d": "Tidigare steg visas inte.",
   "19074843c7d134dc": "Ingen transkription än.",
+  "9d05421baf6e6d4b": "Local",
+  "a53eedf09db76975": "Missing folder",
   "fa0f26ad5ff3153c": "Öppna",
   "e305f798ec528d2f": ["Ingen SSH-rutt till ", ["environment"]],
   "9ca43e8bca70373f": "Ingen SSH-rutt till den här datorn",
@@ -4756,6 +4824,12 @@
   "41a63028636d3638": "Uppdatera den här miljöns T3 Code-server för att bläddra bland pull requests.",
   "9d4dd7d1d3c2c1bf": "Ärenden är inte tillgängliga",
   "c9036646186708d6": "Uppdatera T3 Code-servern i den här miljön för att bläddra bland ärenden.",
+  "e530f384a0d19632": "Cancel dictation",
+  "9fd4c06332263a4e": "Stop dictation",
+  "e258bd4d3514b68d": "Writing…",
+  "4a7ccc68d4a00d1a": "Open Scribe to dictate",
+  "dfcc2a58eace15e5": "Scribe could not write that. Try again.",
+  "ed3a5b26eec42cd6": "Dictate with Scribe",
   "d11234c744676a1e": ["Visa ", ["label"]],
   "fe7cbb7c366db384": "Hela nyckeln visas i utkastet och i chatthistoriken om du skickar det.",
   "993dcd04611f9571": "Spara säkert",
@@ -4900,6 +4974,8 @@
   "f70dcd91536eb023": "Kontextfönster",
   "000eb0d8ff801e9b": "Kontext",
   "0f31682a17c49180": [["used"], " % använt"],
+  "dcd56cb8b2a3dd75": "5h",
+  "c98d609b6b792cae": "Week",
   "dd447f5d45485234": [["usedTokens"], " token använda"],
   "a082cfba804653ff": ["Kontext: ", ["used"], " % använt"],
   "c881c77ced4aa81e": ["Kontext: ", ["usedTokens"], " token använda"],
@@ -6886,7 +6962,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": ["Kunde inte kopiera länken till ", ["term", "select", { "cr": "ändringsbegäran", "mr": "MR:en", "other": "PR:en" }]],
   "df7748381aa2e73b": ["Kunde inte kopiera numret på ", ["term", "select", { "cr": "ändringsbegäran", "mr": "MR:en", "other": "PR:en" }]],
@@ -7417,7 +7503,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -7436,8 +7529,31 @@
   "4b45e056cfaefaf6": "Avfärda från tråden",
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
+<<<<<<< HEAD
   "d2645d42c8609ac7": [["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]],
   "5b244ccb8a5d771e": [["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]],
+=======
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
   "a4e0e1e0bad3dcd8": "Inga länkade pull requests",
@@ -7540,9 +7656,8 @@
   "095a31bac63ac346": "Det gick inte att uppdatera trådens pull request",
   "9ac86d9a92dfda2c": "aktuell",
   "bbfee7d6375fc94b": [["position"], " av ", ["count"]],
-  "f52752fa2ecef485": "Aktuell",
   "1def7da6605df6de": "Senaste trådar",
-  "8e36744e6d4d7f62": "Släpp för att öppna",
+  "11ad84fe16195eb3": "Frequently opened",
   "8ea93270a64cab1d": "Sök i projektets innehåll…",
   "3a69e037cacc240b": ["Sök i filinnehåll i ", ["project"]],
   "add8167a1410648f": "Matcha versaler/gemener",
@@ -7834,6 +7949,9 @@
   "4082cde5252183e6": "Nås på",
   "61918b75e76d6335": "Balanserad",
   "60be730d7d5032dc": "Prestanda",
+  "6328aafcded26b3a": "Power saving is on",
+  "09bc3aeedfa0ef40": "Turn on power saving",
+  "b3b4ed7a6ba14ced": "Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.",
   "1cf82eac83527dee": "Batterisparläge",
   "a41860df090da07d": "Avancerad",
   "f5d56981bcdd4e88": "Pausar kontroller för inaktiva klienter, låsta värdar eller strömsparläge.",
@@ -7868,7 +7986,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -8100,6 +8227,9 @@
   "ebe3d7c09c1fc470": ["Uppdateringen ", ["version"], " har laddats ned"],
   "44493efcb69fb407": ["Uppdateringen ", ["version"], " är tillgänglig"],
   "bc180ba81f137d59": "Uppdatering tillgänglig",
+  "02e1dc929e434bfc": ["Version ", ["version"], " is available"],
+  "1d827557e4173a5a": ["You have ", ["current"]],
+  "894197eb97fa1f95": "Your new changes are ready to install",
   "9cbd84a5ede57a8d": "SSH-värd eller alias krävs.",
   "f3e39020b6a86231": "SSH-porten måste vara mellan 1 och 65535.",
   "55db22de95835682": "Ange en backend-värd.",
@@ -9110,6 +9240,16 @@
   "6d08f0285e2bbf34": "Lägg till mapp",
   "b7820a37d8ff1918": "Repon i den här mappen ingår i projektet så snart de finns där. Lägg till en mapp för att ta med ett från en annan plats.",
   "111a44209dc6e701": "Ta bort",
+  "4b47f11f97b68943": "Measuring…",
+  "2d6bea113a4dfdab": "Reopens on your next message",
+  "bca034a748901383": "Claude chat",
+  "7afc08c915e7a4ab": "Remote access tunnel",
+  "64007cb72b926ed5": "Ends access from your other devices",
+  "0551a9c5555bf079": "Usage monitor",
+  "27356d89052afc65": "Turns off these readings",
+  "907ad4cd3d461969": "Ends what runs in it",
+  "8cae4fb7af7f830f": "Ends this process",
+  "845ef4a903c3e66f": "Heavy: stop it if you are not using it",
   "daafb41c2b3c066f": "I arbetsytefilen",
   "2c5c798252f91fdc": "Lägg till",
   "7e4d1ce9725c2327": "Spåra ett repo eller en mapp var som helst på projektets dator.",
@@ -9758,6 +9898,11 @@
   "9c285087ff3b7120": "Redigera uppgift",
   "0bb229440fb631b5": "Ny uppgift",
   "54a91ff60df73f67": "Körs på",
+  "12ff96b2936782a6": "Send to Cloud",
+  "3e238a841a229ecc": "Cloud: type a task first",
+  "0f2c9589f075d354": "Save this folder and branch",
+  "795f6b613f378165": "Remove",
+  "25e35141eeef1108": "Add SSH connection…",
   "38a217dd7e45602f": "Miljön är inte tillgänglig",
   "7fb7c49543b38696": "t.ex. Leta efter problem i Sentry",
   "fcc3128b08de70fe": "Välj ett projekt",
@@ -11570,11 +11715,27 @@
   "a294d1740aa48375": "Tryck på kortkommando…",
   "9648647691fbd9e4": "Ändra kortkommando",
   "5d79960ab601b701": "Välj kortkommando",
+  "ea14e8681c23d3f9": "Cloud or remote",
+  "578a2b7472eb9d40": ["New chat in ", ["group"]],
+  "8e4718c779c60cce": "Settled",
   "2fbd421139ce3c29": "Gå tillbaka",
   "c4828c33d09ed09c": "Gå framåt",
+<<<<<<< HEAD
   "18600b36873c0a35": "T3 Code start",
   "5afc832c2b411877": "Wrapped 2026",
   "aba2fe3ecdb4e1ed": [["count", "plural", { "one": [["count"], " bilaga"], "other": [["count"], " bilagor"] }]],
+=======
+  "aba2fe3ecdb4e1ed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " bilaga"],
+        "other": [["count"], " bilagor"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "edb38fdc9f7c97fa": "Ej skickat utkast",
   "90a349d827d1dcf5": "Kasta utkast",
   "849be05c37ee95a4": "Att släppa mappar kräver skrivbordsappen",
@@ -11626,15 +11787,37 @@
   "67f766e89d72d0c8": "Dela upp gruppen",
   "fff4e0dabbb7668d": "Ny tråd i gruppen",
   "3054a3b9fe618eeb": ["I gruppen ", ["name"]],
-  "689aaab6a2ebc383": ["Ny tråd (", ["shortcut"], ")"],
   "ec7b0cdfbad3781b": "Senaste sökningar",
   "864ca44018ff0359": "Rensa sökhistorik",
   "fb3e47fd490abb12": "Rensa trådsökningen",
+<<<<<<< HEAD
   "dc86c8aff6df73a3": ["Ny tråd i aktuellt projekt: Shift+klick (", ["shortcut"], ")"],
   "632c589328065f7f": "Ny tråd i aktuellt projekt: Shift+klick",
   "0470729a34dd357e": ["Använder ", ["usage"], " medan den här datorn har ont om minne. Att stoppa agenten hjälper resten."],
   "1b5ae1eb8c0df5a5": ["Använder ", ["usage"], " medan den här datorn är överbelastad. Att stoppa den hjälper resten."],
   "1e873c0ae926ec7a": [["count", "plural", { "one": [["count"], " terminalprocess körs"], "other": [["count"], " terminalprocesser körs"] }]],
+=======
+  "0470729a34dd357e": [
+    "Använder ",
+    ["usage"],
+    " medan den här datorn har ont om minne. Att stoppa agenten hjälper resten."
+  ],
+  "1b5ae1eb8c0df5a5": [
+    "Använder ",
+    ["usage"],
+    " medan den här datorn är överbelastad. Att stoppa den hjälper resten."
+  ],
+  "1e873c0ae926ec7a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminalprocess körs"],
+        "other": [["count"], " terminalprocesser körs"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b43574dce682f85": "Ett fel uppstod",
   "f923e3ed6cf7fd31": "Snooza tråd",
   "9440a93941cd8f94": "Konfigurerar",
@@ -11953,6 +12136,9 @@
   "28b61d66af6934a2": "Cacheläsning",
   "8a51da6d48b38844": "Cacheskrivning",
   "0d0ebe731397aaf5": "Utdata",
+  "31c71ad58ce1086b": ["Context ", ["percent"], "% used"],
+  "8b55896cd9047cf2": "Free",
+  "d884f077f0f76685": ["Compacts at ", ["tokens"]],
   "df402692553d8fd4": "Övriga utdata",
   "d1d1a52cef61e4ec": "Standard",
   "713e62905a105d79": "Snabb",
@@ -12696,8 +12882,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -12715,9 +12914,27 @@
   "639231705b9eebf8": "Den valda inloggningen är inte längre inloggad, så standardkontot används.",
   "cdea84304882e4b6": ["Inloggningen som pull requests i ", ["repository"], " läses och skrivs som. Standard följer ägaren ", ["owner"], " i inställningarna för versionshantering."],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
+<<<<<<< HEAD
   "9074ac3bf0bf490a": ["Den här inloggningen är inte längre inloggad, så ", { "i": 1, "v": "v" }, " använder standardkontot."],
+=======
+  "9074ac3bf0bf490a": [
+    "Den här inloggningen är inte längre inloggad, så ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " använder standardkontot."
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "4e1b110c75783939": "Ta bort åsidosättning",
   "8c55d525001ecbb6": "Ägare av repon",
   "4e15e440ba9dc3f5": "Repon",

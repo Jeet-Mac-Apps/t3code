@@ -2517,7 +2517,21 @@
   "48b6684ebd5e0190": "Available once the thread's worktree is set up.",
   "f8abce94738017ae": "Failed to compact context.",
   "b5c3bd0f05b3cde3": "The chat isn't ready to accept input right now.",
+<<<<<<< HEAD
   "a4207f6bc2774754": [["count", "plural", { "one": [["count"], " queued"], "other": [["count"], " queued"] }]],
+=======
+  "a4207f6bc2774754": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " queued"],
+        "other": [["count"], " queued"]
+      }
+    ]
+  ],
+  "6570e0c5968b15ed": "Split view needs two chats on the same machine",
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "e45dcf348dd8213e": "This connection cannot change threads.",
   "4cf9f622f256004d": "Workspace folder missing",
   "4a57287a5c4bd4c6": "Preparing machine",
@@ -3069,7 +3083,6 @@
   "40fbe6a49d8e0c2b": "Diff",
   "3b14d39c5094189f": "Linked items",
   "1764defd1d3b1deb": "Device",
-  "c3117cc485d775d5": "Watch an iOS Simulator or Android Emulator.",
   "e00d3a5841d2ccdc": "Ask a side question while this thread keeps working.",
   "39727ba5f67a4a40": ["Thread on ", ["label"]],
   "f95dc5670367329e": "needs approval",
@@ -3175,9 +3188,11 @@
   "09c559484f1464e3": ["Snooze (", ["count"], ")"],
   "bc5ec5a92e253965": "Custom…",
   "0dd9c50df357f591": ["Mark unread (", ["count"], ")"],
+  "9880288bddc83b5a": ["Archive (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["Delete (", ["count"], ")"],
   "0deb66c028bd202e": [["count", "plural", { "one": ["Failed to snooze ", ["count"], " thread"], "other": ["Failed to snooze ", ["count"], " threads"] }]],
   "a775ec2c21165f4b": "Failed to snooze threads",
+  "6625c490cc31605a": ["Archive ", ["count"], " chat(s)?"],
   "f6781685f0d26730": "Add to group…",
   "78b96e6088c4cb45": "Remove from group",
   "67b15904fced4288": [["count", "plural", { "one": ["Delete ", ["count"], " thread?"], "other": ["Delete ", ["count"], " threads?"] }]],
@@ -3215,7 +3230,6 @@
   "738ac7479292dfc6": "Snoozed",
   "663f4b255cfd45d7": "Settled",
   "3fa8f2db539948b2": "Loading",
-  "b655b62eded46c1a": "Could not load older threads. Retry",
   "08ff4b5e32bc46b8": "No matching projects.",
   "6392f9e0f61ae70c": "No projects yet",
   "19df05d390e2c3ae": "Show all projects",
@@ -3302,7 +3316,44 @@
   "b30fabc48dd2052e": ["+", { "i": 1, "v": "v" }, " more"],
   "c4ad04f7777187ad": ["+", { "i": 1, "v": "v" }, " more in Linked items"],
   "4d6f7abb7c73b034": "Stack",
+<<<<<<< HEAD
   "0c48e9d021669ff5": [["count", "plural", { "one": [["count"], " ", ["term", "select", { "cr": "change request", "mr": "merge request", "other": "pull request" }]], "other": [["count"], " ", ["term", "select", { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }]] }]],
+=======
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "3326a14ee3ac5341": "Add to chat",
   "54346cbaeca965aa": "Copy",
   "e210444d674a40d1": "Paste",
@@ -3334,12 +3385,6 @@
   "bceed73aed25e9b6": "Side by side",
   "d3b0cba53b777347": ["Close ", ["terminal"], " (", ["shortcut"], ")"],
   "b628586cd575faab": ["Close ", ["terminal"]],
-  "e7a3239dc21174b3": ["Split Terminal Horizontally (max ", ["max"], " per group)"],
-  "2dabec80d98ce6b2": ["Split Terminal Horizontally (", ["shortcut"], ")"],
-  "aaafb6a4f3355d07": "Split Terminal Horizontally",
-  "129d1cbe6990b980": ["Split Terminal Vertically (max ", ["max"], " per group)"],
-  "300065c53d4e60d0": ["Split Terminal Vertically (", ["shortcut"], ")"],
-  "e2efa801a5814a3b": "Split Terminal Vertically",
   "bd22b36110d6dd8f": ["New Terminal (", ["shortcut"], ")"],
   "455a49ba1fb24aef": "New Terminal",
   "cbbd08753f9cc234": ["Close Terminal (", ["shortcut"], ")"],
@@ -3936,6 +3981,7 @@
   "c19f375703739cc3": "Check that its environment is connected and up to date, then try again.",
   "880f88aeff828c3d": "Unable to add thread",
   "e2255e49d1938b75": "This server does not support file attachments.",
+  "575c38fee639b727": "Remote Control",
   "986d460ef539bde2": "Expand composer",
   "8c0b1d41a7ce30df": "Enable a provider in Settings",
   "409d88c5c6a1eabc": "Ask anything...",
@@ -3957,6 +4003,7 @@
   "f8f53a7be3e36bb7": ["Switch to", " ", { "i": 1, "v": "v" }],
   "bb5a5ea74c0d66a4": "Fast and Ultrafast are unavailable with this ChatGPT connection. Use an existing Codex CLI login for speed options your account supports.",
   "5c0eb4217bb673bd": "Using ChatGPT plan",
+  "a959d634705a5dc5": "New chat",
   "5ccdfad88d67abce": "Thread breadcrumb",
   "e250dd3ecc9f364a": ["Open parent thread: ", ["title"]],
   "8db02b98d4297404": ["Thread actions for ", ["title"]],
@@ -3982,15 +4029,26 @@
   "a78c8455ab1af621": "Failed to submit approval decision.",
   "3c3c80c2618f768d": ["Approval needed from ", { "i": 1, "v": "v" }],
   "1b1131295f62c44c": "Provider process is gone. Interrupt or restart the child thread to respond.",
+<<<<<<< HEAD
   "40adb5cd08074f76": "Output truncated",
   "08f051faff6541de": "Copy log path",
   "410ca2b79a82f31f": ["Couldn't load output: ", { "i": 1, "v": "v" }],
+=======
+  "9e9ee68c0264b1f2": ["Model and thinking: ", ["name"]],
+  "e890e6fa2bc085f1": "Model and thinking",
+  "410ca2b79a82f31f": [
+    "Couldn't load output: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b56b7c5d024d2f2": "Loading output…",
   "890b662798f00182": "No output.",
   "346e42415ac6d374": "Earlier output not shown",
   "c1bd3baa29cca071": "More composer controls",
   "3276283a85b605cb": "Image attachment",
-  "2b42c1091a72572f": "Draft attachment may not persist",
   "92628396c558d315": "Preparing",
   "663b7ebb68c09c16": ["Retry upload for ", ["name"]],
   "ca2186d929e928bc": ["Remove ", ["name"]],
@@ -4001,9 +4059,12 @@
   "a86d0533b83a8d96": [["count", "plural", { "one": ["Show ", ["count"], " more image attachment"], "other": ["Show ", ["count"], " more image attachments"] }]],
   "a13e3bbafd7c8946": "Attach files",
   "0ebf9046d78c81e0": "Attach files or a folder",
+<<<<<<< HEAD
   "6b9a9acebe42c1e4": "Attach",
   "e5c66582b2bd9e12": "Attach files or a secret",
   "3e04fb123bbf31b4": "Draft attachment could not be saved locally and may be lost on navigation.",
+=======
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "81709882b9996586": "Attach files",
   "5f1018e6ac1d0b37": "Files…",
   "5170ee5a3814cc69": "Folder…",
@@ -4138,6 +4199,10 @@
   "5c40f1cc9782862d": "Click to reveal account",
   "e8077c880effb48e": "Click to hide account",
   "6df4c22a9ae17336": "Manage usage",
+  "c41066f4890ae399": "Context 0% used",
+  "7a02ebd70ebc6e40": "Nothing used yet",
+  "d8206f1f775e01d6": "Cached",
+  "fd93d1db673a5ea5": "New input",
   "afdcf9a76edcdcff": [["additions"], " additions, ", ["deletions"], " deletions"],
   "4c363d865e9f082e": "Choose a project",
   "348af08b0abfeedd": "Add a project",
@@ -4203,6 +4268,7 @@
   "1ad453f8658db1fe": "It moves with its conversation and its code, uncommitted changes included. This copy becomes read-only.",
   "6b2743e5e1d65c18": "Only someone who can run agents on this machine can move it or decline.",
   "21d0ab2cb7685f9c": "Not now",
+  "8a4679c17e7aff11": [["used"], "% used, resets ", ["at"]],
   "599ad83173ef7607": "Move",
   "8d565e4ae2a09706": "Link and move",
   "7a8be2a02eeeb420": ["Expanded ", ["title"], " preview"],
@@ -4384,6 +4450,8 @@
   "893bb44a7b9c9094": "Refresh",
   "9c1ae7fa9c9b2d0d": "Earlier steps are not shown.",
   "19074843c7d134dc": "No transcript yet.",
+  "9d05421baf6e6d4b": "Local",
+  "a53eedf09db76975": "Missing folder",
   "fa0f26ad5ff3153c": "Open",
   "e305f798ec528d2f": ["No SSH route to ", ["environment"]],
   "9ca43e8bca70373f": "No SSH route to this machine",
@@ -4504,6 +4572,12 @@
   "41a63028636d3638": "Update this environment's T3 Code server to browse pull requests.",
   "9d4dd7d1d3c2c1bf": "Issues unavailable",
   "c9036646186708d6": "Update this environment's T3 Code server to browse issues.",
+  "e530f384a0d19632": "Cancel dictation",
+  "9fd4c06332263a4e": "Stop dictation",
+  "e258bd4d3514b68d": "Writing…",
+  "4a7ccc68d4a00d1a": "Open Scribe to dictate",
+  "dfcc2a58eace15e5": "Scribe could not write that. Try again.",
+  "ed3a5b26eec42cd6": "Dictate with Scribe",
   "d11234c744676a1e": ["Show ", ["label"]],
   "fe7cbb7c366db384": "The full key will appear in your draft and chat history if you send it.",
   "993dcd04611f9571": "Save securely",
@@ -4648,6 +4722,8 @@
   "f70dcd91536eb023": "Context window",
   "000eb0d8ff801e9b": "Context",
   "0f31682a17c49180": [["used"], "% used"],
+  "dcd56cb8b2a3dd75": "5h",
+  "c98d609b6b792cae": "Week",
   "dd447f5d45485234": [["usedTokens"], " tokens used"],
   "a082cfba804653ff": ["Context: ", ["used"], "% used"],
   "c881c77ced4aa81e": ["Context: ", ["usedTokens"], " tokens used"],
@@ -6623,7 +6699,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": ["Failed to copy ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " link"],
   "df7748381aa2e73b": ["Failed to copy ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " number"],
@@ -7145,7 +7231,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -7164,8 +7257,31 @@
   "4b45e056cfaefaf6": "Dismiss from thread",
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
+<<<<<<< HEAD
   "d2645d42c8609ac7": [["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]],
   "5b244ccb8a5d771e": [["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]],
+=======
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
   "a4e0e1e0bad3dcd8": "No linked pull requests",
@@ -7268,9 +7384,8 @@
   "095a31bac63ac346": "Unable to update the thread pull request",
   "9ac86d9a92dfda2c": "current",
   "bbfee7d6375fc94b": [["position"], " of ", ["count"]],
-  "f52752fa2ecef485": "Current",
   "1def7da6605df6de": "Recent threads",
-  "8e36744e6d4d7f62": "Release to open",
+  "11ad84fe16195eb3": "Frequently opened",
   "8ea93270a64cab1d": "Search project contents…",
   "3a69e037cacc240b": ["Search file contents in ", ["project"]],
   "add8167a1410648f": "Match case",
@@ -7562,6 +7677,9 @@
   "4082cde5252183e6": "Reachable at",
   "61918b75e76d6335": "Balanced",
   "60be730d7d5032dc": "Performance",
+  "6328aafcded26b3a": "Power saving is on",
+  "09bc3aeedfa0ef40": "Turn on power saving",
+  "b3b4ed7a6ba14ced": "Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.",
   "1cf82eac83527dee": "Battery saver",
   "a41860df090da07d": "Advanced",
   "f5d56981bcdd4e88": "Pauses probes for idle clients, locked hosts, or low power mode.",
@@ -7596,7 +7714,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -7828,6 +7955,9 @@
   "ebe3d7c09c1fc470": ["Update ", ["version"], " downloaded"],
   "44493efcb69fb407": ["Update ", ["version"], " available"],
   "bc180ba81f137d59": "Update available",
+  "02e1dc929e434bfc": ["Version ", ["version"], " is available"],
+  "1d827557e4173a5a": ["You have ", ["current"]],
+  "894197eb97fa1f95": "Your new changes are ready to install",
   "9cbd84a5ede57a8d": "SSH host or alias is required.",
   "f3e39020b6a86231": "SSH port must be between 1 and 65535.",
   "55db22de95835682": "Enter a backend host.",
@@ -8838,6 +8968,16 @@
   "6d08f0285e2bbf34": "Add folder",
   "b7820a37d8ff1918": "Repositories inside this folder are part of the project as soon as they are there. Add a folder to bring in one from somewhere else.",
   "111a44209dc6e701": "Remove",
+  "4b47f11f97b68943": "Measuring…",
+  "2d6bea113a4dfdab": "Reopens on your next message",
+  "bca034a748901383": "Claude chat",
+  "7afc08c915e7a4ab": "Remote access tunnel",
+  "64007cb72b926ed5": "Ends access from your other devices",
+  "0551a9c5555bf079": "Usage monitor",
+  "27356d89052afc65": "Turns off these readings",
+  "907ad4cd3d461969": "Ends what runs in it",
+  "8cae4fb7af7f830f": "Ends this process",
+  "845ef4a903c3e66f": "Heavy: stop it if you are not using it",
   "daafb41c2b3c066f": "In workspace file",
   "2c5c798252f91fdc": "Add",
   "7e4d1ce9725c2327": "Track a repository or folder anywhere on this project's machine.",
@@ -9486,6 +9626,11 @@
   "9c285087ff3b7120": "Edit task",
   "0bb229440fb631b5": "New task",
   "54a91ff60df73f67": "Runs on",
+  "12ff96b2936782a6": "Send to Cloud",
+  "3e238a841a229ecc": "Cloud: type a task first",
+  "0f2c9589f075d354": "Save this folder and branch",
+  "795f6b613f378165": "Remove",
+  "25e35141eeef1108": "Add SSH connection…",
   "38a217dd7e45602f": "Unavailable environment",
   "7fb7c49543b38696": "e.g. Check for Sentry issues",
   "fcc3128b08de70fe": "Select a project",
@@ -11296,11 +11441,27 @@
   "a294d1740aa48375": "Press shortcut…",
   "9648647691fbd9e4": "Change shortcut",
   "5d79960ab601b701": "Choose shortcut",
+  "ea14e8681c23d3f9": "Cloud or remote",
+  "578a2b7472eb9d40": ["New chat in ", ["group"]],
+  "8e4718c779c60cce": "Settled",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
+<<<<<<< HEAD
   "18600b36873c0a35": "T3 Code home",
   "5afc832c2b411877": "Wrapped 2026",
   "aba2fe3ecdb4e1ed": [["count", "plural", { "one": [["count"], " attachment"], "other": [["count"], " attachments"] }]],
+=======
+  "aba2fe3ecdb4e1ed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " attachment"],
+        "other": [["count"], " attachments"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "edb38fdc9f7c97fa": "Unsent draft",
   "90a349d827d1dcf5": "Discard draft",
   "849be05c37ee95a4": "Dropping folders needs the desktop app",
@@ -11352,15 +11513,37 @@
   "67f766e89d72d0c8": "Ungroup threads",
   "fff4e0dabbb7668d": "New thread in group",
   "3054a3b9fe618eeb": ["In group ", ["name"]],
-  "689aaab6a2ebc383": ["New thread (", ["shortcut"], ")"],
   "ec7b0cdfbad3781b": "Recent searches",
   "864ca44018ff0359": "Clear search history",
   "fb3e47fd490abb12": "Clear thread search",
+<<<<<<< HEAD
   "dc86c8aff6df73a3": ["New thread in current project: Shift+click (", ["shortcut"], ")"],
   "632c589328065f7f": "New thread in current project: Shift+click",
   "0470729a34dd357e": ["Using ", ["usage"], " while this machine is low on memory. Stopping it helps the rest."],
   "1b5ae1eb8c0df5a5": ["Using ", ["usage"], " while this machine is overloaded. Stopping it helps the rest."],
   "1e873c0ae926ec7a": [["count", "plural", { "one": [["count"], " terminal process running"], "other": [["count"], " terminal processes running"] }]],
+=======
+  "0470729a34dd357e": [
+    "Using ",
+    ["usage"],
+    " while this machine is low on memory. Stopping it helps the rest."
+  ],
+  "1b5ae1eb8c0df5a5": [
+    "Using ",
+    ["usage"],
+    " while this machine is overloaded. Stopping it helps the rest."
+  ],
+  "1e873c0ae926ec7a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " terminal process running"],
+        "other": [["count"], " terminal processes running"]
+      }
+    ]
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b43574dce682f85": "Error occurred",
   "f923e3ed6cf7fd31": "Snooze thread",
   "9440a93941cd8f94": "Setting up",
@@ -11679,6 +11862,9 @@
   "28b61d66af6934a2": "Cache read",
   "8a51da6d48b38844": "Cache write",
   "0d0ebe731397aaf5": "Output",
+  "31c71ad58ce1086b": ["Context ", ["percent"], "% used"],
+  "8b55896cd9047cf2": "Free",
+  "d884f077f0f76685": ["Compacts at ", ["tokens"]],
   "df402692553d8fd4": "Other output",
   "d1d1a52cef61e4ec": "Standard",
   "713e62905a105d79": "Fast",
@@ -12422,8 +12608,23 @@
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" ", "via", " ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
@@ -12441,9 +12642,27 @@
   "639231705b9eebf8": "The chosen login is no longer signed in, so the default account is used.",
   "cdea84304882e4b6": ["The login pull requests in ", ["repository"], " are read and written as. Default follows the ", ["owner"], " owner in Source control settings."],
   "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Default (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Default",
+<<<<<<< HEAD
   "9074ac3bf0bf490a": ["This login is no longer signed in, so ", { "i": 1, "v": "v" }, " uses the default account."],
+=======
+  "9074ac3bf0bf490a": [
+    "This login is no longer signed in, so ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " uses the default account."
+  ],
+>>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "4e1b110c75783939": "Clear override",
   "8c55d525001ecbb6": "Repository owners",
   "4e15e440ba9dc3f5": "Repositories",

@@ -13,12 +13,50 @@ const BLUE = "#5b9dff";
 // Claude compacts this far short of the chosen window (see ClaudeAdapter on the server).
 const COMPACT_RESERVE = 33_000;
 
+const TRIGGER =
+  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+
+/** Only the ring is painted, so the composer's own glass shows behind the number. */
+function Ring({ percent, color }: { percent: number; color: string }) {
+  return (
+    <span className="relative flex size-7 items-center justify-center text-3xs tabular-nums">
+      <svg viewBox="0 0 28 28" className="absolute inset-0 -rotate-90" fill="none" aria-hidden>
+        <circle cx="14" cy="14" r="12.5" stroke={`${BLUE}33`} strokeWidth="3" />
+        <circle
+          cx="14"
+          cy="14"
+          r="12.5"
+          stroke={color}
+          strokeWidth="3"
+          pathLength="100"
+          strokeDasharray={`${percent} 100`}
+        />
+      </svg>
+      {percent}
+    </span>
+  );
+}
+
 /** A ring with the percent used; clicking it shows where the tokens are. */
 export function ContextMeter() {
   const gt = useGT();
   const usage = use(ComposerContextWindow);
   const locale = useFormattingLocale();
-  if (!usage?.maxTokens) return null;
+  // A new chat has used nothing yet; the ring still sits there so the composer never shifts.
+  if (!usage?.maxTokens) {
+    return (
+      <Popover>
+        <PopoverTrigger
+          render={<button type="button" aria-label={gt`Context 0% used`} className={TRIGGER} />}
+        >
+          <Ring percent={0} color={BLUE} />
+        </PopoverTrigger>
+        <PopoverPopup side="top" align="start">
+          <p className="text-xs">{gt`Nothing used yet`}</p>
+        </PopoverPopup>
+      </Popover>
+    );
+  }
   const threshold = usage.autoCompactThreshold;
   // The chosen auto-compact window is the real limit, not the model's full context.
   const max = threshold ? Math.min(usage.maxTokens, threshold + COMPACT_RESERVE) : usage.maxTokens;
@@ -38,29 +76,10 @@ export function ContextMeter() {
     <Popover>
       <PopoverTrigger
         render={
-          <button
-            type="button"
-            aria-label={gt`Context ${{ percent }}% used`}
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          />
+          <button type="button" aria-label={gt`Context ${{ percent }}% used`} className={TRIGGER} />
         }
       >
-        {/* Only the ring is painted, so the composer's own glass shows behind the number. */}
-        <span className="relative flex size-7 items-center justify-center text-3xs tabular-nums">
-          <svg viewBox="0 0 28 28" className="absolute inset-0 -rotate-90" fill="none" aria-hidden>
-            <circle cx="14" cy="14" r="12.5" stroke={`${BLUE}33`} strokeWidth="3" />
-            <circle
-              cx="14"
-              cy="14"
-              r="12.5"
-              stroke={color}
-              strokeWidth="3"
-              pathLength="100"
-              strokeDasharray={`${percent} 100`}
-            />
-          </svg>
-          {percent}
-        </span>
+        <Ring percent={percent} color={color} />
       </PopoverTrigger>
       <PopoverPopup side="top" align="start">
         <div className="flex w-56 flex-col gap-2 text-xs">

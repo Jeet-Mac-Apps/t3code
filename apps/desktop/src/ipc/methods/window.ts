@@ -1,4 +1,6 @@
 import { EDITORS, EditorId, REMOTE_CAPABLE_EDITOR_IDS } from "@t3tools/contracts/editor";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- runs the local scribe command
+import * as NodeChildProcess from "node:child_process";
 import {
   ContextMenuItemSchema,
   ContextMenuSource,
@@ -443,6 +445,37 @@ export const showContextMenu = DesktopIpc.makeIpcMethod({
       source: Option.fromNullishOr(input.source),
     });
     return Option.getOrNull(selectedItemId);
+  }),
+});
+
+const ScribeReply = Schema.Struct({
+  phase: Schema.String,
+  bands: Schema.optional(Schema.Array(Schema.Number)),
+});
+const decodeScribeReply = Schema.decodeUnknownOption(Schema.fromJsonString(ScribeReply));
+
+/** The composer's mic button. It only starts, stops and watches: no text goes in or out. */
+export const scribe = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.SCRIBE_CHANNEL,
+  payload: Schema.Literals(["toggle", "cancel", "status"]),
+  result: ScribeReply,
+  handler: Effect.fn("desktop.ipc.window.scribe")(function* (command) {
+    return yield* Effect.promise(
+      () =>
+        new Promise<typeof ScribeReply.Type>((resolve) => {
+          NodeChildProcess.execFile(
+            `${process.env.HOME}/.local/bin/scribe`,
+            [command],
+            { timeout: 3000 },
+            (_error, stdout) =>
+              resolve(
+                Option.getOrElse(decodeScribeReply(String(stdout)), () => ({
+                  phase: "unavailable",
+                })),
+              ),
+          );
+        }),
+    );
   }),
 });
 

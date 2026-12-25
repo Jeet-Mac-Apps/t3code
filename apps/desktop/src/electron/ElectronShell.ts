@@ -35,22 +35,6 @@ const isAppLaunchUrl = (url: URL) =>
   url.hash.length === 0 &&
   [...url.searchParams.keys()].join() === "text";
 
-// The composer's mic button. Neither command returns or takes text, only whether Scribe listens.
-const SCRIBE_COMMANDS = new Map([
-  ["scribe://toggle", "toggle"],
-  ["scribe://status", "status"],
-]);
-
-const askScribe = (command: string) =>
-  new Promise<boolean>((resolve) => {
-    NodeChildProcess.execFile(
-      `${process.env.HOME}/.local/bin/scribe`,
-      [command],
-      { timeout: 3000 },
-      (_error, stdout) => resolve(/"phase"\s*:\s*"listening"/.test(String(stdout))),
-    );
-  });
-
 let installsOnQuit = false;
 
 /** Lets the updater script put the waiting build in place once the app has gone. */
@@ -137,8 +121,6 @@ export class ElectronShell extends Context.Service<
 /** @public */
 export const make = ElectronShell.of({
   openExternal: Effect.fn("ElectronShell.openExternal")(function (rawUrl) {
-    const scribe = typeof rawUrl === "string" ? SCRIBE_COMMANDS.get(rawUrl) : undefined;
-    if (scribe) return Effect.promise(() => askScribe(scribe));
     if (rawUrl === "t3-update://check") return Effect.promise(askForLocalBuild);
     if (rawUrl === UPDATE_URL) {
       return Effect.promise(() =>
