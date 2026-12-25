@@ -83,8 +83,8 @@ void main() {
   float full_ = glow * glow;
   vec3 base = vec3(
     mix(0.0, mix(0.01, 0.14, full_), glow),
-    mix(0.0275, mix(0.36, 0.74, full_), glow),
-    mix(0.149, 1.0, glow * (1.45 - 0.45 * glow))) + grain;
+    mix(0.015, mix(0.36, 0.74, full_), glow),
+    mix(0.082, 1.0, glow * (1.45 - 0.45 * glow))) + grain;
   color = vec4(clamp(mix(base, vec3(1.0), ink), 0.0, 1.0), 1.0);
 }`;
 
@@ -120,6 +120,16 @@ export function DriftScene() {
     let frame = 0;
     let timer = 0;
     let drawn = "";
+    // Holds the last picture after a minute without input. The clock only runs while drawing,
+    // so it carries on from that picture instead of jumping.
+    let clock = 0;
+    let lastInput = performance.now();
+    const touched = () => {
+      lastInput = performance.now();
+    };
+    const inputs = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
+    for (const input of inputs)
+      window.addEventListener(input, touched, { capture: true, passive: true });
     // 10 frames a second is plenty for movement this slow. Waiting on a timer, not on every
     // display refresh, lets the page sleep between frames.
     const schedule = () => {
@@ -127,10 +137,11 @@ export function DriftScene() {
         frame = requestAnimationFrame(draw);
       }, 100);
     };
-    const draw = (now: number) => {
+    const draw = () => {
       schedule();
       // None while in the background.
       if (!document.hasFocus() && drawn !== "") return;
+      if (performance.now() - lastInput > 60_000 && drawn !== "") return;
       if (getComputedStyle(canvas).display === "none") return;
       const ratio = 1;
       const width = canvas.clientWidth;
@@ -145,13 +156,15 @@ export function DriftScene() {
       }
       gl.uniform2f(size, width, height);
       gl.uniform1f(ratioAt, ratio);
-      gl.uniform1f(time, still.matches ? 0 : now / 1000);
+      clock += 0.1;
+      gl.uniform1f(time, still.matches ? 0 : clock);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     frame = requestAnimationFrame(draw);
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
+      for (const input of inputs) window.removeEventListener(input, touched, { capture: true });
     };
   }, []);
 
