@@ -7,6 +7,8 @@ import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { moveDraftToProject } from "~/lib/moveDraftToProject";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { openCommandPalette } from "~/commandPaletteBus";
+import { claudeCloudEnvironments } from "~/state/agentSessions";
+import { useEnvironmentQuery } from "~/state/query";
 import { useProjects } from "~/state/entities";
 import type { EnvironmentOption } from "../BranchToolbar.logic";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -38,12 +40,21 @@ export function NewChatRunBar({
   environmentId: EnvironmentId;
   environments: readonly EnvironmentOption[];
   onEnvironmentChange: ((environmentId: EnvironmentId) => void) | undefined;
-  onStartInCloud: ((prompt: string) => void) | undefined;
+  onStartInCloud: ((prompt: string, cloudEnvironmentId?: string) => void) | undefined;
   /** The composer draws the Remote Control switch here; it owns the model options. */
   remoteControlSlot: (element: HTMLSpanElement | null) => void;
 }) {
   const gt = useGT();
   const projects = useProjects();
+  const cloud = useEnvironmentQuery(
+    onStartInCloud ? claudeCloudEnvironments({ environmentId, input: {} }) : null,
+  );
+  const cloudEnvironments = cloud.data?.environments ?? [];
+  const startInCloud = (cloudEnvironmentId?: string) =>
+    onStartInCloud?.(
+      useComposerDraftStore.getState().getComposerDraft(draftId)?.prompt.trim() ?? "",
+      cloudEnvironmentId,
+    );
   const openProjectDraft = useNewThreadHandler();
   // A boolean, so typing does not re-render the bar.
   const hasPrompt = useComposerDraftStore(
@@ -94,20 +105,34 @@ export function NewChatRunBar({
                 </MenuItem>
               ))
             )}
-            {onStartInCloud ? (
-              <MenuItem
-                disabled={!hasPrompt}
-                onClick={() =>
-                  onStartInCloud(
-                    useComposerDraftStore.getState().getComposerDraft(draftId)?.prompt.trim() ?? "",
-                  )
-                }
-              >
-                <CloudIcon />
-                {hasPrompt ? gt`Send to Cloud` : gt`Cloud: type a task first`}
-              </MenuItem>
-            ) : null}
           </MenuGroup>
+          {onStartInCloud ? (
+            <>
+              <MenuSeparator />
+              <MenuGroup>
+                <MenuGroupLabel>
+                  {hasPrompt ? gt`Cloud` : gt`Cloud: type your task first`}
+                </MenuGroupLabel>
+                {cloudEnvironments.length === 0 ? (
+                  <MenuItem disabled={!hasPrompt} onClick={() => startInCloud()}>
+                    <CloudIcon />
+                    {gt`Send to Cloud`}
+                  </MenuItem>
+                ) : (
+                  cloudEnvironments.map((entry) => (
+                    <MenuItem
+                      key={entry.id}
+                      disabled={!hasPrompt}
+                      onClick={() => startInCloud(entry.id)}
+                    >
+                      <CloudIcon />
+                      {entry.name}
+                    </MenuItem>
+                  ))
+                )}
+              </MenuGroup>
+            </>
+          ) : null}
           <MenuSeparator />
           <MenuGroup>
             <MenuGroupLabel>{gt`Folder`}</MenuGroupLabel>

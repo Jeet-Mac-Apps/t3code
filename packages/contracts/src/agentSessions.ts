@@ -102,3 +102,8 @@ export const ClaudeDesktopSidebarResult = Schema.Struct({
   ),
 });
 export type ClaudeDesktopSidebarResult = typeof ClaudeDesktopSidebarResult.Type;
+
+export const ClaudeCloudEnvironmentsResult = Schema.Struct({
+  environments: Schema.Array(Schema.Struct({ id: Schema.String, name: Schema.String })),
+});
+export type ClaudeCloudEnvironmentsResult = typeof ClaudeCloudEnvironmentsResult.Type;

@@ -27,3 +27,10 @@ export const agentSessionScanNow = createEnvironmentRpcCommand(connectionAtomRun
   label: "environment-data:agent-sessions:scan-now",
   tag: WS_METHODS.agentSessionsScan,
 });
+
+export const claudeCloudEnvironments = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "environment-data:agent-sessions:cloud-environments",
+  tag: WS_METHODS.agentSessionsCloudEnvironments,
+  staleTimeMs: 5 * 60_000,
+  idleTtlMs: 30 * 60_000,
+});

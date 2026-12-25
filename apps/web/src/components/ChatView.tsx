@@ -3534,8 +3534,12 @@ export default function ChatView(props: ChatViewProps) {
     embedded && (activeThread?.worktreePath ?? null) !== panelHostWorktreePath;
   const [remoteControlSlot, setRemoteControlSlot] = useState<HTMLSpanElement | null>(null);
   // T3 cannot show a cloud session, so Claude Code creates it from the terminal.
-  const startInCloudStable = useStableCallback((prompt: string) => {
-    runShellCommandStable(`claude --cloud '${prompt.replaceAll("'", `'\\''`)}'`);
+  const startInCloudStable = useStableCallback((prompt: string, cloudEnvironmentId?: string) => {
+    const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
+    const target = cloudEnvironmentId
+      ? ` --settings ${quote(JSON.stringify({ remote: { defaultEnvironmentId: cloudEnvironmentId } }))}`
+      : "";
+    runShellCommandStable(`claude --cloud ${quote(prompt)}${target}`);
   });
   // A maximized panel covers the terminal drawer the command runs in.
   const runSideChatShellCommandStable = useStableCallback((command: string) => {
@@ -4527,8 +4531,7 @@ export default function ChatView(props: ChatViewProps) {
                               canChangeEnvironment ? onEnvironmentChangeStable : undefined
                             }
                             onStartInCloud={
-                              activeProjectRef.environmentId ===
-                                primaryEnvironment?.environmentId && isGitRepo
+                              activeProjectRef.environmentId === primaryEnvironment?.environmentId
                                 ? startInCloudStable
                                 : undefined
                             }
