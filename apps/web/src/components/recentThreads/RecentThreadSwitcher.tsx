@@ -1,4 +1,4 @@
-import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { RegistryContext } from "@effect/atom-react";
 import {
   parseScopedThreadKey,
   scopedThreadKey,
@@ -6,13 +6,8 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { threadSearchRecency } from "@t3tools/client-runtime/state/thread-search";
-import { threadWokeAt } from "@t3tools/client-runtime/state/thread-settled";
-import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import { movedThreadCopyKeys } from "@t3tools/client-runtime/state/threads";
-import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts/environment";
-import { isMacPlatform } from "@t3tools/shared/keybindings";
-import { threadRecentUse } from "@t3tools/shared/paletteSearch";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -26,29 +21,14 @@ import { primaryServerKeybindingsAtom } from "../../state/server";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { registerCommands } from "../../shortcuts/dispatcher";
 import { useQuietThreadShell } from "../../state/entities";
-import { useEnvironmentIdentities, useEnvironmentMachines } from "../../state/environments";
 import { environmentThreadShells } from "../../state/threads";
 import {
   buildThreadRouteParams,
   isThreadRoutePathname,
   resolveThreadRouteRef,
 } from "../../threadRoutes";
-import { textDirection } from "~/textDirection";
-import { useUiStateStore } from "../../uiStateStore";
-import { useProjectLookups } from "../CommandPaletteLookups";
-import { ProjectFavicon } from "../ProjectFavicon";
-import { sidebarProviderEntriesAtom } from "../Sidebar";
-import { resolveThreadLastVisitedAt, threadShortcutContext } from "../Sidebar.logic";
-import {
-  RelativeTimeLabel,
-  resolveSidebarThreadStatus,
-  SidebarProviderStack,
-  ThreadTopStatusLabel,
-  type SidebarProviderEntry,
-} from "../sidebar/SidebarThreadRow";
-import { CommandFooter, CommandListHeading, CommandOverlayPopup } from "../ui/command";
-import { Kbd, KbdGroup } from "../ui/kbd";
-import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import { threadShortcutContext } from "../Sidebar.logic";
+import { CommandListHeading, CommandOverlayPopup } from "../ui/command";
 import {
   openSwitcher,
   switcherKeyEvent,
@@ -67,7 +47,6 @@ import {
 } from "./recentThreadVisitsStore";
 
 const SHOW_DELAY_MS = 200;
-const EMPTY_PROVIDER_ENTRIES: ReadonlyMap<string, SidebarProviderEntry> = new Map();
 
 interface SwitcherView {
   readonly open: SwitcherOpen;
@@ -148,14 +127,9 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
 
   const readList = (backwards: boolean) => {
     const openable = openableThreadKeys();
-    const { keys: recent, ownCount } = recentThreadList(readThreadVisits(), openable, () =>
-      registry.get(environmentThreadShells.liveNavigationThreadShellsAtom).map((thread) => ({
-        key: threadKeyOf(thread),
-        // Not `threadSearchSubject`: its cache holds one subject per shell, the palette's.
-        recentUse: threadRecentUse(threadSearchRecency(thread)),
-      })),
-    );
+    const recent = recentThreadList(readThreadVisits(), openable);
     const keys = [...recent, ...frequentThreadList(readFrequentThreads(), recent, openable)];
+    const ownCount = recent.length;
     // The first row is covered unless the window is on its thread. The latest location already
     // names a switch that has not resolved yet, so a quick second tap sees where the first went.
     const firstRef = keys[0] === undefined ? null : parseScopedThreadKey(keys[0]);
@@ -283,12 +257,6 @@ function RecentThreadList(props: {
 }) {
   const { open } = props.view;
   const headingId = useId();
-  const projectLookups = useProjectLookups();
-  const providerEntriesByEnvironment = useAtomValue(sidebarProviderEntriesAtom);
-  const environmentMachineById = useEnvironmentMachines();
-  const environmentLabelById = new Map(
-    useEnvironmentIdentities().map((environment) => [environment.environmentId, environment.label]),
-  );
 
   return (
     <div
@@ -305,19 +273,19 @@ function RecentThreadList(props: {
           event.stopPropagation();
         }}
       >
-        <div className="flex min-h-0 flex-col p-2">
+        <div className="flex min-h-0 flex-col p-3">
           <CommandListHeading id={headingId}>
             <T>Recent threads</T>
           </CommandListHeading>
           <div
             role="listbox"
             aria-labelledby={headingId}
-            className="min-h-0 overflow-y-auto overscroll-contain"
+            className="flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain"
           >
             {open.order.map((key, index) => (
               <Fragment key={key}>
                 {index === props.view.frequentFrom ? (
-                  <div role="presentation" className="mt-1 border-t border-border px-2 pt-2 pb-1">
+                  <div role="presentation" className="px-3 pt-4 pb-1">
                     <span className="text-muted-foreground text-xs">
                       <T>Frequently opened</T>
                     </span>
@@ -327,10 +295,6 @@ function RecentThreadList(props: {
                   threadKey={key}
                   index={index}
                   view={props.view}
-                  projectLookups={projectLookups}
-                  environmentLabelById={environmentLabelById}
-                  environmentMachineById={environmentMachineById}
-                  providerEntriesByEnvironment={providerEntriesByEnvironment}
                   liveRegion={props.liveRegion}
                   dispatch={props.dispatch}
                 />
@@ -338,22 +302,6 @@ function RecentThreadList(props: {
             ))}
           </div>
         </div>
-        <CommandFooter>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
-            <KbdGroup>
-              <Kbd>{isMacPlatform(navigator.platform) ? "⌃" : "Ctrl"}</Kbd>
-              <span>
-                <T>Release to open</T>
-              </span>
-            </KbdGroup>
-            <KbdGroup>
-              <Kbd>Esc</Kbd>
-              <span>
-                <T>Cancel</T>
-              </span>
-            </KbdGroup>
-          </div>
-        </CommandFooter>
       </CommandOverlayPopup>
     </div>
   );
@@ -363,37 +311,17 @@ function RecentThreadRow(props: {
   readonly threadKey: string;
   readonly index: number;
   readonly view: SwitcherView;
-  readonly projectLookups: ReturnType<typeof useProjectLookups>;
-  readonly environmentLabelById: ReadonlyMap<string, string>;
-  readonly environmentMachineById: ReadonlyMap<string, EnvironmentMachineKind>;
-  readonly providerEntriesByEnvironment: ReadonlyMap<
-    string,
-    ReadonlyMap<string, SidebarProviderEntry>
-  >;
   readonly liveRegion: HTMLElement | null;
   readonly dispatch: Dispatch;
 }) {
   const { threadKey, index, view, dispatch } = props;
   const thread = useQuietThreadShell(parseScopedThreadKey(threadKey));
   const gt = useGT();
-  const localLastVisitedAt = useUiStateStore((state) => state.threadLastVisitedAtById[threadKey]);
   if (thread === null || thread.archivedAt !== null) return null;
   const current = index === 0 && !view.open.covered;
   const selected = index === view.open.highlight;
-  const projectKey = `${thread.environmentId}:${thread.projectId}`;
-  const project = props.projectLookups.projectByKey.get(projectKey) ?? null;
-  const environmentLabel = props.environmentLabelById.get(thread.environmentId) ?? null;
-  const { status, topStatus } = resolveSidebarThreadStatus(
-    thread,
-    resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt),
-    threadWokeAt(thread, { now: view.now }),
-    gt,
-  );
   const spoken = [
     thread.title,
-    project?.title,
-    environmentLabel,
-    topStatus?.label,
     current ? gt({ context: "the thread you are on now" })`current` : null,
     gt`${{ position: index + 1 }} of ${{ count: view.open.order.length }}`,
   ]
@@ -406,7 +334,7 @@ function RecentThreadRow(props: {
       role="option"
       aria-selected={selected}
       aria-label={spoken}
-      className="flex cursor-default select-none items-center gap-2.5 rounded-sm px-2 py-1.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
+      className="shrink-0 cursor-default select-none truncate rounded-lg px-3 py-2.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
       onClick={() => dispatch({ type: "choose", index })}
       // On macOS a primary click with Ctrl held, as the list is, is a context menu.
       onContextMenu={(event) => {
@@ -415,60 +343,7 @@ function RecentThreadRow(props: {
         dispatch({ type: "choose", index });
       }}
     >
-      {project ? (
-        <ProjectFavicon
-          project={project}
-          fallbackProjects={props.projectLookups.projectIconFallbacksByKey.get(projectKey) ?? []}
-          className="size-4 shrink-0"
-        />
-      ) : null}
-      <span aria-hidden="true" className="flex min-w-0 flex-1 flex-col">
-        <span className="flex h-5 min-w-0 items-center gap-1.5">
-          <span className="min-w-0 flex-1 truncate font-medium" dir={textDirection(thread.title)}>
-            {thread.title}
-          </span>
-          <span className="flex shrink-0 items-center text-muted-foreground text-xs tabular-nums">
-            {topStatus ? (
-              <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />
-            ) : current ? (
-              gt({ context: "the thread you are on now" })`Current`
-            ) : (
-              <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
-            )}
-          </span>
-        </span>
-        <span className="flex h-4 min-w-0 items-center gap-1.5 text-secondary-label text-xs">
-          {project ? (
-            <span className="max-w-[40%] shrink-0 truncate" dir={textDirection(project.title)}>
-              {project.title}
-            </span>
-          ) : null}
-          {environmentLabel !== null ? (
-            <>
-              {project ? <span className="shrink-0 text-muted-foreground/70">·</span> : null}
-              <EnvironmentMachineIcon
-                aria-hidden
-                kind={props.environmentMachineById.get(thread.environmentId) ?? "server"}
-                className="size-3.5 shrink-0 text-icon-muted"
-              />
-              <span className="min-w-0 flex-1 truncate" dir={textDirection(environmentLabel)}>
-                {environmentLabel}
-              </span>
-            </>
-          ) : (
-            <span className="flex-1" />
-          )}
-          <span className="inline-flex shrink-0 items-center gap-1">
-            <SidebarProviderStack
-              thread={thread}
-              providerEntryByInstanceId={
-                props.providerEntriesByEnvironment.get(thread.environmentId) ??
-                EMPTY_PROVIDER_ENTRIES
-              }
-            />
-          </span>
-        </span>
-      </span>
+      {thread.title}
       {selected && props.liveRegion ? createPortal(spoken, props.liveRegion) : null}
     </div>
   );
