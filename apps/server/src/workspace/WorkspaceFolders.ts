@@ -94,6 +94,19 @@ const probe = probePermits.withPermits(1);
 const FOLDER_NAME_MAX = 128;
 const boundedName = (name: string) => graphemePrefix(name.trim(), FOLDER_NAME_MAX).trimEnd();
 const CODE_WORKSPACE_EXTENSION = ".code-workspace";
+// A home folder project: these are large or guarded by macOS permission prompts, and reading them
+// stalls startup. A folder inside one can still be added by hand.
+const HOME_FOLDERS_NOT_SCANNED = new Set([
+  "Applications",
+  "Desktop",
+  "Documents",
+  "Downloads",
+  "Library",
+  "Movies",
+  "Music",
+  "Pictures",
+  "Public",
+]);
 
 const decodeCodeWorkspace = Schema.decodeUnknownEffect(
   fromLenientJson(
@@ -327,9 +340,9 @@ const scanFolders = Effect.fn("WorkspaceFolders.scan")(function* (
   const { exists, realPath, classify, stat, gitEntry, ownsHistory, readEntries, declared } =
     yield* folderProbes(discovery?.declaredSubmodules);
   const ignored = discovery?.ignored ?? [];
-  const root = path.resolve(
-    expandHomePath(input.workspaceRoot.trim(), yield* HostProcess.HomeDirectory),
-  );
+  const home = yield* HostProcess.HomeDirectory;
+  const root = path.resolve(expandHomePath(input.workspaceRoot.trim(), home));
+  const isHome = root === path.resolve(home);
   const entries = yield* readEntries(root).pipe(
     Effect.mapError(
       // oxlint-disable-next-line t3code/require-error-cause -- RPC wire error with no cause field; clients show only this detail
@@ -354,7 +367,10 @@ const scanFolders = Effect.fn("WorkspaceFolders.scan")(function* (
   // history are offered. A plain child is looked into once: wrappers keep repositories under
   // folders such as `src` or `packages`. Mix clones git dependencies into `deps`.
   const isMixProject = entries.some(({ name }) => name === "mix.exs");
-  const eligible = folderNames(entries, true).filter((name) => !isMixProject || name !== "deps");
+  const eligible = folderNames(entries, true).filter(
+    (name) =>
+      (!isMixProject || name !== "deps") && !(isHome && HOME_FOLDERS_NOT_SCANNED.has(name)),
+  );
   const linkCandidates = (
     folder: string,
     listing: ReadonlyArray<FileSystem.DirectoryEntry>,
