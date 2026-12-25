@@ -45,6 +45,7 @@ export const layer = Layer.unwrap(
           maxBytes: config.traceMaxBytes,
           maxFiles: config.traceMaxFiles,
           batchWindowMs: config.traceBatchWindowMs,
+          compressBackups: true,
           onFlush: (stats) =>
             attribution.record({
               component: "server-trace",

@@ -1,6 +1,8 @@
 // oxlint-disable effecttsgo/node-builtin-import -- the rotating file sink is a synchronous class: it appends, stats and rotates with node:fs sync calls
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
+import * as NodeUtil from "node:util";
+import * as NodeZlib from "node:zlib";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -305,8 +307,13 @@ export class RotatingFileSink {
   }
 }
 
+const gzip = NodeUtil.promisify(NodeZlib.gzip);
+
 export const makeAsyncRotatingFileSink = Effect.fnUntraced(function* (
-  options: Omit<RotatingFileSinkOptions, "throwOnError">,
+  options: Omit<RotatingFileSinkOptions, "throwOnError"> & {
+    /** Gzips each file as it becomes a backup. Readers must accept both forms. */
+    readonly compressBackups?: boolean;
+  },
 ) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -373,6 +380,14 @@ export const makeAsyncRotatingFileSink = Effect.fnUntraced(function* (
         }),
       ),
     );
+  // Best effort: a failure leaves the backup as plain text, which reads the same.
+  const compressNewestBackup = Effect.gen(function* () {
+    const backup = `${options.filePath}.1`;
+    const draft = `${backup}.gz.tmp`;
+    const plain = yield* fs.readFile(backup);
+    yield* fs.writeFile(draft, yield* Effect.promise(() => gzip(plain)));
+    yield* fs.rename(draft, backup);
+  }).pipe(Effect.ignoreCause);
   const write = (chunk: string | Buffer) =>
     semaphore
       .withPermits(1)(
@@ -388,6 +403,7 @@ export const makeAsyncRotatingFileSink = Effect.fnUntraced(function* (
           if (!needsRecovery && currentSize > 0 && currentSize + buffer.length > options.maxBytes) {
             needsRecovery = !(yield* runRotation(rotation.rotate));
             currentSize = 0;
+            if (!needsRecovery && options.compressBackups) yield* compressNewestBackup;
           }
           yield* fs
             .writeFile(options.filePath, buffer, { flag: "a" })

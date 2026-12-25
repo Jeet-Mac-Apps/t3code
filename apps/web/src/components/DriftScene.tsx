@@ -118,13 +118,19 @@ export function DriftScene() {
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
-    let last = -1000;
+    let timer = 0;
     let drawn = "";
+    // 10 frames a second is plenty for movement this slow. Waiting on a timer, not on every
+    // display refresh, lets the page sleep between frames.
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        frame = requestAnimationFrame(draw);
+      }, 100);
+    };
     const draw = (now: number) => {
-      frame = requestAnimationFrame(draw);
-      // 20 frames a second is plenty for movement this slow, and none while in the background.
-      if (now - last < 48 || (!document.hasFocus() && drawn !== "")) return;
-      last = now;
+      schedule();
+      // None while in the background.
+      if (!document.hasFocus() && drawn !== "") return;
       if (getComputedStyle(canvas).display === "none") return;
       const ratio = 1;
       const width = canvas.clientWidth;
@@ -143,7 +149,10 @@ export function DriftScene() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return <canvas ref={ref} aria-hidden="true" data-drift-scene="" />;

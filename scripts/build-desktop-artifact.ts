@@ -1037,6 +1037,23 @@ export const DESKTOP_FILE_EXCLUSIONS = [
   "!apps/desktop/gnome-extension",
   "!apps/desktop/gnome-extension/**/*",
 ] as const;
+// This fork leaves out what its owner does not use. Each is loaded only when its feature runs,
+// so the app starts without them.
+export const LOCAL_BUILD_EXCLUSIONS = [
+  // Only the package manager reads these.
+  "!patches/**/*",
+  // Cursor agent.
+  "!**/node_modules/@cursor/sdk/**/*",
+  // Read aloud and built-in voice.
+  "!**/node_modules/onnxruntime-node/**/*",
+  "!**/node_modules/transcribe-cpp/**/*",
+  "!**/node_modules/@transcribe-cpp/**/*",
+  // Word, PowerPoint and Excel previews, and their Asian fonts.
+  "!apps/server/dist/client/assets/{docx,pptx,xlsx}_*.wasm",
+  "!apps/server/dist/client/assets/Noto{Sans,Serif}{SC,TC,JP,KR}-*",
+  // 3D phone and tablet frames.
+  "!apps/server/dist/client/assets/*.glb",
+] as const;
 // Windows terminal helpers cannot run on macOS and slow signing and notarization.
 export const MAC_FILE_EXCLUSIONS = [
   "!**/node_modules/node-pty/prebuilds/win32-*/**/*",
@@ -2975,6 +2992,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     },
     files: [
       ...DESKTOP_FILE_EXCLUSIONS,
+      ...LOCAL_BUILD_EXCLUSIONS,
       ...(platform === "mac"
         ? resolveMacFileExclusions(arch)
         : platform === "linux"

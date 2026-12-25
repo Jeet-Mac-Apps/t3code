@@ -166,6 +166,7 @@ export interface TraceSinkOptions {
   readonly maxBytes: number;
   readonly maxFiles: number;
   readonly batchWindowMs: number;
+  readonly compressBackups?: boolean;
   readonly onFlush?: (stats: TraceSinkFlushStats) => Effect.Effect<void>;
 }
 
@@ -429,6 +430,7 @@ export const makeTraceSink = Effect.fn("makeTraceSink")(function* (options: Trac
     filePath: options.filePath,
     maxBytes: options.maxBytes,
     maxFiles: options.maxFiles,
+    compressBackups: options.compressBackups === true,
   }).pipe(Effect.orDie);
 
   let buffer: Array<{ readonly text: string; readonly bytes: number }> = [];

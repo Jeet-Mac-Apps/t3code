@@ -1,3 +1,5 @@
+import * as NodeZlib from "node:zlib";
+
 import type {
   ServerTraceDiagnosticsErrorKind,
   ServerTraceDiagnosticsFailureSummary,
@@ -427,9 +429,14 @@ export function streamTraceFileLines(
   onLine: (line: string) => void,
 ): Effect.Effect<boolean, TraceFileReadError> {
   return fileSystem.stream(path).pipe(
-    Stream.decodeText,
-    Stream.splitLines,
-    Stream.runForEachArray((lines) => Effect.sync(() => lines.forEach(onLine))),
+    Stream.runCollect,
+    // Rotated files are gzipped; the active one and older backups are plain.
+    Effect.map((chunks) => {
+      const bytes = Buffer.concat(chunks);
+      const gzipped = bytes[0] === 0x1f && bytes[1] === 0x8b;
+      const text = new TextDecoder().decode(gzipped ? NodeZlib.gunzipSync(bytes) : bytes);
+      text.split(/\r?\n/).forEach(onLine);
+    }),
     Effect.as(true),
     Effect.catchTags({
       PlatformError: (cause) =>

@@ -1,5 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- mocks node:fs renameSync and rmSync to fail rotation steps on demand
 import * as NodeFS from "node:fs";
+import * as NodeZlib from "node:zlib";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it as effectIt } from "@effect/vitest";
 import * as Effect from "effect/Effect";
@@ -123,5 +124,29 @@ effectIt.layer(NodeServices.layer)("log rotation recovery", (it) => {
         expect(yield* fs.readFileString(`${filePath}.1`)).toBe("active");
         expect(yield* fs.readFileString(`${filePath}.2`)).toBe("one");
       }),
+  );
+});
+
+effectIt.layer(NodeServices.layer)("compressed backups", (it) => {
+  it.effect("gzips each backup and keeps the active file plain", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const filePath = path.join(yield* fs.makeTempDirectoryScoped(), "t.ndjson");
+      const sink = yield* makeAsyncRotatingFileSink({
+        filePath,
+        maxBytes: 8,
+        maxFiles: 2,
+        compressBackups: true,
+      });
+      yield* sink.write("first\n");
+      yield* sink.write("second\n");
+      yield* sink.write("third\n");
+      const unzip = (file: string) =>
+        fs.readFile(file).pipe(Effect.map((bytes) => NodeZlib.gunzipSync(bytes).toString()));
+      expect(yield* unzip(`${filePath}.2`)).toBe("first\n");
+      expect(yield* unzip(`${filePath}.1`)).toBe("second\n");
+      expect(yield* fs.readFileString(filePath)).toBe("third\n");
+    }),
   );
 });
