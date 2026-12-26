@@ -4100,8 +4100,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 onToggleWorking={toggleWorkingShelf}
                 routeThreadKey={routeRowThreadKey}
                 onOpen={navigateToThread}
-                onNewThread={(group) => {
-                  const ref = newThreadContext.defaultProjectRef;
+                onNewThread={(group, project) => {
+                  const ref = project
+                    ? scopeProjectRef(project.environmentId, project.projectId)
+                    : newThreadContext.defaultProjectRef;
                   if (!ref) return openCommandPalette({ open: "new-thread-in" });
                   if (isMobile) setOpenMobile(false);
                   void handleNewThread(ref, { group });

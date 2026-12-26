@@ -4,12 +4,18 @@ import { createContext, use } from "react";
 
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
+import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 
 /** The open thread's context window, for the meter beside the model picker. */
 export const ComposerContextWindow = createContext<ContextWindowSnapshot | null>(null);
 
+/** Compacts the open thread now; null while it cannot. */
+export const ComposerCompact = createContext<(() => void) | null>(null);
+
 const BLUE = "#5b9dff";
+// Below this there is too little to summarize to be worth it.
+const COMPACT_FROM_PERCENT = 50;
 // Claude compacts this far short of the chosen window (see ClaudeAdapter on the server).
 const COMPACT_RESERVE = 33_000;
 
@@ -41,6 +47,7 @@ function Ring({ percent, color }: { percent: number; color: string }) {
 export function ContextMeter() {
   const gt = useGT();
   const usage = use(ComposerContextWindow);
+  const compact = use(ComposerCompact);
   const locale = useFormattingLocale();
   // A new chat has used nothing yet; the ring still sits there so the composer never shifts.
   if (!usage?.maxTokens) {
@@ -112,6 +119,11 @@ export function ContextMeter() {
             <p className="text-muted-foreground">
               {gt`Compacts at ${{ tokens: formatContextWindowTokens(threshold, locale) }}`}
             </p>
+          ) : null}
+          {compact && percent >= COMPACT_FROM_PERCENT ? (
+            <Button size="sm" variant="outline" onClick={compact}>
+              {gt`Compact now`}
+            </Button>
           ) : null}
         </div>
       </PopoverPopup>

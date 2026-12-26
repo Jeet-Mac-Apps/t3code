@@ -6,6 +6,7 @@ import {
   hasUnseenCompletion,
 } from "@t3tools/client-runtime/state/thread-status";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
@@ -27,11 +28,13 @@ import {
   NO_CLAUDE_SIDEBAR,
 } from "../../hooks/useReloadClaudeSidebar";
 import { cn } from "../../lib/utils";
+import { useProjects } from "../../state/entities";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
 import { useUiStateStore } from "../../uiStateStore";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { appOfChat } from "./appOfChat";
 import { arrangeChats, type DropZone, moveChat } from "./chatArrangement";
 import { writeThreadDrag } from "./threadDrag";
 
@@ -143,7 +146,11 @@ export function ProjectThreadList(props: {
   onToggleWorking: () => void;
   routeThreadKey: string | null;
   onOpen: (ref: ScopedThreadRef) => void;
-  onNewThread: (group: ThreadGroup) => void;
+  /** `project` is the app folder the new chat should start in. */
+  onNewThread: (
+    group: ThreadGroup,
+    project?: { environmentId: EnvironmentId; projectId: ProjectId },
+  ) => void;
   onContextMenu: (
     ref: ScopedThreadRef,
     position: { x: number; y: number },
@@ -154,6 +161,7 @@ export function ProjectThreadList(props: {
 }) {
   const gt = useGT();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const projects = useProjects();
   const [expanded, setExpanded] = useLocalStorage(EXPANDED_GROUPS_KEY, [], ExpandedGroups);
 
   const [arrangement, setArrangement] = useLocalStorage(
@@ -309,39 +317,79 @@ export function ProjectThreadList(props: {
     );
   };
 
+  const toggle = (id: string) =>
+    setExpanded((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
+  const newChatButton = (name: string, onClick: () => void) => (
+    <button
+      type="button"
+      aria-label={gt`New chat in ${{ group: name }}`}
+      onClick={onClick}
+      className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover/section:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+    >
+      <SquarePenIcon aria-hidden className="size-3.5" />
+    </button>
+  );
+  // Inside a group, each app's chats get a folder of their own.
+  const groupContents = (group: ThreadGroup) => {
+    const chats = filed
+      .filter((thread) => thread.group?.id === group.id)
+      .toSorted((a, b) => recency(b) - recency(a));
+    const apps = new Map<string, { project: (typeof projects)[number]; chats: typeof chats }>();
+    const loose: typeof chats = [];
+    for (const thread of chats) {
+      const project = appOfChat(
+        thread,
+        projects.filter((candidate) => candidate.environmentId === thread.environmentId),
+      );
+      if (!project || project.title === group.name) {
+        loose.push(thread);
+        continue;
+      }
+      const entry = apps.get(project.title) ?? { project, chats: [] };
+      entry.chats.push(thread);
+      apps.set(project.title, entry);
+    }
+    return (
+      <>
+        {[...apps].map(([name, app]) => {
+          const id = `${group.id}/${name}`;
+          return (
+            <Section
+              key={id}
+              label={name}
+              open={expanded.includes(id)}
+              onToggle={() => toggle(id)}
+              action={newChatButton(name, () =>
+                props.onNewThread(group, {
+                  environmentId: app.project.environmentId,
+                  projectId: app.project.id,
+                }),
+              )}
+            >
+              <li className="list-none pl-3">
+                <ul className="flex flex-col gap-px">{rows(app.chats)}</ul>
+              </li>
+            </Section>
+          );
+        })}
+        {rows(loose)}
+      </>
+    );
+  };
+
   return (
     <ul data-chat-list className="flex flex-1 flex-col gap-0.5">
-      {[...groups.values()].map((group) => {
-        const open = expanded.includes(group.id);
-        return (
-          <Section
-            key={group.id}
-            label={group.name}
-            open={open}
-            onToggle={() =>
-              setExpanded((ids) =>
-                open ? ids.filter((id) => id !== group.id) : [...ids, group.id],
-              )
-            }
-            action={
-              <button
-                type="button"
-                aria-label={gt`New chat in ${{ group: group.name }}`}
-                onClick={() => props.onNewThread(group)}
-                className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 group-hover/section:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                <SquarePenIcon aria-hidden className="size-3.5" />
-              </button>
-            }
-          >
-            {rows(
-              filed
-                .filter((thread) => thread.group?.id === group.id)
-                .toSorted((a, b) => recency(b) - recency(a)),
-            )}
-          </Section>
-        );
-      })}
+      {[...groups.values()].map((group) => (
+        <Section
+          key={group.id}
+          label={group.name}
+          open={expanded.includes(group.id)}
+          onToggle={() => toggle(group.id)}
+          action={newChatButton(group.name, () => props.onNewThread(group))}
+        >
+          {groupContents(group)}
+        </Section>
+      ))}
       {rows(idle.filter((thread) => !thread.group))}
       <li aria-hidden className="min-h-2 flex-1 list-none" />
       {working.length > 0 ? (
