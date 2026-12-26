@@ -2347,20 +2347,7 @@
   "48b6684ebd5e0190": "스레드의 워크트리가 설정되면 사용할 수 있습니다.",
   "f8abce94738017ae": "컨텍스트를 압축하지 못했습니다.",
   "b5c3bd0f05b3cde3": "지금은 채팅에서 입력을 받을 수 없습니다.",
-<<<<<<< HEAD
   "a4207f6bc2774754": [["count", "plural", { "other": [["count"], "개 대기 중"] }]],
-=======
-  "a4207f6bc2774754": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], "개 대기 중"]
-      }
-    ]
-  ],
-  "6570e0c5968b15ed": "Split view needs two chats on the same machine",
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "e45dcf348dd8213e": "이 연결로는 스레드를 변경할 수 없습니다.",
   "4cf9f622f256004d": "작업 폴더를 찾을 수 없음",
   "4a57287a5c4bd4c6": "머신 준비 중",
@@ -3017,11 +3004,9 @@
   "09c559484f1464e3": ["다시 알림(", ["count"], ")"],
   "bc5ec5a92e253965": "사용자 지정…",
   "0dd9c50df357f591": ["읽지 않음으로 표시(", ["count"], ")"],
-  "9880288bddc83b5a": ["Archive (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["삭제(", ["count"], ")"],
   "0deb66c028bd202e": [["count", "plural", { "other": ["스레드 ", ["count"], "개에 다시 알림을 설정하지 못했습니다"] }]],
   "a775ec2c21165f4b": "스레드에 다시 알림을 설정하지 못했습니다",
-  "6625c490cc31605a": ["Archive ", ["count"], " chat(s)?"],
   "f6781685f0d26730": "그룹에 추가…",
   "78b96e6088c4cb45": "그룹에서 제거",
   "67b15904fced4288": [["count", "plural", { "other": ["스레드 ", ["count"], "개를 삭제할까요?"] }]],
@@ -3121,32 +3106,7 @@
   "b30fabc48dd2052e": ["+", { "i": 1, "v": "v" }, "개 더"],
   "c4ad04f7777187ad": ["연결된 항목에서 ", { "i": 1, "v": "v" }, "개 더 보기"],
   "4d6f7abb7c73b034": "스택",
-<<<<<<< HEAD
   "0c48e9d021669ff5": [["count", "plural", { "other": [["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }], " ", ["count"], "개"] }]],
-=======
-  "0c48e9d021669ff5": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          [
-            "term",
-            "select",
-            {
-              "cr": "변경 요청",
-              "mr": "병합 요청",
-              "other": "풀 리퀘스트"
-            }
-          ],
-          " ",
-          ["count"],
-          "개"
-        ]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "3326a14ee3ac5341": "채팅에 추가",
   "54346cbaeca965aa": "복사",
   "e210444d674a40d1": "붙여넣기",
@@ -3774,7 +3734,6 @@
   "c19f375703739cc3": "해당 환경이 연결되어 있고 최신 상태인지 확인한 후 다시 시도하세요.",
   "880f88aeff828c3d": "스레드를 추가할 수 없습니다",
   "e2255e49d1938b75": "이 서버는 파일 첨부를 지원하지 않습니다.",
-  "575c38fee639b727": "Remote Control",
   "986d460ef539bde2": "입력창 펼치기",
   "8c0b1d41a7ce30df": "설정에서 제공자를 사용하도록 설정하세요",
   "409d88c5c6a1eabc": "무엇이든 물어보세요...",
@@ -3796,7 +3755,6 @@
   "f8f53a7be3e36bb7": [{ "i": 1, "v": "v" }, "(으)로 전환"],
   "bb5a5ea74c0d66a4": "이 ChatGPT 연결에서는 Fast와 Ultrafast를 사용할 수 없습니다. 계정에서 지원하는 속도 옵션을 사용하려면 기존 Codex CLI 로그인을 사용하세요.",
   "5c0eb4217bb673bd": "ChatGPT 요금제 사용 중",
-  "a959d634705a5dc5": "New chat",
   "5ccdfad88d67abce": "스레드 탐색 경로",
   "e250dd3ecc9f364a": ["상위 스레드 열기: ", ["title"]],
   "8db02b98d4297404": [["title"], " 스레드 작업"],
@@ -3822,21 +3780,9 @@
   "a78c8455ab1af621": "승인 결정을 제출하지 못했습니다.",
   "3c3c80c2618f768d": [{ "i": 1, "v": "v" }, "에서 승인이 필요합니다"],
   "1b1131295f62c44c": "제공자 프로세스가 종료되었습니다. 응답하려면 하위 스레드를 중단하거나 다시 시작하세요.",
-<<<<<<< HEAD
   "40adb5cd08074f76": "출력 일부 생략됨",
   "08f051faff6541de": "로그 경로 복사",
   "410ca2b79a82f31f": ["출력을 불러올 수 없습니다: ", { "i": 1, "v": "v" }],
-=======
-  "9e9ee68c0264b1f2": ["Model and thinking: ", ["name"]],
-  "e890e6fa2bc085f1": "Model and thinking",
-  "410ca2b79a82f31f": [
-    "출력을 불러올 수 없습니다: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b56b7c5d024d2f2": "출력을 불러오는 중…",
   "890b662798f00182": "출력이 없습니다.",
   "346e42415ac6d374": "이전 출력은 표시되지 않음",
@@ -3852,12 +3798,8 @@
   "a86d0533b83a8d96": [["count", "plural", { "other": ["이미지 첨부 파일 ", ["count"], "개 더 보기"] }]],
   "a13e3bbafd7c8946": "파일 첨부",
   "0ebf9046d78c81e0": "파일 또는 폴더 첨부",
-<<<<<<< HEAD
   "6b9a9acebe42c1e4": "첨부",
   "e5c66582b2bd9e12": "파일 또는 시크릿 첨부",
-  "3e04fb123bbf31b4": "초안 첨부 파일을 로컬에 저장할 수 없어 이동하면 사라질 수 있습니다.",
-=======
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "81709882b9996586": "파일 첨부",
   "5f1018e6ac1d0b37": "파일…",
   "5170ee5a3814cc69": "폴더…",
@@ -3992,10 +3934,6 @@
   "5c40f1cc9782862d": "클릭하여 계정 표시",
   "e8077c880effb48e": "클릭하여 계정 숨기기",
   "6df4c22a9ae17336": "사용량 관리",
-  "c41066f4890ae399": "Context 0% used",
-  "7a02ebd70ebc6e40": "Nothing used yet",
-  "d8206f1f775e01d6": "Cached",
-  "fd93d1db673a5ea5": "New input",
   "afdcf9a76edcdcff": ["추가 ", ["additions"], "개, 삭제 ", ["deletions"], "개"],
   "4c363d865e9f082e": "프로젝트 선택",
   "348af08b0abfeedd": "프로젝트 추가",
@@ -4061,7 +3999,6 @@
   "1ad453f8658db1fe": "대화와 코드가 커밋하지 않은 변경 사항까지 함께 이동합니다. 이 사본은 읽기 전용이 됩니다.",
   "6b2743e5e1d65c18": "이 컴퓨터에서 에이전트를 실행할 수 있는 사람만 스레드를 옮기거나 거절할 수 있습니다.",
   "21d0ab2cb7685f9c": "나중에",
-  "8a4679c17e7aff11": [["used"], "% used, resets ", ["at"]],
   "599ad83173ef7607": "이동",
   "8d565e4ae2a09706": "연결하고 이동",
   "7a8be2a02eeeb420": ["확대된 ", ["title"], " 미리 보기"],
@@ -4243,8 +4180,6 @@
   "893bb44a7b9c9094": "새로 고침",
   "9c1ae7fa9c9b2d0d": "이전 단계는 표시되지 않습니다.",
   "19074843c7d134dc": "아직 기록이 없습니다.",
-  "9d05421baf6e6d4b": "Local",
-  "a53eedf09db76975": "Missing folder",
   "fa0f26ad5ff3153c": "열기",
   "e305f798ec528d2f": [["environment"], "(으)로 가는 SSH 경로 없음"],
   "9ca43e8bca70373f": "이 머신으로 가는 SSH 경로 없음",
@@ -4365,12 +4300,6 @@
   "41a63028636d3638": "풀 리퀘스트를 탐색하려면 이 환경의 T3 Code 서버를 업데이트하세요.",
   "9d4dd7d1d3c2c1bf": "이슈를 사용할 수 없음",
   "c9036646186708d6": "이슈를 탐색하려면 이 환경의 T3 Code 서버를 업데이트하세요.",
-  "e530f384a0d19632": "Cancel dictation",
-  "9fd4c06332263a4e": "Stop dictation",
-  "e258bd4d3514b68d": "Writing…",
-  "4a7ccc68d4a00d1a": "Open Scribe to dictate",
-  "dfcc2a58eace15e5": "Scribe could not write that. Try again.",
-  "ed3a5b26eec42cd6": "Dictate with Scribe",
   "d11234c744676a1e": [["label"], " 표시"],
   "fe7cbb7c366db384": "키 전체가 초안에 표시되며 전송하면 채팅 기록에도 남습니다.",
   "993dcd04611f9571": "안전하게 저장",
@@ -4515,8 +4444,6 @@
   "f70dcd91536eb023": "컨텍스트 창",
   "000eb0d8ff801e9b": "컨텍스트",
   "0f31682a17c49180": [["used"], "% 사용됨"],
-  "dcd56cb8b2a3dd75": "5h",
-  "c98d609b6b792cae": "Week",
   "dd447f5d45485234": ["토큰 ", ["usedTokens"], "개 사용됨"],
   "a082cfba804653ff": ["컨텍스트: ", ["used"], "% 사용됨"],
   "c881c77ced4aa81e": ["컨텍스트: 토큰 ", ["usedTokens"], "개 사용됨"],
@@ -4666,7 +4593,7 @@
   "be53fcb88a74fd09": "편집",
   "505a2a9deaa8fa0e": "로그아웃",
   "b270daa51cf1d73d": [["environment"], "에서 제거"],
-  "795f6b613f378165": "제거",
+  "795f6b613f378165": "Remove",
   "e5898d81e5421df5": "이 MCP 서버는 더 이상 존재하지 않습니다.",
   "c372405c9b02c6d2": ["제거할 환경: ", ["environments"]],
   "16a8dea865f34121": "대상 프로젝트",
@@ -6485,22 +6412,7 @@
   "ec4bf0bce12d6b9c": "연결하는 중...",
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
-<<<<<<< HEAD
   "d623762e04508b76": [{ "i": 1, "v": "v" }, " 님이 ", { "i": 2, "v": "v" }, "(으)로 병합하려고 합니다"],
-=======
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 님이 ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    "(으)로 병합하려고 합니다"
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
   "0132728080519974": [["term", "select", { "cr": "변경 요청", "mr": "MR", "other": "PR" }], " 링크를 복사하지 못했습니다"],
   "df7748381aa2e73b": [["term", "select", { "cr": "변경 요청", "mr": "MR", "other": "PR" }], " 번호를 복사하지 못했습니다"],
@@ -7001,14 +6913,7 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    "연결됨"
-  ],
+  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -7023,24 +6928,8 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], "개 연결됨"]
-      }
-    ]
-  ],
-  "5b244ccb8a5d771e": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], "개 열림"]
-      }
-    ]
-  ],
+  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
+  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -7144,7 +7033,6 @@
   "9ac86d9a92dfda2c": "현재",
   "bbfee7d6375fc94b": [["count"], "개 중 ", ["position"], "번째"],
   "1def7da6605df6de": "최근 스레드",
-  "11ad84fe16195eb3": "Frequently opened",
   "8ea93270a64cab1d": "프로젝트 내용 검색…",
   "3a69e037cacc240b": [["project"], "에서 파일 내용 검색"],
   "add8167a1410648f": "대/소문자 구분",
@@ -7436,9 +7324,6 @@
   "4082cde5252183e6": "접근 주소",
   "61918b75e76d6335": "균형",
   "60be730d7d5032dc": "성능",
-  "6328aafcded26b3a": "Power saving is on",
-  "09bc3aeedfa0ef40": "Turn on power saving",
-  "b3b4ed7a6ba14ced": "Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.",
   "1cf82eac83527dee": "배터리 절약",
   "a41860df090da07d": "고급",
   "f5d56981bcdd4e88": "유휴 클라이언트, 잠긴 호스트, 저전력 모드에서는 검사를 일시 중지합니다.",
@@ -7473,15 +7358,7 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": "초"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -7713,9 +7590,6 @@
   "ebe3d7c09c1fc470": ["업데이트 ", ["version"], " 다운로드됨"],
   "44493efcb69fb407": ["업데이트 ", ["version"], " 사용 가능"],
   "bc180ba81f137d59": "업데이트 사용 가능",
-  "02e1dc929e434bfc": ["Version ", ["version"], " is available"],
-  "1d827557e4173a5a": ["You have ", ["current"]],
-  "894197eb97fa1f95": "Your new changes are ready to install",
   "9cbd84a5ede57a8d": "SSH 호스트 또는 별칭은 필수입니다.",
   "f3e39020b6a86231": "SSH 포트는 1에서 65535 사이여야 합니다.",
   "55db22de95835682": "백엔드 호스트를 입력하세요.",
@@ -8726,16 +8600,6 @@
   "6d08f0285e2bbf34": "폴더 추가",
   "b7820a37d8ff1918": "이 폴더 안의 저장소는 그곳에 생기는 즉시 프로젝트에 포함됩니다. 다른 위치의 저장소를 가져오려면 폴더를 추가하세요.",
   "111a44209dc6e701": "제거",
-  "4b47f11f97b68943": "Measuring…",
-  "2d6bea113a4dfdab": "Reopens on your next message",
-  "bca034a748901383": "Claude chat",
-  "7afc08c915e7a4ab": "Remote access tunnel",
-  "64007cb72b926ed5": "Ends access from your other devices",
-  "0551a9c5555bf079": "Usage monitor",
-  "27356d89052afc65": "Turns off these readings",
-  "907ad4cd3d461969": "Ends what runs in it",
-  "8cae4fb7af7f830f": "Ends this process",
-  "845ef4a903c3e66f": "Heavy: stop it if you are not using it",
   "daafb41c2b3c066f": "작업 영역 파일에 있음",
   "2c5c798252f91fdc": "추가",
   "7e4d1ce9725c2327": "이 프로젝트의 컴퓨터 어디에 있든 저장소나 폴더를 추적합니다.",
@@ -9384,11 +9248,6 @@
   "9c285087ff3b7120": "작업 편집",
   "0bb229440fb631b5": "새 작업",
   "54a91ff60df73f67": "실행 위치",
-  "12ff96b2936782a6": "Send to Cloud",
-  "3e238a841a229ecc": "Cloud: type a task first",
-  "0f2c9589f075d354": "Save this folder and branch",
-  "795f6b613f378165": "Remove",
-  "25e35141eeef1108": "Add SSH connection…",
   "38a217dd7e45602f": "사용할 수 없는 환경",
   "7fb7c49543b38696": "예: Sentry 이슈 확인",
   "fcc3128b08de70fe": "프로젝트 선택",
@@ -11199,26 +11058,10 @@
   "a294d1740aa48375": "단축키 누르기…",
   "9648647691fbd9e4": "단축키 변경",
   "5d79960ab601b701": "단축키 선택",
-  "ea14e8681c23d3f9": "Cloud or remote",
-  "578a2b7472eb9d40": ["New chat in ", ["group"]],
-  "8e4718c779c60cce": "Settled",
   "2fbd421139ce3c29": "뒤로",
   "c4828c33d09ed09c": "앞으로",
-<<<<<<< HEAD
-  "18600b36873c0a35": "T3 Code 홈",
   "5afc832c2b411877": "Wrapped 2026",
   "aba2fe3ecdb4e1ed": [["count", "plural", { "other": ["첨부 파일 ", ["count"], "개"] }]],
-=======
-  "aba2fe3ecdb4e1ed": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["첨부 파일 ", ["count"], "개"]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "edb38fdc9f7c97fa": "보내지 않은 초안",
   "90a349d827d1dcf5": "초안 삭제",
   "849be05c37ee95a4": "폴더를 끌어다 놓으려면 데스크톱 앱이 필요합니다",
@@ -11273,33 +11116,9 @@
   "ec7b0cdfbad3781b": "최근 검색",
   "864ca44018ff0359": "검색 기록 지우기",
   "fb3e47fd490abb12": "스레드 검색어 지우기",
-<<<<<<< HEAD
-  "dc86c8aff6df73a3": ["현재 프로젝트에서 새 스레드: Shift+클릭(", ["shortcut"], ")"],
-  "632c589328065f7f": "현재 프로젝트에서 새 스레드: Shift+클릭",
   "0470729a34dd357e": ["이 머신의 메모리가 부족한 동안 ", ["usage"], "를 사용하고 있습니다. 중지하면 나머지에 도움이 됩니다."],
   "1b5ae1eb8c0df5a5": ["이 머신이 과부하 상태인 동안 ", ["usage"], "를 사용하고 있습니다. 중지하면 나머지에 도움이 됩니다."],
   "1e873c0ae926ec7a": [["count", "plural", { "other": ["터미널 프로세스 ", ["count"], "개 실행 중"] }]],
-=======
-  "0470729a34dd357e": [
-    "이 머신의 메모리가 부족한 동안 ",
-    ["usage"],
-    "를 사용하고 있습니다. 중지하면 나머지에 도움이 됩니다."
-  ],
-  "1b5ae1eb8c0df5a5": [
-    "이 머신이 과부하 상태인 동안 ",
-    ["usage"],
-    "를 사용하고 있습니다. 중지하면 나머지에 도움이 됩니다."
-  ],
-  "1e873c0ae926ec7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["터미널 프로세스 ", ["count"], "개 실행 중"]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b43574dce682f85": "오류가 발생했습니다",
   "f923e3ed6cf7fd31": "스레드 다시 알림",
   "9440a93941cd8f94": "설정 중",
@@ -11618,9 +11437,6 @@
   "28b61d66af6934a2": "캐시 읽기",
   "8a51da6d48b38844": "캐시 쓰기",
   "0d0ebe731397aaf5": "출력",
-  "31c71ad58ce1086b": ["Context ", ["percent"], "% used"],
-  "8b55896cd9047cf2": "Free",
-  "d884f077f0f76685": ["Compacts at ", ["tokens"]],
   "df402692553d8fd4": "기타 출력",
   "d1d1a52cef61e4ec": "표준",
   "713e62905a105d79": "빠름",
@@ -12347,7 +12163,6 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-<<<<<<< HEAD
   "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
   "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
   "99d5c1ebf7b55fa5": [["status", "select", { "completed": "T3 피드백 작성 완료", "declined": "T3 피드백 작성 거부됨", "failed": "T3 피드백 작성 실패", "inProgress": "T3 피드백 작성 중", "other": "T3 피드백 작성 중", "stopped": "T3 피드백 작성 중지됨" }]],
@@ -12360,146 +12175,13 @@
   "a08fea400d088350": [["count", "plural", { "other": ["홈 화면 위젯 목록 조회 ", ["count"], "회 시도함"] }]],
   "08021c171417a26b": [["count", "plural", { "other": ["홈 화면 위젯 ", ["count"], "회 삭제함"] }]],
   "e80093ecda79faa5": [["count", "plural", { "other": ["홈 화면 위젯 삭제 ", ["count"], "회 시도함"] }]],
-=======
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3 피드백 작성 완료",
-        "declined": "T3 피드백 작성 거부됨",
-        "failed": "T3 피드백 작성 실패",
-        "inProgress": "T3 피드백 작성 중",
-        "other": "T3 피드백 작성 중",
-        "stopped": "T3 피드백 작성 중지됨"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 ", ["count"], "회 검색함"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3 도구 검색 완료",
-        "declined": "T3 도구 검색 거부됨",
-        "failed": "T3 도구 검색 실패",
-        "inProgress": "T3 도구 검색 중",
-        "other": "T3 도구 검색 중",
-        "stopped": "T3 도구 검색 중지됨"
-      }
-    ]
-  ],
-  "b4ed5e8267765416": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["홈 화면 위젯 ", ["count"], "회 설정함"]
-      }
-    ]
-  ],
-  "47aa325158f38dbc": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["홈 화면 위젯 설정 ", ["count"], "회 시도함"]
-      }
-    ]
-  ],
-  "b987a78de71290c0": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["홈 화면 위젯 목록 ", ["count"], "회 조회함"]
-      }
-    ]
-  ],
-  "a08fea400d088350": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["홈 화면 위젯 목록 조회 ", ["count"], "회 시도함"]
-      }
-    ]
-  ],
-  "08021c171417a26b": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["홈 화면 위젯 ", ["count"], "회 삭제함"]
-      }
-    ]
-  ],
-  "e80093ecda79faa5": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["홈 화면 위젯 삭제 ", ["count"], "회 시도함"]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "c9dfe145a351c5d0": "홈 화면 위젯",
   "f50e3d0a2b067ba7": "이 플랫폼에서는 홈 화면 위젯을 지원하지 않습니다. T3 Code 휴대폰 앱의 다음 버전에서 이 위젯을 추가할 수 있습니다.",
   "a0a40e4f3b7652dd": [["label"], " 항목"],
   "6bfbb7478e35f0f6": "사전",
   "08af79b31299d04c": [
-    {
-      "t": "span",
-      "i": 2,
-      "c": [
-        {
-          "i": 3,
-          "v": "v"
-        },
-        "을(를) 통한 "
-      ]
-    },
-    {
-      "i": 1,
-      "v": "v"
-    }
+    { "t": "span", "i": 2, "c": [{ "i": 3, "v": "v" }, "을(를) 통한 "] },
+    { "i": 1, "v": "v" }
   ],
   "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
   "c626556267b04869": "받아쓰기 내용이 전송되지 않았습니다. 원래 초안에서 키를 안전하게 저장하거나 삭제한 후 다시 보내세요.",
@@ -12517,27 +12199,9 @@
   "639231705b9eebf8": "선택한 로그인이 더 이상 로그인되어 있지 않아 기본 계정을 사용합니다.",
   "cdea84304882e4b6": [["repository"], "의 풀 리퀘스트를 읽고 쓰는 로그인입니다. 기본값은 소스 제어 설정의 ", ["owner"], " 소유자 설정을 따릅니다."],
   "a21254b9f28477f8": [["repository"], "에 대한 ", ["label"], " 계정"],
-  "ee6b90e6f14ca6b5": [
-    "기본값(",
-    {
-      "t": "RedactedLogin",
-      "i": 1
-    },
-    ")"
-  ],
+  "ee6b90e6f14ca6b5": ["기본값(", { "t": "RedactedLogin", "i": 1 }, ")"],
   "affaa9baf4210546": "기본값",
-<<<<<<< HEAD
   "9074ac3bf0bf490a": ["이 로그인이 더 이상 로그인되어 있지 않아 ", { "i": 1, "v": "v" }, "은(는) 기본 계정을 사용합니다."],
-=======
-  "9074ac3bf0bf490a": [
-    "이 로그인이 더 이상 로그인되어 있지 않아 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "은(는) 기본 계정을 사용합니다."
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "4e1b110c75783939": "재정의 해제",
   "8c55d525001ecbb6": "저장소 소유자",
   "4e15e440ba9dc3f5": "저장소",
@@ -12699,5 +12363,54 @@
   "bb1270b2126e33f3": ["환경 ", ["count"], "개에서"],
   "7411bdeb7cecff5d": [["environment"], "에서 다른 클라이언트를 모두 로그아웃할까요?"],
   "a3ba97233cdeb61c": ["환경 ", ["count"], "개에서 다른 클라이언트를 모두 로그아웃할까요?"],
-  "5effc6199cade99e": ["다른 컴퓨터에서의 연결이 작동하지 않게 됩니다: ", ["machines"], "."]
+  "5effc6199cade99e": ["다른 컴퓨터에서의 연결이 작동하지 않게 됩니다: ", ["machines"], "."],
+  "6570e0c5968b15ed": "Split view needs two chats on the same machine",
+  "9880288bddc83b5a": ["Archive (", ["count"], ")"],
+  "6625c490cc31605a": ["Archive ", ["count"], " chat(s)?"],
+  "575c38fee639b727": "Remote Control",
+  "a959d634705a5dc5": "New chat",
+  "9e9ee68c0264b1f2": ["Model and thinking: ", ["name"]],
+  "e890e6fa2bc085f1": "Model and thinking",
+  "c41066f4890ae399": "Context 0% used",
+  "7a02ebd70ebc6e40": "Nothing used yet",
+  "d8206f1f775e01d6": "Cached",
+  "fd93d1db673a5ea5": "New input",
+  "8a4679c17e7aff11": [["used"], "% used, resets ", ["at"]],
+  "9d05421baf6e6d4b": "Local",
+  "a53eedf09db76975": "Missing folder",
+  "e530f384a0d19632": "Cancel dictation",
+  "9fd4c06332263a4e": "Stop dictation",
+  "e258bd4d3514b68d": "Writing…",
+  "4a7ccc68d4a00d1a": "Open Scribe to dictate",
+  "dfcc2a58eace15e5": "Scribe could not write that. Try again.",
+  "ed3a5b26eec42cd6": "Dictate with Scribe",
+  "dcd56cb8b2a3dd75": "5h",
+  "c98d609b6b792cae": "Week",
+  "11ad84fe16195eb3": "Frequently opened",
+  "6328aafcded26b3a": "Power saving is on",
+  "09bc3aeedfa0ef40": "Turn on power saving",
+  "b3b4ed7a6ba14ced": "Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.",
+  "02e1dc929e434bfc": ["Version ", ["version"], " is available"],
+  "1d827557e4173a5a": ["You have ", ["current"]],
+  "894197eb97fa1f95": "Your new changes are ready to install",
+  "4b47f11f97b68943": "Measuring…",
+  "2d6bea113a4dfdab": "Reopens on your next message",
+  "bca034a748901383": "Claude chat",
+  "7afc08c915e7a4ab": "Remote access tunnel",
+  "64007cb72b926ed5": "Ends access from your other devices",
+  "0551a9c5555bf079": "Usage monitor",
+  "27356d89052afc65": "Turns off these readings",
+  "907ad4cd3d461969": "Ends what runs in it",
+  "8cae4fb7af7f830f": "Ends this process",
+  "845ef4a903c3e66f": "Heavy: stop it if you are not using it",
+  "12ff96b2936782a6": "Send to Cloud",
+  "3e238a841a229ecc": "Cloud: type a task first",
+  "0f2c9589f075d354": "Save this folder and branch",
+  "25e35141eeef1108": "Add SSH connection…",
+  "ea14e8681c23d3f9": "Cloud or remote",
+  "578a2b7472eb9d40": ["New chat in ", ["group"]],
+  "8e4718c779c60cce": "Settled",
+  "31c71ad58ce1086b": ["Context ", ["percent"], "% used"],
+  "8b55896cd9047cf2": "Free",
+  "d884f077f0f76685": ["Compacts at ", ["tokens"]]
 }

@@ -2963,21 +2963,7 @@
   "48b6684ebd5e0190": "Disponível quando o worktree da thread estiver configurado.",
   "f8abce94738017ae": "Falha ao compactar o contexto.",
   "b5c3bd0f05b3cde3": "O chat não está pronto para receber entrada agora.",
-<<<<<<< HEAD
   "a4207f6bc2774754": [["count", "plural", { "one": [["count"], " na fila"], "other": [["count"], " na fila"] }]],
-=======
-  "a4207f6bc2774754": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " na fila"],
-        "other": [["count"], " na fila"]
-      }
-    ]
-  ],
-  "6570e0c5968b15ed": "Split view needs two chats on the same machine",
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "e45dcf348dd8213e": "Esta conexão não pode alterar threads.",
   "4cf9f622f256004d": "Pasta de trabalho ausente",
   "4a57287a5c4bd4c6": "Preparando a máquina",
@@ -3634,11 +3620,9 @@
   "09c559484f1464e3": ["Adiar (", ["count"], ")"],
   "bc5ec5a92e253965": "Personalizado…",
   "0dd9c50df357f591": ["Marcar como não lida (", ["count"], ")"],
-  "9880288bddc83b5a": ["Archive (", ["count"], ")"],
   "fc5b2a4b55f5fcc0": ["Excluir (", ["count"], ")"],
   "0deb66c028bd202e": [["count", "plural", { "one": ["Falha ao adiar ", ["count"], " thread"], "other": ["Falha ao adiar ", ["count"], " threads"] }]],
   "a775ec2c21165f4b": "Falha ao adiar as threads",
-  "6625c490cc31605a": ["Archive ", ["count"], " chat(s)?"],
   "f6781685f0d26730": "Adicionar ao grupo…",
   "78b96e6088c4cb45": "Remover do grupo",
   "67b15904fced4288": [["count", "plural", { "one": ["Excluir ", ["count"], " thread?"], "other": ["Excluir ", ["count"], " threads?"] }]],
@@ -3774,44 +3758,7 @@
   "b30fabc48dd2052e": ["+", { "i": 1, "v": "v" }, " mais"],
   "c4ad04f7777187ad": ["+", { "i": 1, "v": "v" }, " mais em Itens vinculados"],
   "4d6f7abb7c73b034": "Pilha",
-<<<<<<< HEAD
   "0c48e9d021669ff5": [["count", "plural", { "one": [["count"], " ", ["term", "select", { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }]], "other": [["count"], " ", ["term", "select", { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }]] }]],
-=======
-  "0c48e9d021669ff5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "solicitação de alteração",
-              "mr": "merge request",
-              "other": "pull request"
-            }
-          ]
-        ],
-        "other": [
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "solicitações de alteração",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ]
-        ]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "3326a14ee3ac5341": "Adicionar ao chat",
   "54346cbaeca965aa": "Copiar",
   "e210444d674a40d1": "Colar",
@@ -4439,7 +4386,6 @@
   "c19f375703739cc3": "Verifique se o ambiente dela está conectado e atualizado e tente novamente.",
   "880f88aeff828c3d": "Não foi possível adicionar a thread",
   "e2255e49d1938b75": "Este servidor não aceita anexos de arquivo.",
-  "575c38fee639b727": "Remote Control",
   "986d460ef539bde2": "Expandir o editor de mensagens",
   "8c0b1d41a7ce30df": "Ative um provedor nas Configurações",
   "409d88c5c6a1eabc": "Pergunte qualquer coisa...",
@@ -4461,7 +4407,6 @@
   "f8f53a7be3e36bb7": ["Mudar para", " ", { "i": 1, "v": "v" }],
   "bb5a5ea74c0d66a4": "Fast e Ultrafast não estão disponíveis com esta conexão do ChatGPT. Use um login existente do Codex CLI para as opções de velocidade que sua conta permite.",
   "5c0eb4217bb673bd": "Usando o plano do ChatGPT",
-  "a959d634705a5dc5": "New chat",
   "5ccdfad88d67abce": "Trilha da thread",
   "e250dd3ecc9f364a": ["Abrir a thread principal: ", ["title"]],
   "8db02b98d4297404": ["Ações da thread ", ["title"]],
@@ -4487,21 +4432,9 @@
   "a78c8455ab1af621": "Falha ao enviar a decisão de aprovação.",
   "3c3c80c2618f768d": ["Aprovação necessária de ", { "i": 1, "v": "v" }],
   "1b1131295f62c44c": "O processo do provedor não existe mais. Interrompa ou reinicie a thread filha para responder.",
-<<<<<<< HEAD
   "40adb5cd08074f76": "Saída truncada",
   "08f051faff6541de": "Copiar caminho do log",
   "410ca2b79a82f31f": ["Não foi possível carregar a saída: ", { "i": 1, "v": "v" }],
-=======
-  "9e9ee68c0264b1f2": ["Model and thinking: ", ["name"]],
-  "e890e6fa2bc085f1": "Model and thinking",
-  "410ca2b79a82f31f": [
-    "Não foi possível carregar a saída: ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b56b7c5d024d2f2": "Carregando a saída…",
   "890b662798f00182": "Sem saída.",
   "346e42415ac6d374": "Saída anterior não mostrada",
@@ -4517,12 +4450,8 @@
   "a86d0533b83a8d96": [["count", "plural", { "one": ["Mostrar mais ", ["count"], " imagem anexada"], "other": ["Mostrar mais ", ["count"], " imagens anexadas"] }]],
   "a13e3bbafd7c8946": "Anexar arquivos",
   "0ebf9046d78c81e0": "Anexar arquivos ou uma pasta",
-<<<<<<< HEAD
   "6b9a9acebe42c1e4": "Anexar",
   "e5c66582b2bd9e12": "Anexar arquivos ou um segredo",
-  "3e04fb123bbf31b4": "Não foi possível salvar o anexo do rascunho localmente, e ele pode se perder ao navegar.",
-=======
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "81709882b9996586": "Anexar arquivos",
   "5f1018e6ac1d0b37": "Arquivos…",
   "5170ee5a3814cc69": "Pasta…",
@@ -4657,10 +4586,6 @@
   "5c40f1cc9782862d": "Clique para revelar a conta",
   "e8077c880effb48e": "Clique para ocultar a conta",
   "6df4c22a9ae17336": "Gerenciar uso",
-  "c41066f4890ae399": "Context 0% used",
-  "7a02ebd70ebc6e40": "Nothing used yet",
-  "d8206f1f775e01d6": "Cached",
-  "fd93d1db673a5ea5": "New input",
   "afdcf9a76edcdcff": [["additions"], " adições, ", ["deletions"], " remoções"],
   "4c363d865e9f082e": "Escolha um projeto",
   "348af08b0abfeedd": "Adicione um projeto",
@@ -4726,7 +4651,6 @@
   "1ad453f8658db1fe": "Ela se move com a conversa e o código, incluindo alterações sem commit. Esta cópia passa a ser somente leitura.",
   "6b2743e5e1d65c18": "Somente quem pode executar agentes nesta máquina pode mover a conversa ou recusar.",
   "21d0ab2cb7685f9c": "Agora não",
-  "8a4679c17e7aff11": [["used"], "% used, resets ", ["at"]],
   "599ad83173ef7607": "Mover",
   "8d565e4ae2a09706": "Vincular e mover",
   "7a8be2a02eeeb420": ["Pré-visualização expandida de ", ["title"]],
@@ -4908,8 +4832,6 @@
   "893bb44a7b9c9094": "Atualizar",
   "9c1ae7fa9c9b2d0d": "As etapas anteriores não são mostradas.",
   "19074843c7d134dc": "Nenhuma transcrição ainda.",
-  "9d05421baf6e6d4b": "Local",
-  "a53eedf09db76975": "Missing folder",
   "fa0f26ad5ff3153c": "Abrir",
   "e305f798ec528d2f": ["Nenhuma rota SSH para ", ["environment"]],
   "9ca43e8bca70373f": "Nenhuma rota SSH para esta máquina",
@@ -5030,12 +4952,6 @@
   "41a63028636d3638": "Atualize o servidor do T3 Code deste ambiente para navegar pelos pull requests.",
   "9d4dd7d1d3c2c1bf": "Issues indisponíveis",
   "c9036646186708d6": "Atualize o servidor do T3 Code deste ambiente para navegar pelas issues.",
-  "e530f384a0d19632": "Cancel dictation",
-  "9fd4c06332263a4e": "Stop dictation",
-  "e258bd4d3514b68d": "Writing…",
-  "4a7ccc68d4a00d1a": "Open Scribe to dictate",
-  "dfcc2a58eace15e5": "Scribe could not write that. Try again.",
-  "ed3a5b26eec42cd6": "Dictate with Scribe",
   "d11234c744676a1e": ["Mostrar ", ["label"]],
   "fe7cbb7c366db384": "A chave completa aparecerá no rascunho e, se você o enviar, no histórico do chat.",
   "993dcd04611f9571": "Salvar com segurança",
@@ -5180,8 +5096,6 @@
   "f70dcd91536eb023": "Janela de contexto",
   "000eb0d8ff801e9b": "Contexto",
   "0f31682a17c49180": [["used"], "% usado"],
-  "dcd56cb8b2a3dd75": "5h",
-  "c98d609b6b792cae": "Week",
   "dd447f5d45485234": [["usedTokens"], " tokens usados"],
   "a082cfba804653ff": ["Contexto: ", ["used"], "% usado"],
   "c881c77ced4aa81e": ["Contexto: ", ["usedTokens"], " tokens usados"],
@@ -5331,7 +5245,7 @@
   "be53fcb88a74fd09": "Editar",
   "505a2a9deaa8fa0e": "Sair",
   "b270daa51cf1d73d": ["Remover de ", ["environment"]],
-  "795f6b613f378165": "Remover",
+  "795f6b613f378165": "Remove",
   "e5898d81e5421df5": "Este servidor MCP não existe mais.",
   "c372405c9b02c6d2": ["Será removido de: ", ["environments"]],
   "16a8dea865f34121": "Projeto de destino",
@@ -7167,17 +7081,7 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " quer mesclar em ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": ["Falha ao copiar o link ", ["term", "select", { "cr": "da solicitação de alteração", "mr": "do MR", "other": "do PR" }]],
   "df7748381aa2e73b": ["Falha ao copiar o número ", ["term", "select", { "cr": "da solicitação de alteração", "mr": "do MR", "other": "do PR" }]],
@@ -7720,14 +7624,7 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": [
-    "vinculado",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -7749,31 +7646,8 @@
   "4b45e056cfaefaf6": "Dispensar da thread",
   "5f029a6440de2840": "Itens vinculados indisponíveis",
   "f4c3f09d10b451b3": "O ambiente da thread não está disponível.",
-<<<<<<< HEAD
   "d2645d42c8609ac7": [["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]],
   "5b244ccb8a5d771e": [["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]],
-=======
-  "d2645d42c8609ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " vinculado"],
-        "other": [["count"], " vinculados"]
-      }
-    ]
-  ],
-  "5b244ccb8a5d771e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " aberto"],
-        "other": [["count"], " abertos"]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "106c1bf3308a8c33": "Acompanhando: o agente é ativado quando as verificações terminam, alguém comenta ou o branch entra em conflito",
   "15a560968264b0ed": "Abrir",
   "a4e0e1e0bad3dcd8": "Nenhum pull request vinculado",
@@ -7877,7 +7751,6 @@
   "9ac86d9a92dfda2c": "atual",
   "bbfee7d6375fc94b": [["position"], " de ", ["count"]],
   "1def7da6605df6de": "Threads recentes",
-  "11ad84fe16195eb3": "Frequently opened",
   "8ea93270a64cab1d": "Pesquisar no conteúdo do projeto…",
   "3a69e037cacc240b": ["Pesquisar no conteúdo dos arquivos de ", ["project"]],
   "add8167a1410648f": "Diferenciar maiúsculas e minúsculas",
@@ -8169,9 +8042,6 @@
   "4082cde5252183e6": "Acessível em",
   "61918b75e76d6335": "Equilibrado",
   "60be730d7d5032dc": "Desempenho",
-  "6328aafcded26b3a": "Power saving is on",
-  "09bc3aeedfa0ef40": "Turn on power saving",
-  "b3b4ed7a6ba14ced": "Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.",
   "1cf82eac83527dee": "Economia de bateria",
   "a41860df090da07d": "Avançado",
   "f5d56981bcdd4e88": "Pausa as verificações para clientes ociosos, hosts bloqueados ou modo de pouca energia.",
@@ -8206,16 +8076,7 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "segundo",
-        "other": "segundos"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -8447,9 +8308,6 @@
   "ebe3d7c09c1fc470": ["Atualização ", ["version"], " baixada"],
   "44493efcb69fb407": ["Atualização ", ["version"], " disponível"],
   "bc180ba81f137d59": "Atualização disponível",
-  "02e1dc929e434bfc": ["Version ", ["version"], " is available"],
-  "1d827557e4173a5a": ["You have ", ["current"]],
-  "894197eb97fa1f95": "Your new changes are ready to install",
   "9cbd84a5ede57a8d": "O host ou alias SSH é obrigatório.",
   "f3e39020b6a86231": "A porta SSH precisa estar entre 1 e 65535.",
   "55db22de95835682": "Informe o host do backend.",
@@ -9460,16 +9318,6 @@
   "6d08f0285e2bbf34": "Adicionar pasta",
   "b7820a37d8ff1918": "Os repositórios dentro desta pasta fazem parte do projeto assim que estão lá. Adicione uma pasta para trazer um de outro lugar.",
   "111a44209dc6e701": "Remover",
-  "4b47f11f97b68943": "Measuring…",
-  "2d6bea113a4dfdab": "Reopens on your next message",
-  "bca034a748901383": "Claude chat",
-  "7afc08c915e7a4ab": "Remote access tunnel",
-  "64007cb72b926ed5": "Ends access from your other devices",
-  "0551a9c5555bf079": "Usage monitor",
-  "27356d89052afc65": "Turns off these readings",
-  "907ad4cd3d461969": "Ends what runs in it",
-  "8cae4fb7af7f830f": "Ends this process",
-  "845ef4a903c3e66f": "Heavy: stop it if you are not using it",
   "daafb41c2b3c066f": "No arquivo de workspace",
   "2c5c798252f91fdc": "Adicionar",
   "7e4d1ce9725c2327": "Rastreie um repositório ou uma pasta em qualquer lugar da máquina deste projeto.",
@@ -10118,11 +9966,6 @@
   "9c285087ff3b7120": "Editar tarefa",
   "0bb229440fb631b5": "Nova tarefa",
   "54a91ff60df73f67": "Executa em",
-  "12ff96b2936782a6": "Send to Cloud",
-  "3e238a841a229ecc": "Cloud: type a task first",
-  "0f2c9589f075d354": "Save this folder and branch",
-  "795f6b613f378165": "Remove",
-  "25e35141eeef1108": "Add SSH connection…",
   "38a217dd7e45602f": "Ambiente indisponível",
   "7fb7c49543b38696": "ex.: Verificar issues do Sentry",
   "fcc3128b08de70fe": "Selecione um projeto",
@@ -11933,27 +11776,10 @@
   "a294d1740aa48375": "Pressione o atalho…",
   "9648647691fbd9e4": "Alterar atalho",
   "5d79960ab601b701": "Escolher atalho",
-  "ea14e8681c23d3f9": "Cloud or remote",
-  "578a2b7472eb9d40": ["New chat in ", ["group"]],
-  "8e4718c779c60cce": "Settled",
   "2fbd421139ce3c29": "Voltar",
   "c4828c33d09ed09c": "Avançar",
-<<<<<<< HEAD
-  "18600b36873c0a35": "Início do T3 Code",
   "5afc832c2b411877": "Wrapped 2026",
   "aba2fe3ecdb4e1ed": [["count", "plural", { "one": [["count"], " anexo"], "other": [["count"], " anexos"] }]],
-=======
-  "aba2fe3ecdb4e1ed": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " anexo"],
-        "other": [["count"], " anexos"]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "edb38fdc9f7c97fa": "Rascunho não enviado",
   "90a349d827d1dcf5": "Descartar rascunho",
   "849be05c37ee95a4": "Soltar pastas exige o app desktop",
@@ -12008,34 +11834,9 @@
   "ec7b0cdfbad3781b": "Pesquisas recentes",
   "864ca44018ff0359": "Limpar histórico de pesquisa",
   "fb3e47fd490abb12": "Limpar pesquisa de threads",
-<<<<<<< HEAD
-  "dc86c8aff6df73a3": ["Nova thread no projeto atual: Shift+clique (", ["shortcut"], ")"],
-  "632c589328065f7f": "Nova thread no projeto atual: Shift+clique",
   "0470729a34dd357e": ["Usando ", ["usage"], " enquanto esta máquina está com pouca memória. Pará-lo ajuda os demais."],
   "1b5ae1eb8c0df5a5": ["Usando ", ["usage"], " enquanto esta máquina está sobrecarregada. Pará-lo ajuda os demais."],
   "1e873c0ae926ec7a": [["count", "plural", { "one": [["count"], " processo de terminal em execução"], "other": [["count"], " processos de terminal em execução"] }]],
-=======
-  "0470729a34dd357e": [
-    "Usando ",
-    ["usage"],
-    " enquanto esta máquina está com pouca memória. Pará-lo ajuda os demais."
-  ],
-  "1b5ae1eb8c0df5a5": [
-    "Usando ",
-    ["usage"],
-    " enquanto esta máquina está sobrecarregada. Pará-lo ajuda os demais."
-  ],
-  "1e873c0ae926ec7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " processo de terminal em execução"],
-        "other": [["count"], " processos de terminal em execução"]
-      }
-    ]
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "5b43574dce682f85": "Ocorreu um erro",
   "f923e3ed6cf7fd31": "Adiar thread",
   "9440a93941cd8f94": "Configurando",
@@ -12354,9 +12155,6 @@
   "28b61d66af6934a2": "Leitura de cache",
   "8a51da6d48b38844": "Gravação de cache",
   "0d0ebe731397aaf5": "Saída",
-  "31c71ad58ce1086b": ["Context ", ["percent"], "% used"],
-  "8b55896cd9047cf2": "Free",
-  "d884f077f0f76685": ["Compacts at ", ["tokens"]],
   "df402692553d8fd4": "Outras saídas",
   "d1d1a52cef61e4ec": "Padrão",
   "713e62905a105d79": "Rápido",
@@ -13102,21 +12900,8 @@
   "a0a40e4f3b7652dd": ["Entradas do ", ["label"]],
   "6bfbb7478e35f0f6": "dicionário",
   "08af79b31299d04c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    {
-      "t": "span",
-      "i": 2,
-      "c": [
-        " via ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ]
-    }
+    { "i": 1, "v": "v" },
+    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
   ],
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
@@ -13134,27 +12919,9 @@
   "639231705b9eebf8": "O login escolhido não está mais conectado, então a conta padrão é usada.",
   "cdea84304882e4b6": ["O login usado para ler e escrever pull requests em ", ["repository"], ". Padrão segue o proprietário ", ["owner"], " nas configurações de Controle de versão."],
   "a21254b9f28477f8": ["Conta do ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": [
-    "Padrão (",
-    {
-      "t": "RedactedLogin",
-      "i": 1
-    },
-    ")"
-  ],
+  "ee6b90e6f14ca6b5": ["Padrão (", { "t": "RedactedLogin", "i": 1 }, ")"],
   "affaa9baf4210546": "Padrão",
-<<<<<<< HEAD
   "9074ac3bf0bf490a": ["Este login não está mais conectado, então ", { "i": 1, "v": "v" }, " usa a conta padrão."],
-=======
-  "9074ac3bf0bf490a": [
-    "Este login não está mais conectado, então ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " usa a conta padrão."
-  ],
->>>>>>> 6d80b6e7cf (New chat: Runs on menu, saved environments, Remote Control; richer Scribe mic)
   "4e1b110c75783939": "Remover substituição",
   "8c55d525001ecbb6": "Proprietários de repositórios",
   "4e15e440ba9dc3f5": "Repositórios",
@@ -13316,5 +13083,54 @@
   "bb1270b2126e33f3": ["Em ", ["count"], " ambientes"],
   "7411bdeb7cecff5d": ["Desconectar todos os outros clientes em ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
-  "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."]
+  "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
+  "6570e0c5968b15ed": "Split view needs two chats on the same machine",
+  "9880288bddc83b5a": ["Archive (", ["count"], ")"],
+  "6625c490cc31605a": ["Archive ", ["count"], " chat(s)?"],
+  "575c38fee639b727": "Remote Control",
+  "a959d634705a5dc5": "New chat",
+  "9e9ee68c0264b1f2": ["Model and thinking: ", ["name"]],
+  "e890e6fa2bc085f1": "Model and thinking",
+  "c41066f4890ae399": "Context 0% used",
+  "7a02ebd70ebc6e40": "Nothing used yet",
+  "d8206f1f775e01d6": "Cached",
+  "fd93d1db673a5ea5": "New input",
+  "8a4679c17e7aff11": [["used"], "% used, resets ", ["at"]],
+  "9d05421baf6e6d4b": "Local",
+  "a53eedf09db76975": "Missing folder",
+  "e530f384a0d19632": "Cancel dictation",
+  "9fd4c06332263a4e": "Stop dictation",
+  "e258bd4d3514b68d": "Writing…",
+  "4a7ccc68d4a00d1a": "Open Scribe to dictate",
+  "dfcc2a58eace15e5": "Scribe could not write that. Try again.",
+  "ed3a5b26eec42cd6": "Dictate with Scribe",
+  "dcd56cb8b2a3dd75": "5h",
+  "c98d609b6b792cae": "Week",
+  "11ad84fe16195eb3": "Frequently opened",
+  "6328aafcded26b3a": "Power saving is on",
+  "09bc3aeedfa0ef40": "Turn on power saving",
+  "b3b4ed7a6ba14ced": "Power saving stops automatic git fetching, checks Claude's status only every 15 minutes, and pauses background work on battery. The look and your chats stay the same. CPU and network use drop a little; memory and GPU do not change.",
+  "02e1dc929e434bfc": ["Version ", ["version"], " is available"],
+  "1d827557e4173a5a": ["You have ", ["current"]],
+  "894197eb97fa1f95": "Your new changes are ready to install",
+  "4b47f11f97b68943": "Measuring…",
+  "2d6bea113a4dfdab": "Reopens on your next message",
+  "bca034a748901383": "Claude chat",
+  "7afc08c915e7a4ab": "Remote access tunnel",
+  "64007cb72b926ed5": "Ends access from your other devices",
+  "0551a9c5555bf079": "Usage monitor",
+  "27356d89052afc65": "Turns off these readings",
+  "907ad4cd3d461969": "Ends what runs in it",
+  "8cae4fb7af7f830f": "Ends this process",
+  "845ef4a903c3e66f": "Heavy: stop it if you are not using it",
+  "12ff96b2936782a6": "Send to Cloud",
+  "3e238a841a229ecc": "Cloud: type a task first",
+  "0f2c9589f075d354": "Save this folder and branch",
+  "25e35141eeef1108": "Add SSH connection…",
+  "ea14e8681c23d3f9": "Cloud or remote",
+  "578a2b7472eb9d40": ["New chat in ", ["group"]],
+  "8e4718c779c60cce": "Settled",
+  "31c71ad58ce1086b": ["Context ", ["percent"], "% used"],
+  "8b55896cd9047cf2": "Free",
+  "d884f077f0f76685": ["Compacts at ", ["tokens"]]
 }
