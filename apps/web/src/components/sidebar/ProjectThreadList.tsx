@@ -21,6 +21,11 @@ import {
 } from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import {
+  CLAUDE_SIDEBAR_KEY,
+  ClaudeSidebar,
+  NO_CLAUDE_SIDEBAR,
+} from "../../hooks/useReloadClaudeSidebar";
 import { cn } from "../../lib/utils";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
@@ -32,20 +37,6 @@ import { writeThreadDrag } from "./threadDrag";
 
 const EXPANDED_GROUPS_KEY = "t3code:sidebar-expanded-groups";
 const ExpandedGroups = Schema.Array(Schema.String);
-/** The groups carried over from Claude Desktop, in its order. They are listed even when empty. */
-const PINNED_GROUPS: ReadonlyArray<ThreadGroup> = [
-  { id: "cg-5910bf4b-fb36-4abb-849b-8166bef3caf1", name: "Apps" },
-  { id: "cg-2c2f4a16-5c00-417a-a458-f16f5fed1507", name: "TSS" },
-  { id: "cg-4cf1f619-d2a5-46d8-9c62-2cf5d8c0b848", name: "TSS Editing" },
-  { id: "cg-7cdcab21-dac6-451a-b671-62800e3a5f0c", name: "MacOS" },
-  { id: "cg-c7eefce6-7349-47b2-97f8-3c1173c76934", name: "Exam" },
-  { id: "cg-c4b0a8f9-bd3f-4d7d-b7eb-1f15434f6939", name: "Jeex" },
-  { id: "cg-0bc448de-2656-4ce3-ae26-1a1c7d37a7ea", name: "Claude" },
-  { id: "cg-9d155f39-808d-4dd9-86b0-23dca56e9e7a", name: "Gaming" },
-  { id: "cg-c5088272-4eca-4d09-84fe-564b6544894b", name: "Personal" },
-  { id: "cg-9bddf797-ff80-4e45-9514-892ebdbffd07", name: "MU" },
-  { id: "cg-b2a9048c-f182-470b-91dc-666ee83d7034", name: "Tech & PM" },
-];
 const ArrangementSchema = Schema.Struct({
   order: Schema.Array(Schema.String),
   parents: Schema.Record(Schema.String, Schema.String),
@@ -141,6 +132,8 @@ export function ProjectThreadList(props: {
   /** Pinned, active and snoozed chats in the order to show them. */
   threads: readonly EnvironmentThreadShell[];
   settledThreads: readonly EnvironmentThreadShell[];
+  /** Every settled chat, not just the shelf's page: Claude's folders keep them. */
+  allSettledThreads: readonly EnvironmentThreadShell[];
   settledCount: number;
   settledExpanded: boolean;
   onToggleSettled: () => void;
@@ -289,8 +282,17 @@ export function ProjectThreadList(props: {
     );
   };
 
-  const groups = new Map(PINNED_GROUPS.map((group) => [group.id, group]));
-  for (const { group } of [...idle, ...props.settledThreads]) {
+  const [claude] = useLocalStorage(CLAUDE_SIDEBAR_KEY, NO_CLAUDE_SIDEBAR, ClaudeSidebar);
+  const filed = [...idle, ...props.allSettledThreads];
+  // Claude lists a folder by recency, so a chat's last message here or there places it.
+  const recency = (thread: EnvironmentThreadShell) =>
+    Math.max(
+      claude.activity[thread.id] ?? 0,
+      thread.latestUserMessageAt ? Date.parse(thread.latestUserMessageAt) : 0,
+    );
+
+  const groups = new Map<string, ThreadGroup>(claude.folders.map((group) => [group.id, group]));
+  for (const { group } of filed) {
     if (group && !groups.has(group.id)) groups.set(group.id, group);
   }
   const rows = (chats: ReadonlyArray<EnvironmentThreadShell>) => {
@@ -331,7 +333,11 @@ export function ProjectThreadList(props: {
               </button>
             }
           >
-            {rows(idle.filter((thread) => thread.group?.id === group.id))}
+            {rows(
+              filed
+                .filter((thread) => thread.group?.id === group.id)
+                .toSorted((a, b) => recency(b) - recency(a)),
+            )}
           </Section>
         );
       })}

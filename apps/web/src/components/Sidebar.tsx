@@ -4084,6 +4084,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               <ProjectThreadList
                 threads={[...pinnedThreads, ...activeThreads, ...workingThreads, ...snoozedThreads]}
                 settledThreads={renderedSettledThreads}
+                allSettledThreads={settledThreads}
                 settledCount={settledCount}
                 settledExpanded={settledShelfExpanded}
                 onToggleSettled={toggleSettledShelf}

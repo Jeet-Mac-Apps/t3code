@@ -91,6 +91,8 @@ export class AgentSessionScanError extends Schema.TaggedError<AgentSessionScanEr
 }
 
 export const ClaudeDesktopSidebarResult = Schema.Struct({
+  /** Every folder, in Claude's order, empty ones too. */
+  folders: Schema.Array(Schema.Struct({ id: Schema.String, name: Schema.String })),
   sessions: Schema.Array(
     Schema.Struct({
       cliSessionId: Schema.String,
@@ -98,6 +100,9 @@ export const ClaudeDesktopSidebarResult = Schema.Struct({
       title: Schema.String,
       isArchived: Schema.Boolean,
       group: Schema.NullOr(Schema.String),
+      lastActivityAt: Schema.Number,
+      /** Threads holding this chat, the one to keep first. */
+      threadIds: Schema.Array(Schema.String),
     }),
   ),
 });

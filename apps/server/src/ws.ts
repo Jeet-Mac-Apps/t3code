@@ -4807,7 +4807,8 @@ const layerWsRpc = (
           [WS_METHODS.attachmentsCreateUploadUrl]: (input) => issueAttachmentUploadUrl(input),
           [WS_METHODS.attachmentsDelete]: (input) => deletePendingAttachment(input.attachmentId),
           [WS_METHODS.agentSessionsScan]: () => agentSessionScanner.scan,
-          [WS_METHODS.agentSessionsDesktopSidebar]: () => readClaudeDesktopSidebar(),
+          [WS_METHODS.agentSessionsDesktopSidebar]: () =>
+            readClaudeDesktopSidebar().pipe(Effect.provideService(SqlClient.SqlClient, sql)),
           [WS_METHODS.agentSessionsCloudEnvironments]: () => readClaudeCloudEnvironments(),
           [WS_METHODS.agentSessionsImport]: (input) =>
             agentSessionImporter.importRecentAgentThreads(input),
