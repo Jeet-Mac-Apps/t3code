@@ -3438,6 +3438,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       position: { x: number; y: number },
       source: ContextMenuSource,
       fromSearch = false,
+      canRename: boolean = !fromSearch,
     ) => {
       void (async () => {
         const api = readLocalApi();
@@ -3485,7 +3486,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 ),
                 canTriage: threadTriagePermitted(threadRef.environmentId),
                 ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
-                  ? { grouped: !!thread.group }
+                  ? { grouped: !!thread.group, groups: joinableGroups([thread]) ?? [] }
                   : {}),
                 branch: thread.branch ?? null,
                 isPinned,
@@ -3503,7 +3504,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   threadCanStartHandoff(thread.handoff) &&
                   readCanMoveThreads(threadRef.environmentId),
                 canTurnIntoProject: canTurnThreadIntoProject(threadRef),
-                canRename: !fromSearch,
+                canRename,
                 // With Labs off, an open window still offers its way back.
                 canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
                 isPoppedOut: wasPoppedOut,
@@ -3544,6 +3545,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   messages,
                 );
           if (preset) attemptSnooze(threadRef, preset);
+          return;
+        }
+        if (clicked.value.startsWith("group:")) {
+          const group = joinableGroups([thread])?.find((g) => clicked.value === `group:${g.id}`);
+          if (group) void setThreadGroups([{ thread, group }]);
           return;
         }
         switch (clicked.value) {
@@ -4101,7 +4107,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   void handleNewThread(ref, { group });
                 }}
                 onContextMenu={(ref, position, source) =>
-                  handleThreadContextMenu(ref, position, source, true)
+                  handleThreadContextMenu(ref, position, source, false, false)
                 }
                 onArchiveChats={(keys) => void archiveThreadKeys(keys)}
                 // A key press is easy to make by accident, so it always asks.

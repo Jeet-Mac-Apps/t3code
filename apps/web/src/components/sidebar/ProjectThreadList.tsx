@@ -259,7 +259,7 @@ export function ProjectThreadList(props: {
           className={cn(
             "group/chat flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             key === props.routeThreadKey ? "bg-accent text-foreground" : "text-foreground/80",
-            selected.has(key) && "bg-primary/20 text-foreground",
+            selected.has(key) && "bg-primary/20 text-foreground hover:bg-primary/25",
             over?.key === key &&
               {
                 before: "shadow-[inset_0_2px_0_var(--color-primary)]",
