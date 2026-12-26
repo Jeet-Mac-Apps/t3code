@@ -283,7 +283,8 @@ export function ProjectThreadList(props: {
   };
 
   const [claude] = useLocalStorage(CLAUDE_SIDEBAR_KEY, NO_CLAUDE_SIDEBAR, ClaudeSidebar);
-  const filed = [...idle, ...props.allSettledThreads];
+  // Settled chats live only on the Settled shelf.
+  const filed = idle;
   // Claude lists a folder by recency, so a chat's last message here or there places it.
   const recency = (thread: EnvironmentThreadShell) =>
     Math.max(
