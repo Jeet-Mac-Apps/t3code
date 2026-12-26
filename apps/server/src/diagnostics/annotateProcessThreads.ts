@@ -1,4 +1,4 @@
-import type { ServerProcessDiagnosticsResult } from "@t3tools/contracts";
+import type { ServerProcessDiagnosticsResult } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 

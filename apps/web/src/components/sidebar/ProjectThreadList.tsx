@@ -5,7 +5,9 @@ import {
   resolveThreadListRowStatus,
   hasUnseenCompletion,
 } from "@t3tools/client-runtime/state/thread-status";
-import type { ContextMenuSource, ScopedThreadRef, ThreadGroup } from "@t3tools/contracts";
+import type { ContextMenuSource } from "@t3tools/contracts/ipc";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
 import { CheckIcon, ChevronRightIcon, CloudIcon, SquarePenIcon } from "lucide-react";

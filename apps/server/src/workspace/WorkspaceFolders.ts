@@ -368,8 +368,7 @@ const scanFolders = Effect.fn("WorkspaceFolders.scan")(function* (
   // folders such as `src` or `packages`. Mix clones git dependencies into `deps`.
   const isMixProject = entries.some(({ name }) => name === "mix.exs");
   const eligible = folderNames(entries, true).filter(
-    (name) =>
-      (!isMixProject || name !== "deps") && !(isHome && HOME_FOLDERS_NOT_SCANNED.has(name)),
+    (name) => (!isMixProject || name !== "deps") && !(isHome && HOME_FOLDERS_NOT_SCANNED.has(name)),
   );
   const linkCandidates = (
     folder: string,

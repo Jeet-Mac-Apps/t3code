@@ -2,7 +2,8 @@ import {
   selectableProviderOptionChoices,
   isReasoningControl,
 } from "@t3tools/client-runtime/model-traits";
-import type { ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 
 import { useGT } from "gt-react";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";

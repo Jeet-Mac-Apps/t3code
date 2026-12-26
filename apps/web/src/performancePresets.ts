@@ -1,4 +1,4 @@
-import type { ClientSettings, ServerSettings } from "@t3tools/contracts";
+import type { ClientSettings, ServerSettings } from "@t3tools/contracts/settings";
 import * as Duration from "effect/Duration";
 
 type Look = Pick<

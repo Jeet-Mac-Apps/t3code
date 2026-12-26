@@ -1,8 +1,6 @@
-import {
-  AuthEnvironmentMaintainScope,
-  type EnvironmentId,
-  type ServerProcessDiagnosticsEntry,
-} from "@t3tools/contracts";
+import { AuthEnvironmentMaintainScope } from "@t3tools/contracts/auth";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ServerProcessDiagnosticsEntry } from "@t3tools/contracts/server";
 import { useGT, useMessages } from "gt-react";
 import { GaugeIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";

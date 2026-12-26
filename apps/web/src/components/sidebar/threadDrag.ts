@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 /** Drag payload type for a sidebar chat dropped onto the open chat to split the view. */
 export const THREAD_DRAG_TYPE = "application/x-t3-sidebar-thread";
