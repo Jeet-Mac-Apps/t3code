@@ -12,9 +12,10 @@ import { T, useGT, Var } from "gt-react";
 import { FolderPlusIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
 import { draftSendGroup } from "../../lib/draftThreadGroup";
-import { PROJECT_COLORS, PROJECT_ICONS, projectLook } from "../sidebar/projectLooks";
+import { ProjectGlyph } from "../sidebar/glyphs";
+import { projectLook } from "../sidebar/projectLooks";
 import { useSidebarFolders } from "../sidebar/sidebarFolders";
-import { useEffect, useRef, useState, createElement } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { openCommandPalette } from "~/commandPaletteBus";
 import { shortcutLabelForCommand } from "~/keybindings";
@@ -287,11 +288,12 @@ export function DraftHeroHeadline({
         >
           {group && groupLook ? (
             <span className="inline-flex items-center gap-2 font-bold">
-              {createElement(PROJECT_ICONS[groupLook.icon], {
-                "aria-hidden": true,
-                className: "size-6",
-                style: { color: PROJECT_COLORS[groupLook.color] },
-              })}
+              <ProjectGlyph
+                name={groupLook.icon}
+                aria-hidden
+                className="size-6"
+                style={{ color: groupLook.color }}
+              />
               {sidebarFolders.looks?.[group.id]?.name ?? group.name}
             </span>
           ) : (

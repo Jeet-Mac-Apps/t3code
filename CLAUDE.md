@@ -11,7 +11,7 @@
 - A new chat with no group joins its folder's group (`apps/web/src/lib/groupOfProject.ts`): same name, else where most of the folder's chats are, else the same for the parent folder. `useReloadClaudeSidebar.ts` must not clear the group of a chat made in T3.
 - Folder menus, hand-made folders and chat drag live in `ProjectThreadList.tsx` + `sidebarFolders.ts` (localStorage). Chats in `moved` keep their group against the Claude mirror.
 - Midnight Drift theme (`~/.t3/userdata/themes/midnight-drift.json`) keeps the chat strip blur untinted (the user rejected a tint, and an HDR line along the foot).
-- Sidebar words: a "project" is a Claude group; inside are environment folders (app or cloud) and hand-made "sections". One environment only = no extra folder. Icons and colours: `sidebar/projectLooks.ts`. Cmd+R reloads the Claude mirror while the sidebar is open.
+- Sidebar words: a "project" is a Claude group; inside are environment folders (app or cloud) and hand-made "sections". One environment only = no extra folder. Icons and colours: `sidebar/projectLooks (icon picker: CustomizeDialog; `allIcons.tsx` is only imported lazily).ts`. Cmd+R reloads the Claude mirror while the sidebar is open.
 - Titles renamed here (`renamed`) and project display names (`looks[id].name`) survive the Claude mirror. A new chat with nothing fitting takes the last visited chat's project (`lib/draftThreadGroup.ts`).
 - The user does not want long test runs: lint, types and a build are enough unless asked.
 - No pointerleave-based closing in the desktop app: window drag strips fire it.

@@ -8,7 +8,7 @@ import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
-import { ChevronRightIcon, CloudIcon, FolderIcon, LayersIcon, SquarePenIcon } from "lucide-react";
+import { ChevronRightIcon, CloudIcon, SquarePenIcon } from "lucide-react";
 import {
   type DragEvent as ReactDragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -35,13 +35,9 @@ import { useSetThreadGroups } from "../ThreadGroupDialog";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { appOfChat } from "./appOfChat";
 import { ChatStatusMark, useChatStatus } from "./ChatStatusMark";
-import {
-  PROJECT_COLORS,
-  PROJECT_ICONS,
-  type ProjectColor,
-  type ProjectIcon,
-  projectLook,
-} from "./projectLooks";
+import { projectLook } from "./projectLooks";
+import { CustomizeDialog } from "./CustomizeDialog";
+import { ProjectGlyph } from "./glyphs";
 import { arrangeChats, type DropZone, moveChat } from "./chatArrangement";
 import { useSidebarFolders } from "./sidebarFolders";
 import { readThreadDrag, THREAD_DRAG_TYPE, writeThreadDrag } from "./threadDrag";
@@ -427,8 +423,10 @@ export function ProjectThreadList(props: {
     const { groupId, from } = target;
     setFolders((current) => {
       const names = (current.custom[groupId] ?? []).filter((other) => other !== from);
+      const { [`${groupId}/${from}`]: moved, ...looks } = current.looks ?? {};
       return {
         ...current,
+        looks: moved ? { ...looks, [`${groupId}/${name}`]: moved } : looks,
         custom: { ...current.custom, [groupId]: [...new Set([...names, name])] },
         filedIn:
           from === null
@@ -594,6 +592,16 @@ export function ProjectThreadList(props: {
       (folders.custom[group.id] ?? []).includes(name) ? name : undefined,
     );
 
+  const folderLook = (group: ThreadGroup, name: string, folder: Folder) => {
+    const own = folders.looks?.[`${group.id}/${name}`];
+    const custom = (folders.custom[group.id] ?? []).includes(name);
+    const project = projectLook(group.name, folders.looks?.[group.id]);
+    return {
+      color: own?.color ?? project.color,
+      icon: own?.icon ?? (folder.cloud ? "cloud" : custom ? "layers" : "folder"),
+    };
+  };
+
   const folderMenu = async (
     group: ThreadGroup,
     name: string,
@@ -604,6 +612,7 @@ export function ProjectThreadList(props: {
     const picked = await showMenu(
       [
         { id: "new", label: gt`New chat` },
+        { id: "look", label: gt`Customise…` },
         ...revealItems(folder.path),
         { id: "name", label: gt`Copy name`, separatorBefore: !folder.path },
         ...(isCustom
@@ -623,7 +632,10 @@ export function ProjectThreadList(props: {
       position,
     );
     if (picked === "new") newChatIn(group, name, folder);
-    else if (picked === "name") copy(name);
+    else if (picked === "look") {
+      const key = `${group.id}/${name}`;
+      setCustomizing({ key, name, project: false, ...folderLook(group, name, folder) });
+    } else if (picked === "name") copy(name);
     else if (picked === "rename") setNaming({ groupId: group.id, from: name });
     else if (picked === "remove") removeFolder(group.id, name);
     else if (picked === "archive") props.onArchiveChats(keysOf(folder.chats));
@@ -650,17 +662,18 @@ export function ProjectThreadList(props: {
               </li>
             );
           }
-          const Icon = folder.cloud ? CloudIcon : custom.includes(name) ? LayersIcon : FolderIcon;
+          const look = folderLook(group, name, folder);
           return (
             <Section
               key={id}
               level="folder"
               tint={tint}
               icon={
-                <Icon
+                <ProjectGlyph
+                  name={look.icon}
                   aria-hidden
                   className="size-3.5 shrink-0 opacity-90"
-                  style={{ color: tint }}
+                  style={{ color: look.color }}
                 />
               }
               label={name}
@@ -682,37 +695,45 @@ export function ProjectThreadList(props: {
     );
   };
 
-  const setLook = (
-    groupId: string,
-    look: { color?: ProjectColor; icon?: ProjectIcon; name?: string },
-  ) =>
+  const setLook = (key: string, look: { color?: string; icon?: string; name?: string }) =>
     setFolders((current) => ({
       ...current,
-      looks: { ...current.looks, [groupId]: { ...current.looks?.[groupId], ...look } },
+      looks: { ...current.looks, [key]: { ...current.looks?.[key], ...look } },
     }));
-  const colorNames: Record<ProjectColor, string> = {
-    blue: gt`Blue`,
-    sky: gt`Sky`,
-    teal: gt`Teal`,
-    green: gt`Green`,
-    amber: gt`Amber`,
-    orange: gt`Orange`,
-    rose: gt`Rose`,
-    violet: gt`Violet`,
-  };
-  const iconNames: Record<ProjectIcon, string> = {
-    apps: gt`Window`,
-    work: gt`Briefcase`,
-    video: gt`Clapperboard`,
-    apple: gt`Apple`,
-    study: gt`Graduation cap`,
-    code: gt`Code`,
-    bot: gt`Bot`,
-    game: gt`Gamepad`,
-    person: gt`Person`,
-    chip: gt`Chip`,
-    terminal: gt`Terminal`,
-    box: gt`Box`,
+  // A project is keyed by its group id, a folder inside it by group id and folder name.
+  const [customizing, setCustomizing] = useState<{
+    key: string;
+    name: string;
+    color: string;
+    icon: string;
+    project: boolean;
+  } | null>(null);
+  const customizeDialog = () => {
+    if (!customizing) return null;
+    const { key, name, project } = customizing;
+    const picked = folders.looks?.[key];
+    const base = projectLook(name, { color: customizing.color, icon: customizing.icon });
+    const look = projectLook(name, {
+      color: picked?.color ?? base.color,
+      icon: picked?.icon ?? base.icon,
+    });
+    return (
+      <CustomizeDialog
+        title={(project ? picked?.name : undefined) ?? name}
+        color={look.color}
+        icon={look.icon}
+        {...(project ? { onName: (next: string) => setLook(key, { name: next }) } : {})}
+        onPick={(next) => setLook(key, next)}
+        onReset={() => {
+          setFolders((current) => {
+            const { [key]: _, ...looks } = current.looks ?? {};
+            return { ...current, looks };
+          });
+          if (project) setCustomizing({ key, name, project, ...projectLook(name) });
+        }}
+        onClose={() => setCustomizing(null)}
+      />
+    );
   };
 
   const groupMenu = async (group: ThreadGroup, position: { x: number; y: number }) => {
@@ -723,25 +744,7 @@ export function ProjectThreadList(props: {
       [
         { id: "new", label: gt`New chat` },
         { id: "folder", label: gt`New section` },
-        {
-          id: "color",
-          label: gt`Colour`,
-          separatorBefore: true,
-          children: Object.entries(colorNames).map(([id, label]) => ({
-            id: `color:${id}`,
-            label,
-            checked: id === look.color,
-          })),
-        },
-        {
-          id: "icon",
-          label: gt`Icon`,
-          children: Object.entries(iconNames).map(([id, label]) => ({
-            id: `icon:${id}`,
-            label,
-            checked: id === look.icon,
-          })),
-        },
+        { id: "look", label: gt`Customise…`, separatorBefore: true },
         ...revealItems(only?.path),
         { id: "collapse", label: gt`Collapse all folders`, separatorBefore: true },
         { id: "name", label: gt`Copy name` },
@@ -759,10 +762,8 @@ export function ProjectThreadList(props: {
     else if (picked === "folder") {
       setExpanded((ids) => (ids.includes(group.id) ? ids : [...ids, group.id]));
       setNaming({ groupId: group.id, from: null });
-    } else if (picked?.startsWith("color:")) {
-      setLook(group.id, { color: picked.slice(6) as ProjectColor });
-    } else if (picked?.startsWith("icon:")) {
-      setLook(group.id, { icon: picked.slice(5) as ProjectIcon });
+    } else if (picked === "look") {
+      setCustomizing({ key: group.id, name: group.name, project: true, ...look });
     } else if (picked === "collapse") {
       setExpanded((ids) => ids.filter((id) => !id.startsWith(`${group.id}/`)));
     } else if (picked === "name") copy(group.name);
@@ -774,8 +775,7 @@ export function ProjectThreadList(props: {
     <ul data-chat-list className="flex flex-1 flex-col gap-0.5">
       {[...groups.values()].map((group) => {
         const look = projectLook(group.name, folders.looks?.[group.id]);
-        const Icon = PROJECT_ICONS[look.icon];
-        const tint = PROJECT_COLORS[look.color];
+        const tint = look.color;
         const name = folders.looks?.[group.id]?.name ?? group.name;
         if (renaming === group.id) {
           return (
@@ -797,7 +797,14 @@ export function ProjectThreadList(props: {
             onRename={() => setRenaming(group.id)}
             level="project"
             tint={tint}
-            icon={<Icon aria-hidden className="size-4 shrink-0" style={{ color: tint }} />}
+            icon={
+              <ProjectGlyph
+                name={look.icon}
+                aria-hidden
+                className="size-4 shrink-0"
+                style={{ color: tint }}
+              />
+            }
             label={name}
             open={expanded.includes(group.id)}
             onToggle={() => toggle(group.id)}
@@ -813,6 +820,7 @@ export function ProjectThreadList(props: {
       })}
       {rows(idle.filter((thread) => !thread.group))}
       <li aria-hidden className="min-h-2 flex-1 list-none" />
+      {customizeDialog()}
       {working.length > 0 ? (
         <Section
           label={gt`Working`}

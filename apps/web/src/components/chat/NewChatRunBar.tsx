@@ -26,7 +26,8 @@ import {
   NO_CLAUDE_SIDEBAR,
 } from "~/hooks/useReloadClaudeSidebar";
 import { draftSendGroup } from "~/lib/draftThreadGroup";
-import { PROJECT_COLORS, PROJECT_ICONS, projectLook } from "../sidebar/projectLooks";
+import { ProjectGlyph } from "../sidebar/glyphs";
+import { projectLook } from "../sidebar/projectLooks";
 import { useSidebarFolders } from "../sidebar/sidebarFolders";
 import type { EnvironmentOption } from "../BranchToolbar.logic";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
@@ -221,12 +222,11 @@ export function NewChatRunBar({
   const projectSection = gt`Project`;
   const groupChoices: Choice[] = [...groups.values()].map((entry) => {
     const look = projectLook(entry.name, sidebarFolders.looks?.[entry.id]);
-    const Icon = PROJECT_ICONS[look.icon];
     return {
       id: `group:${entry.id}`,
       section: projectSection,
       label: sidebarFolders.looks?.[entry.id]?.name ?? entry.name,
-      icon: <Icon style={{ color: PROJECT_COLORS[look.color] }} />,
+      icon: <ProjectGlyph name={look.icon} style={{ color: look.color }} />,
       checked: shownGroup?.id === entry.id,
       run: () => chooseGroup(entry),
     };
