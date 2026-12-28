@@ -5,7 +5,7 @@ export const THREAD_DRAG_TYPE = "application/x-t3-sidebar-thread";
 
 export function writeThreadDrag(transfer: DataTransfer, ref: ScopedThreadRef): void {
   transfer.setData(THREAD_DRAG_TYPE, JSON.stringify(ref));
-  transfer.effectAllowed = "link";
+  transfer.effectAllowed = "linkMove";
 }
 
 export function readThreadDrag(transfer: DataTransfer): ScopedThreadRef | null {

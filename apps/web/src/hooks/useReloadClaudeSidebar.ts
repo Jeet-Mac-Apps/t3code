@@ -16,7 +16,12 @@ import { usePrimaryEnvironmentId } from "~/state/environments";
 import { threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 
-import { useLocalStorage } from "./useLocalStorage";
+import {
+  NO_SIDEBAR_FOLDERS,
+  SIDEBAR_FOLDERS_KEY,
+  SidebarFolders,
+} from "../components/sidebar/sidebarFolders";
+import { getLocalStorageItem, useLocalStorage } from "./useLocalStorage";
 
 const SYNC_INTERVAL_MS = 30_000;
 
@@ -92,6 +97,9 @@ export function useReloadClaudeSidebar() {
           .map((thread) => [thread.id as string, thread]),
       );
       const folders = new Map(desktop.folders.map((folder) => [folder.name, folder]));
+      const moved = new Set(
+        (getLocalStorageItem(SIDEBAR_FOLDERS_KEY, SidebarFolders) ?? NO_SIDEBAR_FOLDERS).moved,
+      );
       const activity: Record<string, number> = {};
       for (const session of desktop.sessions) {
         const [thread, ...copies] = session.threadIds.flatMap((id) => threads.get(id) ?? []);
@@ -112,6 +120,7 @@ export function useReloadClaudeSidebar() {
         const keepsOwnGroup = folder === null && !/^(claude-)?import:/.test(thread.id);
         if (
           !keepsOwnGroup &&
+          !moved.has(thread.id) &&
           (thread.group?.id !== folder?.id || thread.group?.name !== folder?.name)
         ) {
           await setGroup({

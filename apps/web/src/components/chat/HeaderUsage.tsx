@@ -9,7 +9,6 @@ import { useState } from "react";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
 import { toastManager } from "../ui/toast";
 
 const noProviders = Atom.make<ReadonlyArray<ServerProvider> | null>(null);
@@ -71,9 +70,10 @@ export function HeaderUsage(props: { environmentId: EnvironmentId }) {
       toastManager.add({ type: "error", title: gt`Could not refresh usage` });
     }
   };
-  const windows = providers?.find(
+  const limits = providers?.find(
     (provider) => provider.driver === "claudeAgent" && provider.usageLimits,
-  )?.usageLimits?.windows;
+  )?.usageLimits;
+  const windows = limits?.windows;
   if (!windows) return null;
   const pick = (kind: "session" | "weekly") =>
     windows.find((window) => window.kind === kind && !window.modelIds);
@@ -90,17 +90,22 @@ export function HeaderUsage(props: { environmentId: EnvironmentId }) {
           <Meter label={gt`Week`} percent={weekly.usedPercent} resetsAt={weekly.resetsAt} />
         ) : null}
       </div>
-      <Button
-        variant="ghost-muted"
-        size="icon-xs"
+      <button
+        type="button"
+        className="flex size-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         aria-label={gt`Refresh usage`}
         aria-busy={refreshing}
         onClick={() => void refresh()}
       >
+        {/* A new check time remounts the icon, so a refresh made in the background turns it too. */}
         <RefreshCwIcon
-          className={cn("size-3.5", refreshing && "animate-spin motion-reduce:animate-none")}
+          key={limits?.checkedAt}
+          className={cn(
+            "size-3.5 motion-reduce:animate-none",
+            refreshing ? "animate-spin" : "animate-spin-once",
+          )}
         />
-      </Button>
+      </button>
     </div>
   );
 }

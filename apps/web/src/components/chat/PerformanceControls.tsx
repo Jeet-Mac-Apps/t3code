@@ -2,6 +2,8 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { resolveBackgroundActivitySettings } from "@t3tools/shared/backgroundActivitySettings";
 import * as Duration from "effect/Duration";
 import { useGT } from "gt-react";
+import { Undo2Icon } from "lucide-react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { useEnvironmentSettings, useUpdateEnvironmentSettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
@@ -56,7 +58,14 @@ function Toggle(props: {
   );
 }
 
-export function PerformancePresetButtons({ environmentId }: { environmentId: EnvironmentId }) {
+export function PerformancePresetButtons({
+  environmentId,
+  onApply,
+}: {
+  environmentId: EnvironmentId;
+  /** Takes the preset instead of saving it directly, so the caller can offer undo. */
+  onApply?: (preset: (typeof PERFORMANCE_PRESETS)[keyof typeof PERFORMANCE_PRESETS]) => void;
+}) {
   const gt = useGT();
   const update = useUpdateEnvironmentSettings(environmentId);
   const presets = [
@@ -71,7 +80,7 @@ export function PerformancePresetButtons({ environmentId }: { environmentId: Env
           key={key}
           type="button"
           className="flex-1 rounded-md border border-border py-1 hover:bg-accent"
-          onClick={() => update(PERFORMANCE_PRESETS[key])}
+          onClick={() => (onApply ?? update)(PERFORMANCE_PRESETS[key])}
         >
           {label}
         </button>
@@ -83,7 +92,35 @@ export function PerformancePresetButtons({ environmentId }: { environmentId: Env
 export function PerformanceControls({ environmentId }: { environmentId: EnvironmentId }) {
   const gt = useGT();
   const settings = useEnvironmentSettings(environmentId, (all) => all);
-  const update = useUpdateEnvironmentSettings(environmentId);
+  const save = useUpdateEnvironmentSettings(environmentId);
+  /** What each change replaced, newest last. */
+  const [history, setHistory] = useState<ReadonlyArray<Parameters<typeof save>[0]>>([]);
+  const update = (patch: Parameters<typeof save>[0]) => {
+    const before = Object.fromEntries(
+      Object.keys(patch).map((key) => [key, settings[key as keyof typeof settings]]),
+    ) as Parameters<typeof save>[0];
+    setHistory((entries) => [...entries, before]);
+    save(patch);
+  };
+  const undo = () => {
+    const last = history.at(-1);
+    if (!last) return;
+    setHistory(history.slice(0, -1));
+    save(last);
+  };
+  const undoKey = useEffectEvent((event: KeyboardEvent) => {
+    if (!event.metaKey || event.shiftKey || event.key.toLowerCase() !== "z") return;
+    if (history.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    undo();
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Cmd+Z while the controls are open
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => undoKey(event);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
   const background = resolveBackgroundActivitySettings(settings.backgroundActivity);
   const gitSeconds = Duration.toSeconds(background.automaticGitFetchInterval);
   const healthMinutes = Duration.toMinutes(background.providerHealthRefreshInterval);
@@ -108,7 +145,16 @@ export function PerformanceControls({ environmentId }: { environmentId: Environm
 
   return (
     <div className="flex flex-col gap-4">
-      <PerformancePresetButtons environmentId={environmentId} />
+      <PerformancePresetButtons environmentId={environmentId} onApply={update} />
+      <button
+        type="button"
+        disabled={history.length === 0}
+        onClick={undo}
+        className="flex items-center justify-center gap-1.5 rounded-md border border-border py-1 hover:bg-accent disabled:opacity-40 disabled:hover:bg-transparent"
+      >
+        <Undo2Icon aria-hidden className="size-3.5" />
+        {gt`Undo (⌘Z)`}
+      </button>
       <h3 className="text-muted-foreground uppercase">{gt`Agents`}</h3>
       <Toggle
         label={gt`Check only changed files`}

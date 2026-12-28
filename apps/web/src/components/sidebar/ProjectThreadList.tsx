@@ -5,6 +5,7 @@ import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
 import { ChevronRightIcon, CloudIcon, SquarePenIcon } from "lucide-react";
@@ -24,14 +25,19 @@ import {
   NO_CLAUDE_SIDEBAR,
 } from "../../hooks/useReloadClaudeSidebar";
 import { cn } from "../../lib/utils";
+import { readLocalApi } from "../../localApi";
 import { useProjects } from "../../state/entities";
+import { shellEnvironment } from "../../state/shell";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
+import { useSetThreadGroups } from "../ThreadGroupDialog";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { appOfChat } from "./appOfChat";
 import { ChatStatusMark, useChatStatus } from "./ChatStatusMark";
 import { arrangeChats, type DropZone, moveChat } from "./chatArrangement";
-import { writeThreadDrag } from "./threadDrag";
+import { useSidebarFolders } from "./sidebarFolders";
+import { readThreadDrag, THREAD_DRAG_TYPE, writeThreadDrag } from "./threadDrag";
+import { useContinueInNewChat } from "./useContinueInNewChat";
 
 const EXPANDED_GROUPS_KEY = "t3code:sidebar-expanded-groups";
 const ExpandedGroups = Schema.Array(Schema.String);
@@ -48,8 +54,48 @@ function dropZone(event: ReactDragEvent): DropZone {
   return event.clientY < top + height / 2 ? "before" : "after";
 }
 
-function RowStatus({ thread }: { thread: EnvironmentThreadShell }) {
-  return <ChatStatusMark status={useChatStatus(thread)} />;
+function RowStatus(props: { thread: EnvironmentThreadShell; onContinue: () => void }) {
+  const status = useChatStatus(props.thread);
+  if (status !== "limit-reset") return <ChatStatusMark status={status} />;
+  return (
+    <span
+      role="button"
+      tabIndex={-1}
+      className="rounded-md border border-primary/40 px-1.5 text-2xs text-primary hover:bg-primary/15"
+      onClick={(event) => {
+        event.stopPropagation();
+        props.onContinue();
+      }}
+    >
+      <ContinueLabel />
+    </span>
+  );
+}
+
+function ContinueLabel() {
+  const gt = useGT();
+  return gt`Continue in new chat`;
+}
+
+function NameInput(props: { initial: string; onDone: (name: string | null) => void }) {
+  const gt = useGT();
+  return (
+    <input
+      autoFocus
+      aria-label={gt`Folder name`}
+      placeholder={gt`Folder name`}
+      defaultValue={props.initial}
+      maxLength={80}
+      onFocus={(event) => event.target.select()}
+      onBlur={(event) => props.onDone(event.target.value.trim() || null)}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.key === "Escape") event.currentTarget.value = "";
+        if (event.key === "Enter" || event.key === "Escape") event.currentTarget.blur();
+      }}
+      className="h-7 w-full rounded-md border border-border bg-transparent px-2.5 text-sm outline-hidden focus:border-ring"
+    />
+  );
 }
 
 function Section(props: {
@@ -58,18 +104,52 @@ function Section(props: {
   open: boolean;
   onToggle: () => void;
   action?: ReactNode;
+  /** A folder inside a group reads lightly slanted. */
+  nested?: boolean;
+  onMenu?: (position: { x: number; y: number }) => void;
+  /** Takes chats dropped anywhere on the section. */
+  onDropChat?: (key: string) => void;
   children: ReactNode;
 }) {
+  const [dropping, setDropping] = useState(false);
+  const { onDropChat, onMenu } = props;
   return (
-    <li className="list-none">
-      <div className="group/section flex h-8 items-center gap-1 rounded-lg pr-1 hover:bg-accent/50">
+    <li
+      className={cn("list-none rounded-lg", dropping && "ring-1 ring-primary/60 ring-inset")}
+      onDragOver={(event) => {
+        if (!onDropChat || !event.dataTransfer.types.includes(THREAD_DRAG_TYPE)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.dataTransfer.dropEffect = "move";
+        setDropping(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropping(false);
+      }}
+      onDrop={(event) => {
+        setDropping(false);
+        const ref = readThreadDrag(event.dataTransfer);
+        if (!onDropChat || !ref) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onDropChat(scopedThreadKey(ref));
+      }}
+    >
+      <div
+        className="group/section flex h-8 items-center gap-1 rounded-lg pr-1 hover:bg-accent/50"
+        onContextMenu={(event) => {
+          if (!onMenu) return;
+          event.preventDefault();
+          onMenu({ x: event.clientX, y: event.clientY });
+        }}
+      >
         <button
           type="button"
           aria-expanded={props.open}
           onClick={props.onToggle}
           className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
-          <span className="min-w-0 truncate">{props.label}</span>
+          <span className={cn("min-w-0 truncate", props.nested && "-skew-x-6")}>{props.label}</span>
           {props.count === undefined ? null : (
             <span className="shrink-0 font-normal tabular-nums opacity-60">{props.count}</span>
           )}
@@ -195,14 +275,17 @@ export function ProjectThreadList(props: {
             const dragged = draggedChat.current;
             if (!siblings || !dragged || dragged === key || !siblings.includes(dragged)) return;
             event.preventDefault();
+            event.stopPropagation();
             event.dataTransfer.dropEffect = "move";
             setOver({ key, zone: dropZone(event) });
           }}
           onDragLeave={() => setOver((current) => (current?.key === key ? null : current))}
           onDrop={(event) => {
             const dragged = draggedChat.current;
-            if (!siblings || !dragged) return;
+            // A chat from another folder is left for the section to file.
+            if (!siblings || !dragged || !siblings.includes(dragged)) return;
             event.preventDefault();
+            event.stopPropagation();
             setArrangement(moveChat(siblings, arrangement, dragged, key, dropZone(event)));
             endDrag();
           }}
@@ -235,7 +318,7 @@ export function ProjectThreadList(props: {
           )}
         >
           <span className="min-w-0 flex-1 truncate">{thread.title}</span>
-          <RowStatus thread={thread} />
+          <RowStatus thread={thread} onContinue={() => void continueInNewChat(thread)} />
           {local ? null : (
             <CloudIcon
               role="img"
@@ -257,6 +340,87 @@ export function ProjectThreadList(props: {
       claude.activity[thread.id] ?? 0,
       thread.latestUserMessageAt ? Date.parse(thread.latestUserMessageAt) : 0,
     );
+
+  const [folders, setFolders] = useSidebarFolders();
+  const setThreadGroups = useSetThreadGroups();
+  const continueInNewChat = useContinueInNewChat();
+  const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
+  /** The folder being named: a new one when `from` is null. */
+  const [naming, setNaming] = useState<{ groupId: string; from: string | null } | null>(null);
+
+  const threadsByKey = new Map(
+    [...props.threads, ...props.allSettledThreads].map((thread) => [
+      scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
+      thread,
+    ]),
+  );
+  /** Puts the dragged chat, or the whole selection holding it, into a group's folder. */
+  const fileChats = (group: ThreadGroup, folder: string | null, dragged: string) => {
+    endDrag();
+    const keys = selected.has(dragged) ? [...selected] : [dragged];
+    const chats = keys.flatMap((key) => threadsByKey.get(key) ?? []);
+    setFolders((current) => ({
+      ...current,
+      filedIn: {
+        ...current.filedIn,
+        ...Object.fromEntries(keys.map((key) => [key, folder ?? ""])),
+      },
+      moved: [...new Set([...current.moved, ...chats.map((thread) => thread.id as string)])],
+    }));
+    void setThreadGroups(
+      chats.filter((thread) => thread.group?.id !== group.id).map((thread) => ({ thread, group })),
+    );
+  };
+
+  const nameFolder = (name: string | null) => {
+    const target = naming;
+    setNaming(null);
+    if (!target || !name || name === target.from) return;
+    const { groupId, from } = target;
+    setFolders((current) => {
+      const names = (current.custom[groupId] ?? []).filter((other) => other !== from);
+      return {
+        ...current,
+        custom: { ...current.custom, [groupId]: [...new Set([...names, name])] },
+        filedIn:
+          from === null
+            ? current.filedIn
+            : Object.fromEntries(
+                Object.entries(current.filedIn).map(([key, folder]) => [
+                  key,
+                  folder === from && threadsByKey.get(key)?.group?.id === groupId ? name : folder,
+                ]),
+              ),
+      };
+    });
+  };
+  const removeFolder = (groupId: string, name: string) =>
+    setFolders((current) => ({
+      ...current,
+      custom: {
+        ...current.custom,
+        [groupId]: (current.custom[groupId] ?? []).filter((other) => other !== name),
+      },
+      filedIn: Object.fromEntries(
+        Object.entries(current.filedIn).filter(
+          ([key, folder]) => folder !== name || threadsByKey.get(key)?.group?.id !== groupId,
+        ),
+      ),
+    }));
+
+  const showMenu = async <T extends string>(
+    items: ReadonlyArray<{
+      id: T;
+      label: string;
+      separatorBefore?: boolean;
+      destructive?: boolean;
+      disabled?: boolean;
+    }>,
+    position: { x: number; y: number },
+  ) => (await readLocalApi()?.contextMenu.show(items, position)) ?? null;
+  const copy = (text: string) => void navigator.clipboard.writeText(text);
+  const keysOf = (chats: ReadonlyArray<EnvironmentThreadShell>) =>
+    chats.map((thread) => scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)));
 
   const groups = new Map<string, ThreadGroup>(claude.folders.map((group) => [group.id, group]));
   for (const { group } of filed) {
@@ -287,41 +451,118 @@ export function ProjectThreadList(props: {
       <SquarePenIcon aria-hidden className="size-3.5" />
     </button>
   );
-  // Inside a group, each app's chats get a folder of their own.
+  // Inside a group, each app's chats get a folder of their own, beside the ones made by hand.
   const groupContents = (group: ThreadGroup) => {
     const chats = filed
       .filter((thread) => thread.group?.id === group.id)
       .toSorted((a, b) => recency(b) - recency(a));
-    const apps = new Map<string, { project: (typeof projects)[number]; chats: typeof chats }>();
+    const apps = new Map<
+      string,
+      { project: (typeof projects)[number] | undefined; chats: typeof chats }
+    >();
+    const custom = folders.custom[group.id] ?? [];
+    for (const name of custom) apps.set(name, { project: undefined, chats: [] });
     const loose: typeof chats = [];
     for (const thread of chats) {
-      const project = appOfChat(
-        thread,
-        projects.filter((candidate) => candidate.environmentId === thread.environmentId),
-      );
-      if (!project || project.title === group.name) {
+      const own = projects.filter((candidate) => candidate.environmentId === thread.environmentId);
+      const moved =
+        folders.filedIn[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))];
+      const project =
+        moved === undefined ? appOfChat(thread, own) : own.find((other) => other.title === moved);
+      const name = moved ?? project?.title;
+      if (!name || name === group.name) {
         loose.push(thread);
         continue;
       }
-      const entry = apps.get(project.title) ?? { project, chats: [] };
+      const entry = apps.get(name) ?? { project, chats: [] };
+      entry.project ??= project;
       entry.chats.push(thread);
-      apps.set(project.title, entry);
+      apps.set(name, entry);
     }
+
+    const folderMenu = async (
+      name: string,
+      app: { project: (typeof projects)[number] | undefined; chats: typeof chats },
+      position: { x: number; y: number },
+    ) => {
+      const { project } = app;
+      const isCustom = custom.includes(name);
+      const picked = await showMenu(
+        [
+          { id: "new", label: gt`New chat` },
+          ...(project
+            ? [
+                { id: "reveal", label: gt`Show in Finder`, separatorBefore: true },
+                { id: "path", label: gt`Copy path` },
+              ]
+            : []),
+          { id: "name", label: gt`Copy name`, separatorBefore: !project },
+          ...(isCustom
+            ? [
+                { id: "rename", label: gt`Rename folder`, separatorBefore: true },
+                { id: "remove", label: gt`Remove folder` },
+              ]
+            : []),
+          {
+            id: "archive",
+            label: gt`Archive all chats`,
+            separatorBefore: true,
+            destructive: true,
+            disabled: app.chats.length === 0,
+          },
+        ],
+        position,
+      );
+      if (picked === "new") {
+        props.onNewThread(
+          group,
+          project && { environmentId: project.environmentId, projectId: project.id },
+        );
+      } else if (picked === "reveal" && project) {
+        void openInEditor({
+          environmentId: project.environmentId,
+          input: { cwd: project.workspaceRoot, editor: "file-manager" },
+        });
+      } else if (picked === "path" && project) copy(project.workspaceRoot);
+      else if (picked === "name") copy(name);
+      else if (picked === "rename") setNaming({ groupId: group.id, from: name });
+      else if (picked === "remove") removeFolder(group.id, name);
+      else if (picked === "archive") props.onArchiveChats(keysOf(app.chats));
+    };
+
     return (
       <>
+        {naming?.groupId === group.id && naming.from === null ? (
+          <li className="list-none pl-2">
+            <NameInput initial="" onDone={nameFolder} />
+          </li>
+        ) : null}
         {[...apps].map(([name, app]) => {
           const id = `${group.id}/${name}`;
+          if (naming?.groupId === group.id && naming.from === name) {
+            return (
+              <li key={id} className="list-none pl-2">
+                <NameInput initial={name} onDone={nameFolder} />
+              </li>
+            );
+          }
           return (
             <Section
               key={id}
+              nested
               label={name}
               open={expanded.includes(id)}
               onToggle={() => toggle(id)}
+              onMenu={(position) => void folderMenu(name, app, position)}
+              onDropChat={(key) => fileChats(group, name, key)}
               action={newChatButton(name, () =>
-                props.onNewThread(group, {
-                  environmentId: app.project.environmentId,
-                  projectId: app.project.id,
-                }),
+                props.onNewThread(
+                  group,
+                  app.project && {
+                    environmentId: app.project.environmentId,
+                    projectId: app.project.id,
+                  },
+                ),
               )}
             >
               <li className="list-none pl-3">
@@ -335,6 +576,34 @@ export function ProjectThreadList(props: {
     );
   };
 
+  const groupMenu = async (group: ThreadGroup, position: { x: number; y: number }) => {
+    const chats = filed.filter((thread) => thread.group?.id === group.id);
+    const picked = await showMenu(
+      [
+        { id: "new", label: gt`New chat` },
+        { id: "folder", label: gt`New folder` },
+        { id: "collapse", label: gt`Collapse all folders`, separatorBefore: true },
+        { id: "name", label: gt`Copy name` },
+        {
+          id: "archive",
+          label: gt`Archive all chats`,
+          separatorBefore: true,
+          destructive: true,
+          disabled: chats.length === 0,
+        },
+      ],
+      position,
+    );
+    if (picked === "new") props.onNewThread(group);
+    else if (picked === "folder") {
+      setExpanded((ids) => (ids.includes(group.id) ? ids : [...ids, group.id]));
+      setNaming({ groupId: group.id, from: null });
+    } else if (picked === "collapse") {
+      setExpanded((ids) => ids.filter((id) => !id.startsWith(`${group.id}/`)));
+    } else if (picked === "name") copy(group.name);
+    else if (picked === "archive") props.onArchiveChats(keysOf(chats));
+  };
+
   return (
     <ul data-chat-list className="flex flex-1 flex-col gap-0.5">
       {[...groups.values()].map((group) => (
@@ -343,6 +612,8 @@ export function ProjectThreadList(props: {
           label={group.name}
           open={expanded.includes(group.id)}
           onToggle={() => toggle(group.id)}
+          onMenu={(position) => void groupMenu(group, position)}
+          onDropChat={(key) => fileChats(group, null, key)}
           action={newChatButton(group.name, () => props.onNewThread(group))}
         >
           {expanded.includes(group.id) ? groupContents(group) : null}

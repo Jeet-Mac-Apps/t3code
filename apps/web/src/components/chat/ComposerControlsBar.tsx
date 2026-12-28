@@ -188,7 +188,7 @@ export function ComposerControlsBar(props: {
   const claudeModels = modelOptionsByInstance.get(selectedInstanceId) ?? [];
   const composerModelPicker =
     selectedProvider === "claudeAgent" &&
-    !multipleModelsEnabled &&
+    multipleModelSelections === null &&
     latestClaudeModels(claudeModels).length > 0 ? (
       <>
         <ContextMeter />

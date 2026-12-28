@@ -41,6 +41,7 @@ import {
   usePanelNavigationSuppression,
 } from "../panelAnimations";
 import { DriftScene } from "./DriftScene";
+import { HdrFoot } from "./HdrFoot";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import { RecentThreadSwitcher } from "./recentThreads/RecentThreadSwitcher";
@@ -333,7 +334,7 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
   const { toggleSidebar, open, setOpen } = useSidebar();
   // Hovering the toggle shows a closed sidebar until the pointer leaves it; a click keeps it.
   const [peeking, setPeeking] = useState(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- document pointer listeners that close the peeked sidebar
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a document pointer listener that closes the peeked sidebar
   useEffect(() => {
     if (!peeking) return;
     const close = () => {
@@ -348,11 +349,8 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
       if (sidebar && event.clientX > sidebar.offsetWidth) close();
     };
     document.addEventListener("pointermove", onPointerMove);
-    document.documentElement.addEventListener("pointerleave", close);
-    return () => {
-      document.removeEventListener("pointermove", onPointerMove);
-      document.documentElement.removeEventListener("pointerleave", close);
-    };
+    // No pointerleave: a window drag strip under the pointer reports one, inside the window.
+    return () => document.removeEventListener("pointermove", onPointerMove);
   }, [peeking, setOpen]);
   const mobileSidebarSheetMounted = useMobileSidebarSheetMounted();
   const isSidebarVisible = useSidebarVisibility();
@@ -556,6 +554,7 @@ export function AppSidebarLayout({
         <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />
         <DriftScene />
+        <HdrFoot />
         {isElectron ? <HistorySwipeNavigation /> : null}
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>

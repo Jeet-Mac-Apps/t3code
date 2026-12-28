@@ -38,6 +38,8 @@ type RecoveryProps = {
   resetPassed?: boolean;
   displayPassed?: boolean;
   onChange: (recovery: OrchestrationV2LimitRecoveryUpdate) => Promise<void>;
+  /** Carries the work on in a fresh chat, offered once the limit is back. */
+  onContinue?: () => void;
 };
 
 function parseEpochMs(isoDate: string | null): number | null {
@@ -157,7 +159,14 @@ function usageLimitRecoveryBannerItem(
   };
 }
 
-function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: RecoveryProps) {
+function RecoveryActions({
+  runId,
+  resetAt,
+  recovery,
+  snoozedUntil,
+  onChange,
+  onContinue,
+}: RecoveryProps) {
   const m = useMessages();
   const gt = useGT();
   const [pendingAction, setPendingAction] = useState<"resume" | "snooze" | null>(null);
@@ -204,6 +213,11 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
   // Inline errors would widen the actions column and crush the title.
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
+      {resetPassed && onContinue ? (
+        <InlineButton touchTarget="padded" onClick={onContinue}>
+          {gt`Continue in new chat`}
+        </InlineButton>
+      ) : null}
       <InlineButton touchTarget="padded" disabled={pending} onClick={() => void toggle("resume")}>
         {pendingAction === "resume"
           ? gt`Saving...`
