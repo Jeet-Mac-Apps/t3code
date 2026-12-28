@@ -7,13 +7,17 @@ import {
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { movedThreadCopyKeys } from "@t3tools/client-runtime/state/threads";
-import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useRouter, type AnyRouter } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { Fragment, use, useId, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
+import {
+  composerDraftHasUserContent,
+  type DraftId,
+  useComposerDraftStore,
+} from "../../composerDraftStore";
 import { resolveShortcutCommand } from "../../keybindings";
 import { isEditableFocused } from "../../lib/editableFocus";
 import { readPagePanelRef } from "../../state/pagePanel";
@@ -26,6 +30,7 @@ import {
   buildThreadRouteParams,
   isThreadRoutePathname,
   resolveThreadRouteRef,
+  resolveThreadRouteTarget,
 } from "../../threadRoutes";
 import { ChatStatusMark, useChatStatus, useChatStatusLabel } from "../sidebar/ChatStatusMark";
 import { threadShortcutContext } from "../Sidebar.logic";
@@ -73,6 +78,21 @@ function takeEvent(event: KeyboardEvent) {
   event.stopImmediatePropagation();
 }
 
+/** Unsent chats that hold something, by the key their thread will have. */
+function readDrafts() {
+  const store = useComposerDraftStore.getState();
+  return new Map(
+    Object.entries(store.draftThreadsByThreadKey).flatMap(([id, session]) => {
+      const draftId = id as DraftId;
+      const draft = store.getComposerDraft(draftId);
+      if (session.promotedTo != null || !composerDraftHasUserContent(draft)) return [];
+      const key = scopedThreadKey(scopeThreadRef(session.environmentId, session.threadId));
+      const title = draft?.prompt.trim().split("\n")[0] ?? "";
+      return [[key, { draftId, title }] as const];
+    }),
+  );
+}
+
 function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.AtomRegistry) {
   let view: SwitcherView | null = null;
   let showTimer: ReturnType<typeof setTimeout> | null = null;
@@ -86,11 +106,12 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
       .get(environmentThreadShells.visibleThreadShellsAtom)
       .filter((t) => t.archivedAt === null);
     const moved = movedThreadCopyKeys(active);
-    return new Set(
-      active
+    return new Set([
+      ...active
         .filter((t) => !moved.has(threadKey(scopeThreadRef(t.environmentId, t.id))))
         .map(threadKeyOf),
-    );
+      ...readDrafts().keys(),
+    ]);
   };
 
   const routeThreadRef = () => resolveThreadRouteRef(router.state.matches.at(-1)?.params ?? {});
@@ -98,6 +119,11 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
     threadShortcutContext(routeThreadRef() ?? readPagePanelRef(router.state.location.pathname));
 
   const navigateTo = (key: string) => {
+    const draft = readDrafts().get(key);
+    if (draft) {
+      void router.navigate({ to: "/draft/$draftId", params: { draftId: draft.draftId } });
+      return;
+    }
     const ref = parseScopedThreadKey(key);
     if (ref === null) return;
     void router.navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
@@ -129,13 +155,17 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
   const readList = (backwards: boolean) => {
     const openable = openableThreadKeys();
     const recent = recentThreadList(readThreadVisits(), openable);
-    const keys = [...recent, ...frequentThreadList(readFrequentThreads(), recent, openable)];
+    const listed = [...recent, ...frequentThreadList(readFrequentThreads(), recent, openable)];
+    const drafts = readDrafts();
+    const keys = [...listed, ...[...drafts.keys()].filter((key) => !listed.includes(key))];
     const ownCount = recent.length;
     // The first row is covered unless the window is on its thread. The latest location already
     // names a switch that has not resolved yet, so a quick second tap sees where the first went.
     const firstRef = keys[0] === undefined ? null : parseScopedThreadKey(keys[0]);
-    const covered =
-      firstRef === null || !isThreadRoutePathname(router.latestLocation.pathname, firstRef);
+    const firstDraft = keys[0] === undefined ? undefined : drafts.get(keys[0]);
+    const covered = firstDraft
+      ? router.latestLocation.pathname !== `/draft/${firstDraft.draftId}`
+      : firstRef === null || !isThreadRoutePathname(router.latestLocation.pathname, firstRef);
     return { keys, frequentFrom: recent.length, options: { backwards, covered, ownCount } };
   };
 
@@ -180,16 +210,24 @@ function createRecentThreadSwitcher(router: AnyRouter, registry: AtomRegistry.At
   const onPointerDown = () => {
     if (view !== null && !view.open.shown) dispatch({ type: "cancel" });
   };
-  const recordVisit = (ref: ScopedThreadRef | null) => {
-    if (ref !== null) recordThreadVisit(scopedThreadKey(ref));
+  const recordVisit = (params: Parameters<typeof resolveThreadRouteTarget>[0]) => {
+    const target = resolveThreadRouteTarget(params);
+    if (target?.kind === "server") recordThreadVisit(scopedThreadKey(target.threadRef));
+    else if (target?.kind === "draft") {
+      const session = useComposerDraftStore.getState().getDraftSession(target.draftId);
+      if (session) {
+        const ref = scopeThreadRef(session.environmentId, session.threadId);
+        recordThreadVisit(scopedThreadKey(ref));
+      }
+    }
   };
 
   const start = () => {
-    recordVisit(routeThreadRef());
+    recordVisit(router.state.matches.at(-1)?.params ?? {});
     const disposers = [
       // onBeforeLoad counts a visit before its route resolves and still fires after redirects like /settings.
       router.subscribe("onBeforeLoad", ({ toLocation }) =>
-        recordVisit(resolveThreadRouteRef(router.matchRoutes(toLocation).at(-1)?.params ?? {})),
+        recordVisit(router.matchRoutes(toLocation).at(-1)?.params ?? {}),
       ),
       registerCommands(
         {
@@ -320,11 +358,13 @@ function RecentThreadRow(props: {
   const status = useChatStatus(thread);
   const statusLabel = useChatStatusLabel(status);
   const gt = useGT();
-  if (thread === null || thread.archivedAt !== null) return null;
+  const draft = thread === null ? readDrafts().get(threadKey) : undefined;
+  if (thread === null ? !draft : thread.archivedAt !== null) return null;
+  const title = thread?.title ?? draft?.title ?? "";
   const current = index === 0 && !view.open.covered;
   const selected = index === view.open.highlight;
   const spoken = [
-    thread.title,
+    title,
     statusLabel,
     current ? gt({ context: "the thread you are on now" })`current` : null,
     gt`${{ position: index + 1 }} of ${{ count: view.open.order.length }}`,
@@ -347,7 +387,8 @@ function RecentThreadRow(props: {
         dispatch({ type: "choose", index });
       }}
     >
-      <span className="min-w-0 flex-1 truncate">{thread.title}</span>
+      <span className="min-w-0 flex-1 truncate">{title}</span>
+      {draft ? <span className="shrink-0 text-muted-foreground text-xs">{gt`Draft`}</span> : null}
       {status ? (
         <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground text-xs">
           {statusLabel}

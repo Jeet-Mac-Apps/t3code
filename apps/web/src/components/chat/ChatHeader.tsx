@@ -2,7 +2,11 @@ import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { contextMenuSourceOf } from "~/contextMenuSource";
-import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import {
+  scopedThreadKey,
+  scopeProjectRef,
+  scopeThreadRef,
+} from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   resolveProjectDisplayTitle,
@@ -15,7 +19,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { scratchProjectDefaultLabel } from "@t3tools/client-runtime/state/scratch-project-title";
-import { ChevronDownIcon, SquarePenIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -49,8 +53,10 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
 import { PerformanceButton } from "./PerformanceButton";
-import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
-import { Button } from "../ui/button";
+import { NewChatButton } from "./NewChatButton";
+import { useQuietThreadShell } from "../../state/entities";
+import { ChatStatusMark, useChatStatus } from "../sidebar/ChatStatusMark";
+import { useSidebarFolders } from "../sidebar/sidebarFolders";
 import { HeaderUsage } from "./HeaderUsage";
 import { UpdateButton } from "./UpdateButton";
 import { GuestShareIndicator } from "./GuestShareControls";
@@ -130,7 +136,6 @@ export const ChatHeader = memo(function ChatHeader({
     canShareWithGuestAtom(originThreadEnvironmentId ?? activeThreadEnvironmentId),
   );
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
-  const handleNewThread = useNewThreadHandler();
   const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
     reportFailure: false,
   });
@@ -196,6 +201,8 @@ export const ChatHeader = memo(function ChatHeader({
   ]);
   const renameCommittedRef = useRef(false);
   const titleButtonRef = useRef<HTMLButtonElement>(null);
+  const chatStatus = useChatStatus(useQuietThreadShell(activeThreadRef));
+  const [, setSidebarFolders] = useSidebarFolders();
   const startRename = () => {
     if (
       !isServerThread ||
@@ -225,6 +232,10 @@ export const ChatHeader = memo(function ChatHeader({
       return;
     }
     if (resolution.action === "noop") return;
+    setSidebarFolders((current) => ({
+      ...current,
+      renamed: [...new Set([...(current.renamed ?? []), activeThreadId as string])],
+    }));
     void updateThreadMetadata({
       environmentId: activeThreadEnvironmentId,
       input: { threadId: activeThreadId, title: resolution.title },
@@ -315,17 +326,10 @@ export const ChatHeader = memo(function ChatHeader({
       onContextMenu={handleHeaderContextMenu}
     >
       {activeProject ? (
-        <Button
-          variant="ghost-muted"
-          size="icon-xs"
-          className="-ms-2 me-1 shrink-0 [-webkit-app-region:no-drag]"
-          aria-label={gt`New chat`}
-          onClick={() =>
-            void handleNewThread(scopeProjectRef(activeThreadEnvironmentId, activeProject.id))
-          }
-        >
-          <SquarePenIcon />
-        </Button>
+        <NewChatButton
+          projectRef={scopeProjectRef(activeThreadEnvironmentId, activeProject.id)}
+          threadKey={scopedThreadKey(activeThreadRef)}
+        />
       ) : null}
       <WorkspaceBreadcrumb
         ariaLabel={gt`Thread breadcrumb`}
@@ -366,7 +370,7 @@ export const ChatHeader = memo(function ChatHeader({
             </WorkspaceBreadcrumbSeparator>
           </>
         ) : null}
-        <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
+        <WorkspaceBreadcrumbItem current className="flex min-w-10 flex-1 items-center gap-1.5">
           {renamingTitle !== null ? (
             <input
               autoFocus
@@ -444,6 +448,7 @@ export const ChatHeader = memo(function ChatHeader({
               </T>
             </SharedTooltipTrigger>
           ) : null}
+          <ChatStatusMark status={chatStatus} />
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}

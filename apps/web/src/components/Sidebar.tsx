@@ -86,6 +86,7 @@ import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from "lucide-react";
 import {
   memo,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -261,7 +262,8 @@ import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { blockConfirmationShortcut, isInsideKeybindingCapture } from "../shortcuts/dispatcher";
 import { Button } from "./ui/button";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
-import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
+import { SidebarContent, SidebarGroup, useSidebar, useSidebarMobile } from "./ui/sidebar";
+import { useSidebarFolders } from "./sidebar/sidebarFolders";
 import {
   joinableGroups,
   openThreadGroupDialog,
@@ -1119,6 +1121,28 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const { handleNewThread } = newThreadContext;
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const claudeSidebar = useReloadClaudeSidebar();
+  const [, setSidebarFolders] = useSidebarFolders();
+  const fileNewChat = (environmentId: EnvironmentId, threadId: ThreadId, section: string) => {
+    const key = scopedThreadKey(scopeThreadRef(environmentId, threadId));
+    setSidebarFolders((current) => ({
+      ...current,
+      filedIn: { ...current.filedIn, [key]: section },
+    }));
+  };
+  const { open: sidebarOpen } = useSidebar();
+  const reloadOnKey = useEffectEvent((event: KeyboardEvent) => {
+    if (!sidebarOpen || !event.metaKey || event.shiftKey || event.altKey || event.ctrlKey) return;
+    if (event.key.toLowerCase() !== "r" || event.defaultPrevented) return;
+    // Stops the app menu's Reload, which the same keys would otherwise run.
+    event.preventDefault();
+    void claudeSidebar.reload();
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a window key listener
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => reloadOnKey(event);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const clearSelection = useThreadSelectionStore((s) => s.clearSelection);
   const toggleThreadSelection = useThreadSelectionStore((s) => s.toggleThread);
   const rangeSelectTo = useThreadSelectionStore((s) => s.rangeSelectTo);
@@ -3871,8 +3895,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             }}
           >
             <SidebarThreadHeader
-              onReload={() => void claudeSidebar.reload()}
-              isReloading={claudeSidebar.isReloading}
               hasProjects={projectScopeKeys.length > 0 || excludedIds.length > 0}
               projectScope={
                 <SidebarProjectScopeMenu
@@ -4110,13 +4132,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 onToggleWorking={toggleWorkingShelf}
                 routeThreadKey={routeRowThreadKey}
                 onOpen={navigateToThread}
-                onNewThread={(group, project) => {
+                onNewThread={(group, project, section) => {
                   const ref = project
                     ? scopeProjectRef(project.environmentId, project.projectId)
                     : newThreadContext.defaultProjectRef;
                   if (!ref) return openCommandPalette({ open: "new-thread-in" });
                   if (isMobile) setOpenMobile(false);
-                  void handleNewThread(ref, { group });
+                  void handleNewThread(ref, { group }).then((opened) => {
+                    if (section && opened) fileNewChat(ref.environmentId, opened.threadId, section);
+                  });
                 }}
                 onContextMenu={(ref, position, source) =>
                   handleThreadContextMenu(ref, position, source, false, false)

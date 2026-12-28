@@ -8,7 +8,7 @@ import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
-import { ChevronRightIcon, CloudIcon, SquarePenIcon } from "lucide-react";
+import { ChevronRightIcon, CloudIcon, FolderIcon, LayersIcon, SquarePenIcon } from "lucide-react";
 import {
   type DragEvent as ReactDragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -28,12 +28,20 @@ import { cn } from "../../lib/utils";
 import { readLocalApi } from "../../localApi";
 import { useProjects } from "../../state/entities";
 import { shellEnvironment } from "../../state/shell";
-import { usePrimaryEnvironmentId } from "../../state/environments";
+import { threadEnvironment } from "../../state/threads";
+import { useEnvironments, usePrimaryEnvironmentId } from "../../state/environments";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
 import { useSetThreadGroups } from "../ThreadGroupDialog";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { appOfChat } from "./appOfChat";
 import { ChatStatusMark, useChatStatus } from "./ChatStatusMark";
+import {
+  PROJECT_COLORS,
+  PROJECT_ICONS,
+  type ProjectColor,
+  type ProjectIcon,
+  projectLook,
+} from "./projectLooks";
 import { arrangeChats, type DropZone, moveChat } from "./chatArrangement";
 import { useSidebarFolders } from "./sidebarFolders";
 import { readThreadDrag, THREAD_DRAG_TYPE, writeThreadDrag } from "./threadDrag";
@@ -77,13 +85,17 @@ function ContinueLabel() {
   return gt`Continue in new chat`;
 }
 
-function NameInput(props: { initial: string; onDone: (name: string | null) => void }) {
+function NameInput(props: {
+  initial: string;
+  label?: string;
+  onDone: (name: string | null) => void;
+}) {
   const gt = useGT();
   return (
     <input
       autoFocus
-      aria-label={gt`Folder name`}
-      placeholder={gt`Folder name`}
+      aria-label={props.label ?? gt`Folder name`}
+      placeholder={props.label ?? gt`Folder name`}
       defaultValue={props.initial}
       maxLength={80}
       onFocus={(event) => event.target.select()}
@@ -104,11 +116,15 @@ function Section(props: {
   open: boolean;
   onToggle: () => void;
   action?: ReactNode;
-  /** A folder inside a group reads lightly slanted. */
-  nested?: boolean;
+  /** A project reads bold; a folder or section inside it semibold and lightly slanted. */
+  level?: "project" | "folder";
+  icon?: ReactNode;
+  /** The project's colour, drawn as a guide line beside its contents. */
+  tint?: string | undefined;
   onMenu?: (position: { x: number; y: number }) => void;
   /** Takes chats dropped anywhere on the section. */
   onDropChat?: (key: string) => void;
+  onRename?: () => void;
   children: ReactNode;
 }) {
   const [dropping, setDropping] = useState(false);
@@ -147,9 +163,20 @@ function Section(props: {
           type="button"
           aria-expanded={props.open}
           onClick={props.onToggle}
-          className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-left text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          onDoubleClick={props.onRename}
+          className={cn(
+            "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            props.level === "project"
+              ? "font-bold text-foreground"
+              : props.level === "folder"
+                ? "font-semibold text-foreground/80"
+                : "font-medium text-muted-foreground",
+          )}
         >
-          <span className={cn("min-w-0 truncate", props.nested && "-skew-x-6")}>{props.label}</span>
+          {props.icon}
+          <span className={cn("min-w-0 truncate", props.level === "folder" && "-skew-x-6")}>
+            {props.label}
+          </span>
           {props.count === undefined ? null : (
             <span className="shrink-0 font-normal tabular-nums opacity-60">{props.count}</span>
           )}
@@ -163,7 +190,14 @@ function Section(props: {
         </button>
         {props.action}
       </div>
-      {props.open ? <ul className="flex flex-col gap-px pt-px pb-2">{props.children}</ul> : null}
+      {props.open ? (
+        <ul
+          className={cn("flex flex-col gap-px pt-px pb-2", props.tint && "ml-4 border-l pl-1")}
+          style={props.tint ? { borderColor: `${props.tint}55` } : undefined}
+        >
+          {props.children}
+        </ul>
+      ) : null}
     </li>
   );
 }
@@ -184,10 +218,11 @@ export function ProjectThreadList(props: {
   onToggleWorking: () => void;
   routeThreadKey: string | null;
   onOpen: (ref: ScopedThreadRef) => void;
-  /** `project` is the app folder the new chat should start in. */
+  /** `project` is the app folder the new chat should start in; `section` files it there. */
   onNewThread: (
     group: ThreadGroup,
     project?: { environmentId: EnvironmentId; projectId: ProjectId },
+    section?: string,
   ) => void;
   onContextMenu: (
     ref: ScopedThreadRef,
@@ -200,6 +235,7 @@ export function ProjectThreadList(props: {
   const gt = useGT();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projects = useProjects();
+  const { environments } = useEnvironments();
   const [expanded, setExpanded] = useLocalStorage(EXPANDED_GROUPS_KEY, [], ExpandedGroups);
 
   const [arrangement, setArrangement] = useLocalStorage(
@@ -260,6 +296,17 @@ export function ProjectThreadList(props: {
       event.preventDefault();
       props.onContextMenu(ref, { x: event.clientX, y: event.clientY }, contextMenuSourceOf(event));
     };
+    if (renaming === key) {
+      return (
+        <li key={key} className="list-none" style={{ paddingLeft: `${depth * 14}px` }}>
+          <NameInput
+            label={gt`Chat name`}
+            initial={thread.title}
+            onDone={(title) => renameChat(thread, title)}
+          />
+        </li>
+      );
+    }
     return (
       <li key={key} className="list-none" style={{ paddingLeft: `${depth * 14}px` }}>
         <button
@@ -303,10 +350,11 @@ export function ProjectThreadList(props: {
               props.onOpen(ref);
             }
           }}
+          onDoubleClick={() => setRenaming(key)}
           onKeyDown={(event) => handleRowKey(event, key)}
           onContextMenu={openMenu}
           className={cn(
-            "group/chat flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            "group/chat flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-sm font-medium transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
             key === props.routeThreadKey ? "bg-accent text-foreground" : "text-foreground/80",
             selected.has(key) && "bg-primary/20 text-foreground hover:bg-primary/25",
             over?.key === key &&
@@ -415,6 +463,8 @@ export function ProjectThreadList(props: {
       separatorBefore?: boolean;
       destructive?: boolean;
       disabled?: boolean;
+      checked?: boolean;
+      children?: ReadonlyArray<{ id: T; label: string; checked?: boolean }>;
     }>,
     position: { x: number; y: number },
   ) => (await readLocalApi()?.contextMenu.show(items, position)) ?? null;
@@ -426,6 +476,20 @@ export function ProjectThreadList(props: {
   for (const { group } of filed) {
     if (group && !groups.has(group.id)) groups.set(group.id, group);
   }
+  const updateMetadata = useAtomCommand(threadEnvironment.updateMetadata);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const renameChat = (thread: EnvironmentThreadShell, title: string | null) => {
+    setRenaming(null);
+    if (!title || title === thread.title) return;
+    setFolders((current) => ({
+      ...current,
+      renamed: [...new Set([...(current.renamed ?? []), thread.id as string])],
+    }));
+    void updateMetadata({
+      environmentId: thread.environmentId,
+      input: { threadId: thread.id, title },
+    });
+  };
   const rows = (chats: ReadonlyArray<EnvironmentThreadShell>) => {
     const byKey = new Map(
       chats.map((thread) => [
@@ -451,123 +515,165 @@ export function ProjectThreadList(props: {
       <SquarePenIcon aria-hidden className="size-3.5" />
     </button>
   );
-  // Inside a group, each app's chats get a folder of their own, beside the ones made by hand.
-  const groupContents = (group: ThreadGroup) => {
-    const chats = filed
+  type Folder = {
+    project: { environmentId: EnvironmentId; projectId: ProjectId } | undefined;
+    path: string | undefined;
+    cloud: boolean;
+    chats: EnvironmentThreadShell[];
+  };
+  const chatsOf = (group: ThreadGroup) =>
+    filed
       .filter((thread) => thread.group?.id === group.id)
       .toSorted((a, b) => recency(b) - recency(a));
-    const apps = new Map<
-      string,
-      { project: (typeof projects)[number] | undefined; chats: typeof chats }
-    >();
+  // Inside a project: one folder per environment (app or cloud), beside the sections made by hand.
+  const foldersOf = (group: ThreadGroup) => {
+    const apps = new Map<string, Folder>();
     const custom = folders.custom[group.id] ?? [];
-    for (const name of custom) apps.set(name, { project: undefined, chats: [] });
-    const loose: typeof chats = [];
-    for (const thread of chats) {
+    for (const name of custom) {
+      apps.set(name, { project: undefined, path: undefined, cloud: false, chats: [] });
+    }
+    const loose: EnvironmentThreadShell[] = [];
+    for (const thread of chatsOf(group)) {
       const own = projects.filter((candidate) => candidate.environmentId === thread.environmentId);
       const moved =
         folders.filedIn[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))];
+      const cloud = thread.environmentId !== primaryEnvironmentId;
       const project =
-        moved === undefined ? appOfChat(thread, own) : own.find((other) => other.title === moved);
-      const name = moved ?? project?.title;
+        moved !== undefined
+          ? own.find((other) => other.title === moved)
+          : cloud
+            ? own.find((other) => other.id === thread.projectId)
+            : appOfChat(thread, own);
+      const name =
+        moved ??
+        (cloud
+          ? environments.find((entry) => entry.environmentId === thread.environmentId)?.label
+          : project?.title);
       if (!name || name === group.name) {
         loose.push(thread);
         continue;
       }
-      const entry = apps.get(name) ?? { project, chats: [] };
-      entry.project ??= project;
+      const entry = apps.get(name) ?? { project: undefined, path: undefined, cloud, chats: [] };
+      if (project && !entry.project) {
+        entry.project = { environmentId: project.environmentId, projectId: project.id };
+        entry.path = project.workspaceRoot;
+      }
       entry.chats.push(thread);
       apps.set(name, entry);
     }
+    // A project whose chats all sit in one environment is that environment: no extra folder.
+    const [first, ...others] = apps;
+    const only =
+      first && others.length === 0 && loose.length === 0 && !custom.includes(first[0])
+        ? first[1]
+        : undefined;
+    return { apps, custom, loose, only };
+  };
 
-    const folderMenu = async (
-      name: string,
-      app: { project: (typeof projects)[number] | undefined; chats: typeof chats },
-      position: { x: number; y: number },
-    ) => {
-      const { project } = app;
-      const isCustom = custom.includes(name);
-      const picked = await showMenu(
-        [
-          { id: "new", label: gt`New chat` },
-          ...(project
-            ? [
-                { id: "reveal", label: gt`Show in Finder`, separatorBefore: true },
-                { id: "path", label: gt`Copy path` },
-              ]
-            : []),
-          { id: "name", label: gt`Copy name`, separatorBefore: !project },
-          ...(isCustom
-            ? [
-                { id: "rename", label: gt`Rename folder`, separatorBefore: true },
-                { id: "remove", label: gt`Remove folder` },
-              ]
-            : []),
-          {
-            id: "archive",
-            label: gt`Archive all chats`,
-            separatorBefore: true,
-            destructive: true,
-            disabled: app.chats.length === 0,
-          },
-        ],
-        position,
-      );
-      if (picked === "new") {
-        props.onNewThread(
-          group,
-          project && { environmentId: project.environmentId, projectId: project.id },
-        );
-      } else if (picked === "reveal" && project) {
-        void openInEditor({
-          environmentId: project.environmentId,
-          input: { cwd: project.workspaceRoot, editor: "file-manager" },
-        });
-      } else if (picked === "path" && project) copy(project.workspaceRoot);
-      else if (picked === "name") copy(name);
-      else if (picked === "rename") setNaming({ groupId: group.id, from: name });
-      else if (picked === "remove") removeFolder(group.id, name);
-      else if (picked === "archive") props.onArchiveChats(keysOf(app.chats));
-    };
+  const revealItems = (path: string | undefined) =>
+    path
+      ? [
+          { id: "reveal", label: gt`Show in Finder`, separatorBefore: true },
+          { id: "path", label: gt`Copy path` },
+        ]
+      : [];
+  const pickPath = (picked: string | null, folder: Folder | undefined) => {
+    if (!folder?.path || !folder.project) return;
+    if (picked === "path") copy(folder.path);
+    else if (picked === "reveal") {
+      void openInEditor({
+        environmentId: folder.project.environmentId,
+        input: { cwd: folder.path, editor: "file-manager" },
+      });
+    }
+  };
+  const newChatIn = (group: ThreadGroup, name: string, folder: Folder) =>
+    props.onNewThread(
+      group,
+      folder.project,
+      (folders.custom[group.id] ?? []).includes(name) ? name : undefined,
+    );
 
+  const folderMenu = async (
+    group: ThreadGroup,
+    name: string,
+    folder: Folder,
+    position: { x: number; y: number },
+  ) => {
+    const isCustom = (folders.custom[group.id] ?? []).includes(name);
+    const picked = await showMenu(
+      [
+        { id: "new", label: gt`New chat` },
+        ...revealItems(folder.path),
+        { id: "name", label: gt`Copy name`, separatorBefore: !folder.path },
+        ...(isCustom
+          ? [
+              { id: "rename", label: gt`Rename section`, separatorBefore: true },
+              { id: "remove", label: gt`Remove section` },
+            ]
+          : []),
+        {
+          id: "archive",
+          label: gt`Archive all chats`,
+          separatorBefore: true,
+          destructive: true,
+          disabled: folder.chats.length === 0,
+        },
+      ],
+      position,
+    );
+    if (picked === "new") newChatIn(group, name, folder);
+    else if (picked === "name") copy(name);
+    else if (picked === "rename") setNaming({ groupId: group.id, from: name });
+    else if (picked === "remove") removeFolder(group.id, name);
+    else if (picked === "archive") props.onArchiveChats(keysOf(folder.chats));
+    else pickPath(picked, folder);
+  };
+
+  const groupContents = (group: ThreadGroup, tint: string) => {
+    const { apps, custom, loose, only } = foldersOf(group);
+    const naming_ = naming?.groupId === group.id ? naming : null;
+    if (only && !naming_) return rows(only.chats);
     return (
       <>
-        {naming?.groupId === group.id && naming.from === null ? (
+        {naming_ && naming_.from === null ? (
           <li className="list-none pl-2">
             <NameInput initial="" onDone={nameFolder} />
           </li>
         ) : null}
-        {[...apps].map(([name, app]) => {
+        {[...apps].map(([name, folder]) => {
           const id = `${group.id}/${name}`;
-          if (naming?.groupId === group.id && naming.from === name) {
+          if (naming_?.from === name) {
             return (
               <li key={id} className="list-none pl-2">
                 <NameInput initial={name} onDone={nameFolder} />
               </li>
             );
           }
+          const Icon = folder.cloud ? CloudIcon : custom.includes(name) ? LayersIcon : FolderIcon;
           return (
             <Section
               key={id}
-              nested
+              level="folder"
+              tint={tint}
+              icon={
+                <Icon
+                  aria-hidden
+                  className="size-3.5 shrink-0 opacity-90"
+                  style={{ color: tint }}
+                />
+              }
               label={name}
+              {...(custom.includes(name)
+                ? { onRename: () => setNaming({ groupId: group.id, from: name }) }
+                : {})}
               open={expanded.includes(id)}
               onToggle={() => toggle(id)}
-              onMenu={(position) => void folderMenu(name, app, position)}
+              onMenu={(position) => void folderMenu(group, name, folder, position)}
               onDropChat={(key) => fileChats(group, name, key)}
-              action={newChatButton(name, () =>
-                props.onNewThread(
-                  group,
-                  app.project && {
-                    environmentId: app.project.environmentId,
-                    projectId: app.project.id,
-                  },
-                ),
-              )}
+              action={newChatButton(name, () => newChatIn(group, name, folder))}
             >
-              <li className="list-none pl-3">
-                <ul className="flex flex-col gap-px">{rows(app.chats)}</ul>
-              </li>
+              {rows(folder.chats)}
             </Section>
           );
         })}
@@ -576,12 +682,67 @@ export function ProjectThreadList(props: {
     );
   };
 
+  const setLook = (
+    groupId: string,
+    look: { color?: ProjectColor; icon?: ProjectIcon; name?: string },
+  ) =>
+    setFolders((current) => ({
+      ...current,
+      looks: { ...current.looks, [groupId]: { ...current.looks?.[groupId], ...look } },
+    }));
+  const colorNames: Record<ProjectColor, string> = {
+    blue: gt`Blue`,
+    sky: gt`Sky`,
+    teal: gt`Teal`,
+    green: gt`Green`,
+    amber: gt`Amber`,
+    orange: gt`Orange`,
+    rose: gt`Rose`,
+    violet: gt`Violet`,
+  };
+  const iconNames: Record<ProjectIcon, string> = {
+    apps: gt`Window`,
+    work: gt`Briefcase`,
+    video: gt`Clapperboard`,
+    apple: gt`Apple`,
+    study: gt`Graduation cap`,
+    code: gt`Code`,
+    bot: gt`Bot`,
+    game: gt`Gamepad`,
+    person: gt`Person`,
+    chip: gt`Chip`,
+    terminal: gt`Terminal`,
+    box: gt`Box`,
+  };
+
   const groupMenu = async (group: ThreadGroup, position: { x: number; y: number }) => {
-    const chats = filed.filter((thread) => thread.group?.id === group.id);
-    const picked = await showMenu(
+    const chats = chatsOf(group);
+    const { only } = foldersOf(group);
+    const look = projectLook(group.name, folders.looks?.[group.id]);
+    const picked = await showMenu<string>(
       [
         { id: "new", label: gt`New chat` },
-        { id: "folder", label: gt`New folder` },
+        { id: "folder", label: gt`New section` },
+        {
+          id: "color",
+          label: gt`Colour`,
+          separatorBefore: true,
+          children: Object.entries(colorNames).map(([id, label]) => ({
+            id: `color:${id}`,
+            label,
+            checked: id === look.color,
+          })),
+        },
+        {
+          id: "icon",
+          label: gt`Icon`,
+          children: Object.entries(iconNames).map(([id, label]) => ({
+            id: `icon:${id}`,
+            label,
+            checked: id === look.icon,
+          })),
+        },
+        ...revealItems(only?.path),
         { id: "collapse", label: gt`Collapse all folders`, separatorBefore: true },
         { id: "name", label: gt`Copy name` },
         {
@@ -594,31 +755,62 @@ export function ProjectThreadList(props: {
       ],
       position,
     );
-    if (picked === "new") props.onNewThread(group);
+    if (picked === "new") props.onNewThread(group, only?.project);
     else if (picked === "folder") {
       setExpanded((ids) => (ids.includes(group.id) ? ids : [...ids, group.id]));
       setNaming({ groupId: group.id, from: null });
+    } else if (picked?.startsWith("color:")) {
+      setLook(group.id, { color: picked.slice(6) as ProjectColor });
+    } else if (picked?.startsWith("icon:")) {
+      setLook(group.id, { icon: picked.slice(5) as ProjectIcon });
     } else if (picked === "collapse") {
       setExpanded((ids) => ids.filter((id) => !id.startsWith(`${group.id}/`)));
     } else if (picked === "name") copy(group.name);
     else if (picked === "archive") props.onArchiveChats(keysOf(chats));
+    else pickPath(picked, only);
   };
 
   return (
     <ul data-chat-list className="flex flex-1 flex-col gap-0.5">
-      {[...groups.values()].map((group) => (
-        <Section
-          key={group.id}
-          label={group.name}
-          open={expanded.includes(group.id)}
-          onToggle={() => toggle(group.id)}
-          onMenu={(position) => void groupMenu(group, position)}
-          onDropChat={(key) => fileChats(group, null, key)}
-          action={newChatButton(group.name, () => props.onNewThread(group))}
-        >
-          {expanded.includes(group.id) ? groupContents(group) : null}
-        </Section>
-      ))}
+      {[...groups.values()].map((group) => {
+        const look = projectLook(group.name, folders.looks?.[group.id]);
+        const Icon = PROJECT_ICONS[look.icon];
+        const tint = PROJECT_COLORS[look.color];
+        const name = folders.looks?.[group.id]?.name ?? group.name;
+        if (renaming === group.id) {
+          return (
+            <li key={group.id} className="list-none">
+              <NameInput
+                label={gt`Project name`}
+                initial={name}
+                onDone={(next) => {
+                  setRenaming(null);
+                  if (next) setLook(group.id, { name: next });
+                }}
+              />
+            </li>
+          );
+        }
+        return (
+          <Section
+            key={group.id}
+            onRename={() => setRenaming(group.id)}
+            level="project"
+            tint={tint}
+            icon={<Icon aria-hidden className="size-4 shrink-0" style={{ color: tint }} />}
+            label={name}
+            open={expanded.includes(group.id)}
+            onToggle={() => toggle(group.id)}
+            onMenu={(position) => void groupMenu(group, position)}
+            onDropChat={(key) => fileChats(group, null, key)}
+            action={newChatButton(group.name, () =>
+              props.onNewThread(group, foldersOf(group).only?.project),
+            )}
+          >
+            {expanded.includes(group.id) ? groupContents(group, tint) : null}
+          </Section>
+        );
+      })}
       {rows(idle.filter((thread) => !thread.group))}
       <li aria-hidden className="min-h-2 flex-1 list-none" />
       {working.length > 0 ? (

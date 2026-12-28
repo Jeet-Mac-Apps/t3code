@@ -1,7 +1,10 @@
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
+import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
+import { PieChartIcon } from "lucide-react";
 import { createContext, use } from "react";
 
+import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
 import { Button } from "../ui/button";
@@ -49,11 +52,18 @@ export function ContextMeter() {
   const usage = use(ComposerContextWindow);
   const compact = use(ComposerCompact);
   const locale = useFormattingLocale();
+  const [usedOnly, setUsedOnly] = useLocalStorage(
+    "t3code:context-share-of-used",
+    false,
+    Schema.Boolean,
+  );
   // A new chat has used nothing yet; the ring still sits there so the composer never shifts.
   if (!usage?.maxTokens) {
     return (
       <Popover>
         <PopoverTrigger
+          openOnHover
+          delay={100}
           render={<button type="button" aria-label={gt`Context 0% used`} className={TRIGGER} />}
         >
           <Ring percent={0} color={BLUE} />
@@ -79,9 +89,13 @@ export function ContextMeter() {
     // Whatever the provider does not itemise.
     { label: gt`Other`, tokens: usage.usedTokens - cached - input - output, color: "#64748b" },
   ].filter((part) => part.tokens > 0);
+  // What the percentages are out of: the whole window, or only what is used.
+  const whole = usedOnly ? Math.max(1, usage.usedTokens) : max;
   return (
     <Popover>
       <PopoverTrigger
+        openOnHover
+        delay={100}
         render={
           <button type="button" aria-label={gt`Context ${{ percent }}% used`} className={TRIGGER} />
         }
@@ -90,28 +104,48 @@ export function ContextMeter() {
       </PopoverTrigger>
       <PopoverPopup side="top" align="start">
         <div className="flex w-56 flex-col gap-2 text-xs">
-          <p className="font-medium text-sm">
-            {formatContextWindowTokens(usage.usedTokens, locale)} /{" "}
-            {formatContextWindowTokens(max, locale)}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-medium text-sm">
+              {formatContextWindowTokens(usage.usedTokens, locale)} /{" "}
+              {formatContextWindowTokens(max, locale)}
+            </p>
+            <Button
+              size="icon-micro"
+              variant="ghost-muted"
+              aria-pressed={usedOnly}
+              aria-label={gt`Percentages of used tokens only`}
+              title={usedOnly ? gt`Share of used tokens` : gt`Share of the whole window`}
+              onClick={() => setUsedOnly((value) => !value)}
+            >
+              <PieChartIcon className={usedOnly ? "text-primary" : undefined} />
+            </Button>
+          </div>
           <span className="flex h-2 overflow-hidden rounded-full bg-foreground/15">
             {parts.map((part) => (
               <span
                 key={part.label}
-                style={{ width: `${(part.tokens / max) * 100}%`, backgroundColor: part.color }}
+                style={{ width: `${(part.tokens / whole) * 100}%`, backgroundColor: part.color }}
               />
             ))}
           </span>
           {[
             ...parts,
-            { label: gt`Free`, tokens: Math.max(0, max - usage.usedTokens), color: "#5b9dff33" },
+            ...(usedOnly
+              ? []
+              : [
+                  {
+                    label: gt`Free`,
+                    tokens: Math.max(0, max - usage.usedTokens),
+                    color: "#5b9dff33",
+                  },
+                ]),
           ].map((part) => (
             <p key={part.label} className="flex items-center gap-2">
               <span className="size-2 rounded-full" style={{ backgroundColor: part.color }} />
               <span className="flex-1 text-muted-foreground">{part.label}</span>
               <span className="tabular-nums">{formatContextWindowTokens(part.tokens, locale)}</span>
               <span className="w-8 text-end text-muted-foreground tabular-nums">
-                {Math.round((part.tokens / max) * 100)}%
+                {Math.round((part.tokens / whole) * 100)}%
               </span>
             </p>
           ))}

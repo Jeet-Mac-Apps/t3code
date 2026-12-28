@@ -9,9 +9,12 @@ import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
-import { FolderPlusIcon, ListTreeIcon } from "lucide-react";
+import { FolderPlusIcon } from "lucide-react";
 import { useAtomValue } from "@effect/atom-react";
-import { useEffect, useRef, useState } from "react";
+import { draftSendGroup } from "../../lib/draftThreadGroup";
+import { PROJECT_COLORS, PROJECT_ICONS, projectLook } from "../sidebar/projectLooks";
+import { useSidebarFolders } from "../sidebar/sidebarFolders";
+import { useEffect, useRef, useState, createElement } from "react";
 
 import { openCommandPalette } from "~/commandPaletteBus";
 import { shortcutLabelForCommand } from "~/keybindings";
@@ -90,13 +93,16 @@ export function DraftHeroHeadline({
   const isTriageDraftPrompt = useComposerDraftStore((store) =>
     draftId ? isTriagePrompt(store.getComposerDraft(draftId)?.prompt ?? "") : false,
   );
-  const groupName = useComposerDraftStore((store) =>
-    draftId ? (store.getDraftSession(draftId)?.group?.name ?? null) : null,
+  const draftGroup = useComposerDraftStore((store) =>
+    draftId ? store.getDraftSession(draftId)?.group : undefined,
   );
-  // A machine with Thread groups off starts the thread ungrouped, so the draft names no group.
-  const sendsToGroup =
-    environments.find((entry) => entry.environmentId === activeProjectRef?.environmentId)
-      ?.serverConfig?.settings.threadGroupsEnabled === true;
+  const [sidebarFolders] = useSidebarFolders();
+  // The sidebar's project for this chat, with its own name and icon.
+  const group =
+    activeProjectRef === null
+      ? undefined
+      : draftSendGroup(draftGroup, activeProjectRef.environmentId, activeProjectRef.projectId);
+  const groupLook = group && projectLook(group.name, sidebarFolders.looks?.[group.id]);
   const openAddProject = () => openCommandPalette({ open: "add-project", draftId });
   const { scratchEnvironmentId, scratchWorkspaceRootFor, openScratchProject } = useScratchProject();
   const openProjectDraft = useNewThreadHandler();
@@ -276,8 +282,21 @@ export function DraftHeroHeadline({
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col items-center">
       {hasResolvedProject && !isNoProject ? (
-        <DraftHeroProjectHeading projectName={resolvedProjectTitle ?? gt`Choose a project`}>
-          {projectSelector}
+        <DraftHeroProjectHeading
+          projectName={group?.name ?? resolvedProjectTitle ?? gt`Choose a project`}
+        >
+          {group && groupLook ? (
+            <span className="inline-flex items-center gap-2 font-bold">
+              {createElement(PROJECT_ICONS[groupLook.icon], {
+                "aria-hidden": true,
+                className: "size-6",
+                style: { color: PROJECT_COLORS[groupLook.color] },
+              })}
+              {sidebarFolders.looks?.[group.id]?.name ?? group.name}
+            </span>
+          ) : (
+            projectSelector
+          )}
         </DraftHeroProjectHeading>
       ) : (
         <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
@@ -295,12 +314,6 @@ export function DraftHeroHeadline({
       {scratchWorkspaceRoot === null ? null : (
         <p className="mt-2 flex h-6 w-full items-center justify-center text-sm">
           {isNoProject ? projectSelector : orStartWithoutProject}
-        </p>
-      )}
-      {groupName === null || !sendsToGroup ? null : (
-        <p className="mt-2 flex max-w-full items-center justify-center gap-1.5 text-muted-foreground text-sm">
-          <ListTreeIcon aria-hidden className="size-4 shrink-0" />
-          <span className="min-w-0 truncate">{gt`In group ${{ name: groupName }}`}</span>
         </p>
       )}
     </div>

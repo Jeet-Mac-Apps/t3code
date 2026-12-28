@@ -877,6 +877,8 @@ export function ComposerAttachButton({
       <SharedTooltipTrigger
         render={
           <MenuTrigger
+            openOnHover
+            delay={100}
             render={<Button type="button" variant="ghost" size="icon-sm" aria-label={label} />}
           />
         }

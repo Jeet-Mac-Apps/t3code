@@ -1,7 +1,9 @@
+import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { currentThreadGroup } from "@t3tools/client-runtime/state/thread-groups";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 
+import { readThreadVisits } from "../components/recentThreads/recentThreadVisitsStore";
 import { getLocalStorageItem } from "../hooks/useLocalStorage";
 import { CLAUDE_SIDEBAR_KEY, ClaudeSidebar } from "../hooks/useReloadClaudeSidebar";
 import {
@@ -26,11 +28,22 @@ export function draftSendGroup(
   if (group) return currentThreadGroup(group, threads);
   const projects = readProjects().filter((project) => project.environmentId === environmentId);
   const project = projects.find((candidate) => candidate.id === projectId);
-  if (!project || project.isScratch) return undefined;
-  return groupOfProject({
-    project,
-    projects,
-    threads: threads.filter((thread) => thread.environmentId === environmentId),
-    folders: getLocalStorageItem(CLAUDE_SIDEBAR_KEY, ClaudeSidebar)?.folders ?? [],
-  });
+  const fitting =
+    project && !project.isScratch
+      ? groupOfProject({
+          project,
+          projects,
+          threads: threads.filter((thread) => thread.environmentId === environmentId),
+          folders: getLocalStorageItem(CLAUDE_SIDEBAR_KEY, ClaudeSidebar)?.folders ?? [],
+        })
+      : undefined;
+  if (fitting) return fitting;
+  // Nothing fits this folder: the project of the chat looked at last.
+  for (const key of readThreadVisits()) {
+    const visited = threads.find(
+      (thread) => scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)) === key,
+    );
+    if (visited?.group && visited.environmentId === environmentId) return visited.group;
+  }
+  return undefined;
 }

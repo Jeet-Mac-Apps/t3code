@@ -5128,7 +5128,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     >
       {remoteControlSlot && selectedProvider === "claudeAgent"
         ? createPortal(
-            <label className="flex cursor-pointer items-center gap-2 text-muted-foreground">
+            <label className="flex cursor-pointer items-center justify-between gap-2 border-t px-3 py-2 text-muted-foreground text-sm">
               {gt`Remote Control`}
               <Switch
                 size="sm"

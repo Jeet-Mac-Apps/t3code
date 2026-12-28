@@ -97,9 +97,9 @@ export function useReloadClaudeSidebar() {
           .map((thread) => [thread.id as string, thread]),
       );
       const folders = new Map(desktop.folders.map((folder) => [folder.name, folder]));
-      const moved = new Set(
-        (getLocalStorageItem(SIDEBAR_FOLDERS_KEY, SidebarFolders) ?? NO_SIDEBAR_FOLDERS).moved,
-      );
+      const stored = getLocalStorageItem(SIDEBAR_FOLDERS_KEY, SidebarFolders) ?? NO_SIDEBAR_FOLDERS;
+      const moved = new Set(stored.moved);
+      const renamed = new Set(stored.renamed);
       const activity: Record<string, number> = {};
       for (const session of desktop.sessions) {
         const [thread, ...copies] = session.threadIds.flatMap((id) => threads.get(id) ?? []);
@@ -129,7 +129,7 @@ export function useReloadClaudeSidebar() {
           });
         }
         const title = session.title.trim();
-        if (title !== "" && title !== thread.title) {
+        if (title !== "" && title !== thread.title && !renamed.has(thread.id)) {
           await updateMetadata({ environmentId, input: { threadId, title } });
         }
       }

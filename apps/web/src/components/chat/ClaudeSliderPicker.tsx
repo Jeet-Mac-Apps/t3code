@@ -134,6 +134,8 @@ export function ClaudeSliderPicker(props: {
   return (
     <Popover open={props.open && !props.disabled} onOpenChange={props.onOpenChange}>
       <PopoverTrigger
+        openOnHover
+        delay={100}
         render={
           <ComposerControl
             size={props.size}
