@@ -161,6 +161,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
       const group = draftSendGroup(
         draftId ? useComposerDraftStore.getState().getDraftSession(draftId)?.group : undefined,
         environmentId,
+        project.id,
       );
       const starts = Promise.all(
         targets.map(async (target) => {

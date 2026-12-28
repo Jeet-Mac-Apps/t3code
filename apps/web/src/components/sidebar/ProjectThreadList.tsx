@@ -1,17 +1,13 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
-import {
-  resolveThreadListRowStatus,
-  hasUnseenCompletion,
-} from "@t3tools/client-runtime/state/thread-status";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
 import * as Schema from "effect/Schema";
-import { CheckIcon, ChevronRightIcon, CloudIcon, SquarePenIcon } from "lucide-react";
+import { ChevronRightIcon, CloudIcon, SquarePenIcon } from "lucide-react";
 import {
   type DragEvent as ReactDragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -31,10 +27,9 @@ import { cn } from "../../lib/utils";
 import { useProjects } from "../../state/entities";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useThreadSelectionStore } from "../../threadSelectionStore";
-import { useUiStateStore } from "../../uiStateStore";
 import { contextMenuSourceOf } from "../../contextMenuSource";
-import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { appOfChat } from "./appOfChat";
+import { ChatStatusMark, useChatStatus } from "./ChatStatusMark";
 import { arrangeChats, type DropZone, moveChat } from "./chatArrangement";
 import { writeThreadDrag } from "./threadDrag";
 
@@ -53,46 +48,8 @@ function dropZone(event: ReactDragEvent): DropZone {
   return event.clientY < top + height / 2 ? "before" : "after";
 }
 
-function StatusMark({ thread }: { thread: EnvironmentThreadShell }) {
-  const gt = useGT();
-  const threadKey = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
-  const localLastVisitedAt = useUiStateStore((state) => state.threadLastVisitedAtById[threadKey]);
-  const lastVisitedAt = resolveThreadLastVisitedAt(thread.lastVisitedAt, localLastVisitedAt);
-  const status = resolveThreadListRowStatus({ ...thread, lastVisitedAt });
-  if (isThreadWorking(thread)) {
-    return (
-      <span role="img" aria-label={gt`Working`} className="relative flex size-4 shrink-0">
-        <span className="absolute inset-0.5 animate-spin rounded-full border-2 border-primary/25 border-t-primary group-hover/chat:hidden motion-reduce:animate-none" />
-        <CheckIcon aria-hidden className="hidden size-4 text-primary group-hover/chat:block" />
-      </span>
-    );
-  }
-  if (status === "input" || status === "action" || status === "request") {
-    return (
-      <span
-        role="img"
-        aria-label={gt`Needs you`}
-        className="flex size-4 shrink-0 items-center justify-center"
-      >
-        <span className="size-2 rounded-full bg-warning" />
-      </span>
-    );
-  }
-  if (status === "failed") {
-    return (
-      <span
-        role="img"
-        aria-label={gt`Failed`}
-        className="flex size-4 shrink-0 items-center justify-center"
-      >
-        <span className="size-2 rounded-full bg-destructive" />
-      </span>
-    );
-  }
-  if (hasUnseenCompletion({ ...thread, lastVisitedAt })) {
-    return <CheckIcon role="img" aria-label={gt`Done`} className="size-4 shrink-0 text-success" />;
-  }
-  return null;
+function RowStatus({ thread }: { thread: EnvironmentThreadShell }) {
+  return <ChatStatusMark status={useChatStatus(thread)} />;
 }
 
 function Section(props: {
@@ -278,7 +235,7 @@ export function ProjectThreadList(props: {
           )}
         >
           <span className="min-w-0 flex-1 truncate">{thread.title}</span>
-          <StatusMark thread={thread} />
+          <RowStatus thread={thread} />
           {local ? null : (
             <CloudIcon
               role="img"

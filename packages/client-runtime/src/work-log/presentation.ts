@@ -124,7 +124,9 @@ export function providerErrorPresentation(
   const counts = { progress, attempt: item.retry.attempt };
   const label =
     item.status === "running"
-      ? resolve(msg`Retrying provider (${{ progress }})`)
+      ? item.failure.class === "transport_error"
+        ? resolve(msg`Connection dropped, retrying (${{ progress }})`)
+        : resolve(msg`Retrying provider (${{ progress }})`)
       : item.status === "completed"
         ? resolve(
             msg`${plural(

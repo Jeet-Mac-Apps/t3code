@@ -160,7 +160,7 @@ function createTestRouter(onStash: () => void) {
   });
 }
 
-function createTestRegistry() {
+function createTestRegistry(threads: typeof ALL_THREADS) {
   const atoms: Array<Atom.Atom<unknown>> = [];
   const seed = <A,>(atom: Atom.Atom<A>, value: A) => {
     atoms.push(atom);
@@ -169,9 +169,9 @@ function createTestRegistry() {
   const registry = AtomRegistry.make({
     initialValues: [
       seed(primaryServerKeybindingsAtom, TEST_KEYBINDINGS),
-      seed(environmentThreadShells.visibleThreadShellsAtom, ALL_THREADS),
-      seed(environmentThreadShells.liveNavigationThreadShellsAtom, ALL_THREADS),
-      ...ALL_THREADS.map((thread) =>
+      seed(environmentThreadShells.visibleThreadShellsAtom, threads),
+      seed(environmentThreadShells.liveNavigationThreadShellsAtom, threads),
+      ...threads.map((thread) =>
         seed(
           environmentThreadShells.quietThreadShellAtom(
             scopeThreadRef(thread.environmentId, thread.id),
@@ -195,9 +195,9 @@ function createTestRegistry() {
 }
 
 /** Visits A, B and C in turn, then focuses C's composer. */
-async function renderAfterVisitingThreeThreads() {
+async function renderAfterVisitingThreeThreads(threads: typeof ALL_THREADS = ALL_THREADS) {
   const onStash = vi.fn();
-  const registry = createTestRegistry();
+  const registry = createTestRegistry(threads);
   const router = createTestRouter(onStash);
   await router.load();
   await using stack = new AsyncDisposableStack();
@@ -280,6 +280,23 @@ it("shows the list on a held second Tab and opens the highlighted thread on rele
 
   await vi.waitFor(() => expect(router.history.location.pathname).toBe(pathOf(threadA)));
   await expect.element(recentThreads()).not.toBeInTheDocument();
+});
+
+it("says which chats are working and which need an answer", async () => {
+  const { app } = await renderAfterVisitingThreeThreads([
+    { ...threadA, hasPendingUserInput: true },
+    { ...threadB, remoteWorking: true },
+    threadC,
+  ]);
+  await using _app = app;
+
+  await userEvent.keyboard("{Control>}{Tab}{Tab}");
+  const options = recentThreads().getByRole("option");
+  await expect.element(options.nth(0)).not.toHaveAccessibleName(/Working|Needs you|Done|Failed/);
+  await expect.element(options.nth(1)).toHaveAccessibleName(/Thread thread-b.*Working/);
+  await expect.element(options.nth(2)).toHaveAccessibleName(/Thread thread-a.*Needs you/);
+  await expect.element(options.nth(2).getByText("Needs you")).toBeVisible();
+  await userEvent.keyboard("{Escape}{/Control}");
 });
 
 it("follows both configured reverse shortcuts while Ctrl stays held", async () => {

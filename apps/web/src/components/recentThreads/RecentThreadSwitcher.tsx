@@ -27,6 +27,7 @@ import {
   isThreadRoutePathname,
   resolveThreadRouteRef,
 } from "../../threadRoutes";
+import { ChatStatusMark, useChatStatus, useChatStatusLabel } from "../sidebar/ChatStatusMark";
 import { threadShortcutContext } from "../Sidebar.logic";
 import { CommandListHeading, CommandOverlayPopup } from "../ui/command";
 import {
@@ -316,12 +317,15 @@ function RecentThreadRow(props: {
 }) {
   const { threadKey, index, view, dispatch } = props;
   const thread = useQuietThreadShell(parseScopedThreadKey(threadKey));
+  const status = useChatStatus(thread);
+  const statusLabel = useChatStatusLabel(status);
   const gt = useGT();
   if (thread === null || thread.archivedAt !== null) return null;
   const current = index === 0 && !view.open.covered;
   const selected = index === view.open.highlight;
   const spoken = [
     thread.title,
+    statusLabel,
     current ? gt({ context: "the thread you are on now" })`current` : null,
     gt`${{ position: index + 1 }} of ${{ count: view.open.order.length }}`,
   ]
@@ -334,7 +338,7 @@ function RecentThreadRow(props: {
       role="option"
       aria-selected={selected}
       aria-label={spoken}
-      className="shrink-0 cursor-default select-none truncate rounded-lg px-3 py-2.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
+      className="flex shrink-0 cursor-default select-none items-center gap-3 rounded-lg px-3 py-2.5 text-sm aria-selected:bg-accent aria-selected:text-accent-foreground"
       onClick={() => dispatch({ type: "choose", index })}
       // On macOS a primary click with Ctrl held, as the list is, is a context menu.
       onContextMenu={(event) => {
@@ -343,7 +347,13 @@ function RecentThreadRow(props: {
         dispatch({ type: "choose", index });
       }}
     >
-      {thread.title}
+      <span className="min-w-0 flex-1 truncate">{thread.title}</span>
+      {status ? (
+        <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground text-xs">
+          {statusLabel}
+          <ChatStatusMark status={status} />
+        </span>
+      ) : null}
       {selected && props.liveRegion ? createPortal(spoken, props.liveRegion) : null}
     </div>
   );

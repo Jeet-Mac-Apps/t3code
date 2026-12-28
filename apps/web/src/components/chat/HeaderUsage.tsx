@@ -3,8 +3,14 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react";
+import { RefreshCwIcon } from "lucide-react";
+import { useState } from "react";
 
 import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
+import { cn } from "../../lib/utils";
+import { Button } from "../ui/button";
+import { toastManager } from "../ui/toast";
 
 const noProviders = Atom.make<ReadonlyArray<ServerProvider> | null>(null);
 
@@ -51,6 +57,20 @@ export function HeaderUsage(props: { environmentId: EnvironmentId }) {
   const providers = useAtomValue(
     serverEnvironment.providersValueAtom(props.environmentId) ?? noProviders,
   );
+  const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders);
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    const result = await refreshProviders({
+      environmentId: props.environmentId,
+      input: { limitsOnly: true, fresh: true },
+    });
+    setRefreshing(false);
+    if (result._tag === "Failure") {
+      toastManager.add({ type: "error", title: gt`Could not refresh usage` });
+    }
+  };
   const windows = providers?.find(
     (provider) => provider.driver === "claudeAgent" && provider.usageLimits,
   )?.usageLimits?.windows;
@@ -61,13 +81,26 @@ export function HeaderUsage(props: { environmentId: EnvironmentId }) {
   const weekly = pick("weekly");
   if (!session && !weekly) return null;
   return (
-    <div className="group/usage flex shrink-0 flex-col justify-center gap-1 text-3xs leading-3 [-webkit-app-region:no-drag]">
-      {session ? (
-        <Meter label={gt`5h`} percent={session.usedPercent} resetsAt={session.resetsAt} />
-      ) : null}
-      {weekly ? (
-        <Meter label={gt`Week`} percent={weekly.usedPercent} resetsAt={weekly.resetsAt} />
-      ) : null}
+    <div className="flex shrink-0 items-center gap-1 [-webkit-app-region:no-drag]">
+      <div className="group/usage flex flex-col justify-center gap-1 text-3xs leading-3">
+        {session ? (
+          <Meter label={gt`5h`} percent={session.usedPercent} resetsAt={session.resetsAt} />
+        ) : null}
+        {weekly ? (
+          <Meter label={gt`Week`} percent={weekly.usedPercent} resetsAt={weekly.resetsAt} />
+        ) : null}
+      </div>
+      <Button
+        variant="ghost-muted"
+        size="icon-xs"
+        aria-label={gt`Refresh usage`}
+        aria-busy={refreshing}
+        onClick={() => void refresh()}
+      >
+        <RefreshCwIcon
+          className={cn("size-3.5", refreshing && "animate-spin motion-reduce:animate-none")}
+        />
+      </Button>
     </div>
   );
 }

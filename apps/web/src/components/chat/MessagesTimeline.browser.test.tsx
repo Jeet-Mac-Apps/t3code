@@ -1001,9 +1001,9 @@ describe("MessagesTimeline work rows", () => {
         optimisticMessages: [],
       }),
     );
-    await click(screen.button(/Retrying provider/));
+    await click(screen.button(/Connection dropped, retrying/));
     await act(() => vi.advanceTimersByTimeAsync(100));
-    await click(screen.buttons(/Retrying provider/).at(-1)!);
+    await click(screen.buttons(/Connection dropped, retrying/).at(-1)!);
     expect(screen.text()).toContain("Provider unreachable.");
 
     await act(() => vi.advanceTimersByTimeAsync(20_000));

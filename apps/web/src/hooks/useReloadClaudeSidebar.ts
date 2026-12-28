@@ -108,7 +108,12 @@ export function useReloadClaudeSidebar() {
         }
         activity[threadId] = session.lastActivityAt;
         const folder = session.group === null ? null : (folders.get(session.group) ?? null);
-        if (thread.group?.id !== folder?.id || thread.group?.name !== folder?.name) {
+        // Claude does not know the group a chat started here was given.
+        const keepsOwnGroup = folder === null && !/^(claude-)?import:/.test(thread.id);
+        if (
+          !keepsOwnGroup &&
+          (thread.group?.id !== folder?.id || thread.group?.name !== folder?.name)
+        ) {
           await setGroup({
             environmentId,
             input: { threadId, group: folder, expectedGroup: thread.group ?? null },
