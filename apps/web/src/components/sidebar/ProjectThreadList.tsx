@@ -142,6 +142,7 @@ export function ProjectThreadList(props: {
   onToggleSettled: () => void;
   hiddenSettledCount: number;
   onShowMoreSettled: () => void;
+  olderSettled: "ready" | "loading" | "failed";
   workingExpanded: boolean;
   onToggleWorking: () => void;
   routeThreadKey: string | null;
@@ -387,7 +388,7 @@ export function ProjectThreadList(props: {
           onToggle={() => toggle(group.id)}
           action={newChatButton(group.name, () => props.onNewThread(group))}
         >
-          {groupContents(group)}
+          {expanded.includes(group.id) ? groupContents(group) : null}
         </Section>
       ))}
       {rows(idle.filter((thread) => !thread.group))}
@@ -414,10 +415,15 @@ export function ProjectThreadList(props: {
             <li className="list-none">
               <button
                 type="button"
+                aria-disabled={props.olderSettled === "loading"}
                 onClick={props.onShowMoreSettled}
                 className="h-7 w-full cursor-pointer rounded-md pl-6 text-left text-xs text-muted-foreground hover:text-foreground"
               >
-                {gt`Show more`}
+                {props.olderSettled === "loading"
+                  ? gt`Loading`
+                  : props.olderSettled === "failed"
+                    ? gt`Could not load older threads. Retry`
+                    : gt`Show more`}
               </button>
             </li>
           ) : null}

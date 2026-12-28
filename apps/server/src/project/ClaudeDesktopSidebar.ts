@@ -49,6 +49,12 @@ const Session = Schema.fromJsonString(
   }),
 );
 
+// Every client asks twice a minute, and the files run to tens of megabytes that rarely change.
+const parsedSessions = new Map<
+  string,
+  { readonly stamp: string; readonly session: Option.Option<typeof Session.Type> }
+>();
+
 /**
  * Claude Desktop's sidebar as it is on disk now: its Claude Code chats and the
  * group each is filed under. Empty when the app is missing or its files changed
@@ -100,9 +106,23 @@ export const readClaudeDesktopSidebar = Effect.fn("readClaudeDesktopSidebar")(fu
   const files = (yield* Effect.forEach(organizations, list))
     .flat()
     .filter((file) => file.endsWith(".json"));
-  const sessions = yield* Effect.forEach(files, (file) => read(file, Session), {
-    concurrency: 16,
+  const readSession = Effect.fnUntraced(function* (file: string) {
+    const info = yield* fs.stat(file).pipe(Effect.option);
+    if (Option.isNone(info)) return Option.none<typeof Session.Type>();
+    const modified = Option.match(info.value.mtime, { onNone: () => 0, onSome: Number });
+    const stamp = `${modified}-${info.value.size}`;
+    const known = parsedSessions.get(file);
+    if (known?.stamp === stamp) return known.session;
+    const session = yield* read(file, Session);
+    // A file caught half written is read again next time.
+    if (Option.isSome(session)) parsedSessions.set(file, { stamp, session });
+    return session;
   });
+  const sessions = yield* Effect.forEach(files, readSession, { concurrency: 16 });
+  const present = new Set(files);
+  for (const file of parsedSessions.keys()) {
+    if (!present.has(file)) parsedSessions.delete(file);
+  }
 
   // A chat started in T3 has its own thread id; only its provider thread names the Claude session.
   const sql = yield* SqlClient.SqlClient;

@@ -2044,7 +2044,6 @@ export const makeClaudeQueryRunner = (
             // Node can report "exit" before it has read the stderr the CLI wrote.
             let stderrDone = () => {};
             stderrClosed = new Promise((resolve) => (stderrDone = resolve));
-            const cliId = NodeCrypto.randomUUID();
             // taskpolicy execs the CLI, so the pid stays and everything it runs inherits the class.
             const launchOptions =
               agentPriority === "normal"

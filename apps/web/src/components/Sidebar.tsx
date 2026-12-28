@@ -1498,6 +1498,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     searchableThreads,
     settledVisibleCount,
     settledCount,
+    olderSettledShelf,
+    olderSettledFailed,
     settledShelfExpanded,
     toggleSettledShelf,
     hiddenSettledCount,
@@ -4095,7 +4097,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 settledExpanded={settledShelfExpanded}
                 onToggleSettled={toggleSettledShelf}
                 hiddenSettledCount={hiddenSettledCount}
-                onShowMoreSettled={showMoreSettled}
+                olderSettled={
+                  olderSettledShelf.loading ? "loading" : olderSettledFailed ? "failed" : "ready"
+                }
+                onShowMoreSettled={() => {
+                  if (olderSettledShelf.loading) return;
+                  olderSettledShelf.retry();
+                  // A failed page was already counted when it was first asked for.
+                  if (!olderSettledFailed) showMoreSettled();
+                }}
                 workingExpanded={workingShelfExpanded}
                 onToggleWorking={toggleWorkingShelf}
                 routeThreadKey={routeRowThreadKey}

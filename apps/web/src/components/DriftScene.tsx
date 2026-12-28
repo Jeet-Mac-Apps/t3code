@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { observeResize } from "~/lib/observeResize";
+
 // Port of the Midnight Drift plugin's shader: a liquid topographic map over flat navy, with blue
 // gas glowing along the foot. A theme turns it on by setting --drift-scene: 1.
 const VERTEX = `#version 300 es
@@ -97,80 +99,113 @@ export function DriftScene() {
     const gl = canvas?.getContext("webgl2", { antialias: false, powerPreference: "low-power" });
     if (!canvas || !gl) return;
 
-    const program = gl.createProgram();
-    for (const [type, source] of [
-      [gl.VERTEX_SHADER, VERTEX],
-      [gl.FRAGMENT_SHADER, FRAGMENT],
-    ] as const) {
-      const shader = gl.createShader(type)!;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    // Bound first: a call named use* reads as a React hook.
-    const activate = gl.useProgram.bind(gl);
-    activate(program);
-    const size = gl.getUniformLocation(program, "size");
-    const ratioAt = gl.getUniformLocation(program, "ratio");
-    const time = gl.getUniformLocation(program, "time");
+    let size: WebGLUniformLocation | null = null;
+    let time: WebGLUniformLocation | null = null;
+    // Runs again when the graphics process restarts, which drops the program.
+    const prepare = () => {
+      const program = gl.createProgram();
+      for (const [type, source] of [
+        [gl.VERTEX_SHADER, VERTEX],
+        [gl.FRAGMENT_SHADER, FRAGMENT],
+      ] as const) {
+        const shader = gl.createShader(type)!;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      }
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+      // Bound first: a call named use* reads as a React hook.
+      const activate = gl.useProgram.bind(gl);
+      activate(program);
+      size = gl.getUniformLocation(program, "size");
+      time = gl.getUniformLocation(program, "time");
+      gl.uniform1f(gl.getUniformLocation(program, "ratio"), 1);
+      return true;
+    };
+    if (!prepare()) return;
 
+    const root = document.documentElement;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Set from the performance controls; 0 holds one picture.
+    const rate = () => Math.max(0, Number(root.dataset.perfScene ?? 10));
+    const idleAfter = () => Number(root.dataset.perfIdle ?? 60) * 1000;
+
     let frame = 0;
     let timer = 0;
-    let drawn = "";
-    // Holds the last picture after a minute without input. The clock only runs while drawing,
-    // so it carries on from that picture instead of jumping.
+    // Zero while the theme hides the scene.
+    let width = 0;
+    let height = 0;
+    // Only runs while drawing, so a paused scene carries on from its picture instead of jumping.
     let clock = 0;
     let lastInput = performance.now();
-    const touched = () => {
-      lastInput = performance.now();
-    };
-    const inputs = ["pointermove", "pointerdown", "keydown", "wheel"] as const;
-    for (const input of inputs)
-      window.addEventListener(input, touched, { capture: true, passive: true });
-    // Set from the performance controls; 0 holds one picture.
-    const rate = () => Math.max(0, Number(document.documentElement.dataset.perfScene ?? 10));
-    const idleAfter = () => Number(document.documentElement.dataset.perfIdle ?? 60) * 1000;
-    // Waiting on a timer, not on every
-    // display refresh, lets the page sleep between frames.
-    const schedule = () => {
-      timer = window.setTimeout(
-        () => {
-          frame = requestAnimationFrame(draw);
-        },
-        1000 / (rate() || 2),
-      );
-    };
-    const draw = () => {
-      schedule();
-      // None while in the background.
-      if (!document.hasFocus() && drawn !== "") return;
-      const idle = idleAfter();
-      if (idle > 0 && performance.now() - lastInput > idle && drawn !== "") return;
-      if (getComputedStyle(canvas).display === "none") return;
-      const ratio = 1;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      const wanted = `${width}x${height}@${ratio}`;
-      if ((still.matches || rate() === 0) && drawn === wanted) return;
-      if (drawn !== wanted) {
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
-        gl.viewport(0, 0, canvas.width, canvas.height);
-        drawn = wanted;
+
+    const paint = () => {
+      if (width === 0 || height === 0 || gl.isContextLost()) return;
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+        gl.viewport(0, 0, width, height);
       }
       gl.uniform2f(size, width, height);
-      gl.uniform1f(ratioAt, ratio);
-      clock += 1 / (rate() || 10);
       gl.uniform1f(time, still.matches ? 0 : clock);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    frame = requestAnimationFrame(draw);
+    const moving = () =>
+      width > 0 &&
+      rate() > 0 &&
+      !still.matches &&
+      document.hasFocus() &&
+      (idleAfter() <= 0 || performance.now() - lastInput <= idleAfter());
+    // Waits on a timer, not on every display refresh, and sets none while the scene rests.
+    const wake = () => {
+      if (timer !== 0 || frame !== 0 || !moving()) return;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (!moving()) return;
+          clock += 1 / rate();
+          paint();
+          wake();
+        });
+      }, 1000 / rate());
+    };
+    const repaint = () => {
+      paint();
+      wake();
+    };
+    const touched = () => {
+      lastInput = performance.now();
+      wake();
+    };
+    const lost = (event: Event) => event.preventDefault();
+    const restored = () => {
+      if (prepare()) repaint();
+    };
+
+    const inputs = ["pointermove", "pointerdown", "keydown", "wheel", "focus"] as const;
+    for (const input of inputs)
+      window.addEventListener(input, touched, { capture: true, passive: true });
+    still.addEventListener("change", repaint);
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restored);
+    const controls = new MutationObserver(repaint);
+    controls.observe(root, { attributeFilter: ["data-perf-scene", "data-perf-idle"] });
+    // Also reports the first layout, and a theme showing or hiding the scene.
+    const stopLayout = observeResize(canvas, () => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      repaint();
+    });
     return () => {
       window.clearTimeout(timer);
       cancelAnimationFrame(frame);
+      stopLayout();
+      controls.disconnect();
+      still.removeEventListener("change", repaint);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restored);
       for (const input of inputs) window.removeEventListener(input, touched, { capture: true });
     };
   }, []);
