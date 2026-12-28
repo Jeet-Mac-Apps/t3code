@@ -1,6 +1,8 @@
 @AGENTS.md
 
-# Fork notes (branch `simple`, local only, never pushed)
+# Fork notes (branch `simple`, public fork `jeet-mac-apps/t3code`, remote `mine`)
+
+- After every checked change, commit and push to `mine` `simple` without asking: no branches, PRs or merges. `.vite-hooks/post-commit` pushes each commit. The fork is public: no keys or personal details.
 
 - Build: commit first, then `T3CODE_DESKTOP_VERSION=0.1.18 vp run dist:desktop:dmg:arm64`. `~/Documents/Scripts/update-t3.command` installs the newest DMG in `release/` when T3 Code quits.
 - `native/steady-cursor`: skips redundant `-[NSCursor set]` calls, which are slow with a customised macOS pointer. Loaded by `apps/desktop/src/electron/SteadyCursor.ts`, packaged by `scripts/build-desktop-artifact.ts`.

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Every commit on simple goes straight to the fork.
+[ "$(git branch --show-current)" = simple ] && git push -q mine simple
