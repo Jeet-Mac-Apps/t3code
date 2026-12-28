@@ -3020,24 +3020,6 @@ code {
   pointer-events: none;
 }
 
-[data-hdr-foot] {
-  display: none;
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 5px;
-  z-index: 60;
-  pointer-events: none;
-}
-
-@media (dynamic-range: high) {
-  [data-hdr-foot] {
-    display: var(--drift-hdr, none);
-    dynamic-range-limit: no-limit;
-  }
-}
-
 /* The composer is joined to the bottom edge, so its lower corners are square. */
 :is([data-chat-composer-overlay]:not([data-draft-hero])) [data-slot="composer-host"],
 :is([data-chat-composer-overlay]:not([data-draft-hero])) [data-slot="composer-host"]::after,
@@ -3066,8 +3048,7 @@ code {
 }
 
 /* Set by the performance controls. They outrank a theme's own glass and motion. */
-html[data-perf-scene="-1"] [data-drift-scene],
-html[data-perf-scene="-1"] [data-hdr-foot] {
+html[data-perf-scene="-1"] [data-drift-scene] {
   display: none !important;
 }
 html[data-perf-blur="off"] {
