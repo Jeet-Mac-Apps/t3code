@@ -331,6 +331,8 @@ import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAut
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
+import { readClaudeTools, setClaudeTool } from "./claudeTools/claudeTools.ts";
+import { ClaudeToolsError } from "@t3tools/contracts/claudeTools";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
@@ -4461,6 +4463,19 @@ const layerWsRpc = (
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
           [WS_METHODS.serverGetWrappedHistory]: () => wrapped.read(),
+          [WS_METHODS.serverGetClaudeTools]: (_input) =>
+            Effect.tryPromise({
+              try: async () => ({ tools: await readClaudeTools() }),
+              catch: (cause) => new ClaudeToolsError({ cause }),
+            }),
+          [WS_METHODS.serverSetClaudeTool]: (input) =>
+            Effect.tryPromise({
+              try: async () => {
+                await setClaudeTool(input);
+                return { tools: await readClaudeTools() };
+              },
+              catch: (cause) => new ClaudeToolsError({ cause }),
+            }),
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),

@@ -52,6 +52,7 @@ import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useClientSettings } from "../../hooks/useSettings";
+import { ClaudeToolsButton } from "./ClaudeToolsButton";
 import { PerformanceButton } from "./PerformanceButton";
 import { NewChatButton } from "./NewChatButton";
 import { useQuietThreadShell } from "../../state/entities";
@@ -455,6 +456,7 @@ export const ChatHeader = memo(function ChatHeader({
       <div className="ms-auto flex shrink-0 items-center gap-2">
         <HeaderUsage environmentId={activeThreadEnvironmentId} />
         <PerformanceButton environmentId={activeThreadEnvironmentId} />
+        <ClaudeToolsButton environmentId={activeThreadEnvironmentId} />
         <UpdateButton />
       </div>
     </div>

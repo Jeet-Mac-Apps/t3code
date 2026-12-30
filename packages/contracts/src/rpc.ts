@@ -1,3 +1,4 @@
+import { ClaudeTools, ClaudeToolsError, ClaudeToolSwitch } from "./claudeTools.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -714,6 +715,8 @@ export const WS_METHODS = {
   serverGetUsageSummary: "server.getUsageSummary",
   serverRefreshUsageRates: "server.refreshUsageRates",
   serverGetWrappedHistory: "server.getWrappedHistory",
+  serverGetClaudeTools: "server.getClaudeTools",
+  serverSetClaudeTool: "server.setClaudeTool",
 
   workflowsSubscribe: "workflows.subscribe",
   workflowsCounts: "workflows.counts",
@@ -1384,6 +1387,18 @@ const WsServerGetWrappedHistoryRpc = Rpc.make(WS_METHODS.serverGetWrappedHistory
   payload: Schema.Struct({}),
   success: WrappedHistory,
   error: Schema.Union([EnvironmentAuthorizationError, WrappedReadError]),
+});
+
+const WsServerGetClaudeToolsRpc = Rpc.make(WS_METHODS.serverGetClaudeTools, {
+  payload: Schema.Struct({}),
+  success: ClaudeTools,
+  error: Schema.Union([EnvironmentAuthorizationError, ClaudeToolsError]),
+});
+
+const WsServerSetClaudeToolRpc = Rpc.make(WS_METHODS.serverSetClaudeTool, {
+  payload: ClaudeToolSwitch,
+  success: ClaudeTools,
+  error: Schema.Union([EnvironmentAuthorizationError, ClaudeToolsError]),
 });
 
 const WsServerSignalProcessRpc = Rpc.make(WS_METHODS.serverSignalProcess, {
@@ -2911,6 +2926,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetUsageSummaryRpc,
   WsServerRefreshUsageRatesRpc,
   WsServerGetWrappedHistoryRpc,
+  WsServerGetClaudeToolsRpc,
+  WsServerSetClaudeToolRpc,
   WsServerSignalProcessRpc,
   WsWorkflowsSubscribeRpc,
   WsWorkflowsCountsRpc,

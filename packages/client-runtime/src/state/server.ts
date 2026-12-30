@@ -1713,6 +1713,15 @@ export function createServerEnvironmentAtoms<R, E>(
       staleTimeMs: 60_000,
       refreshIntervalMs: 5 * 60_000,
     }),
+    claudeTools: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:claude-tools",
+      tag: WS_METHODS.serverGetClaudeTools,
+    }),
+    setClaudeTool: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:set-claude-tool",
+      tag: WS_METHODS.serverSetClaudeTool,
+      concurrency: { mode: "serial", key: ({ environmentId }) => environmentId },
+    }),
     processDiagnostics: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:process-diagnostics",
       tag: WS_METHODS.serverGetProcessDiagnostics,
