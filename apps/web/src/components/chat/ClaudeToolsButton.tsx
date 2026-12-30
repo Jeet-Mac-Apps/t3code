@@ -1,34 +1,34 @@
 import { AuthSettingsWriteScope } from "@t3tools/contracts/auth";
 import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { type ClaudeTool, type ClaudeToolGroup } from "@t3tools/contracts/claudeTools";
+import * as Schema from "effect/Schema";
 import { useGT, useMessages } from "gt-react";
-import { PlugIcon } from "lucide-react";
+import { ChevronRightIcon, PinIcon, PlugIcon } from "lucide-react";
 import { useState } from "react";
 
+import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { cn } from "../../lib/utils";
 import { serverEnvironment } from "../../state/server";
 import { readEnvironmentScope } from "../../state/session";
 import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { Sheet, SheetHeader, SheetPopup, SheetTitle } from "../ui/sheet";
+import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Switch } from "../ui/switch";
-
-type Order = "size" | "name" | "on";
 
 const GROUPS: ReadonlyArray<ClaudeToolGroup> = ["connector", "server", "plugin", "skill"];
 
-const COMPARE: Record<Order, (a: ClaudeTool, b: ClaudeTool) => number> = {
-  size: (a, b) => (b.tokens ?? -1) - (a.tokens ?? -1),
-  name: () => 0,
-  on: (a, b) => Number(b.on) - Number(a.on),
-};
+const Pins = Schema.Array(Schema.String);
+const NO_PINS: typeof Pins.Type = [];
+
+const idOf = (tool: ClaudeTool) => `${tool.group}/${tool.key}`;
 
 const count = (tokens: number) =>
   tokens >= 1000 ? `${(tokens / 1000).toFixed(1)}k` : String(tokens);
 
-const sum = (tools: ReadonlyArray<ClaudeTool>) =>
-  tools.reduce((total, tool) => total + (tool.on ? (tool.tokens ?? 0) : 0), 0);
+const sorted = (tools: ReadonlyArray<ClaudeTool>) =>
+  tools.toSorted((a, b) => (b.tokens ?? -1) - (a.tokens ?? -1) || a.name.localeCompare(b.name));
 
 function ToolList({ environmentId }: { environmentId: EnvironmentId }) {
   const gt = useGT();
@@ -39,39 +39,39 @@ function ToolList({ environmentId }: { environmentId: EnvironmentId }) {
     m,
   );
   const setTool = useAtomCommand(serverEnvironment.setClaudeTool);
+  const [pins, setPins] = useLocalStorage("t3code:claude-tool-pins", NO_PINS, Pins);
   const [search, setSearch] = useState("");
-  const [order, setOrder] = useState<Order>("size");
+  const [unfolded, setUnfolded] = useState<ClaudeToolGroup | null>(null);
   // The switch moves at once; the reading that follows confirms it.
   const [pending, setPending] = useState<Record<string, boolean>>({});
 
   if (!data) {
     return (
-      <p className="py-2 text-muted-foreground">
+      <p className="p-2 text-muted-foreground">
         {error ? gt`Could not read Claude's settings.` : gt`Reading…`}
       </p>
     );
   }
 
-  const tools = data.tools.map((tool) => ({
-    ...tool,
-    on: pending[`${tool.group}/${tool.key}`] ?? tool.on,
-  }));
-  const needle = search.trim().toLowerCase();
-  const largest = Math.max(1, ...tools.map((tool) => tool.tokens ?? 0));
+  const tools = data.tools.map((tool) => ({ ...tool, on: pending[idOf(tool)] ?? tool.on }));
+  const total = tools.reduce((sum, tool) => sum + (tool.on ? (tool.tokens ?? 0) : 0), 0);
   const titles: Record<ClaudeToolGroup, string> = {
     connector: gt`Connectors`,
     server: gt`MCP servers`,
     plugin: gt`Plugins`,
     skill: gt`Skills`,
   };
-  const orders: ReadonlyArray<readonly [Order, string]> = [
-    ["size", gt`Tokens`],
-    ["name", gt`Name`],
-    ["on", gt`On first`],
-  ];
+  const kinds: Record<ClaudeToolGroup, string> = {
+    connector: gt`connector`,
+    server: gt`server`,
+    plugin: gt`plugin`,
+    skill: gt`skill`,
+  };
 
-  const flip = async (tool: ClaudeTool, on: boolean) => {
-    const id = `${tool.group}/${tool.key}`;
+  const flip = async (tool: ClaudeTool) => {
+    if (!canWrite) return;
+    const id = idOf(tool);
+    const on = !tool.on;
     setPending((current) => ({ ...current, [id]: on }));
     await setTool({ environmentId, input: { group: tool.group, key: tool.key, on } });
     refresh();
@@ -86,101 +86,144 @@ function ToolList({ environmentId }: { environmentId: EnvironmentId }) {
     );
   };
 
+  const needle = search.trim().toLowerCase();
+  const pinned = sorted(tools.filter((tool) => pins.includes(idOf(tool))));
+  const active = sorted(tools.filter((tool) => tool.on && !pins.includes(idOf(tool))));
+  const found = needle
+    ? sorted(tools.filter((tool) => tool.name.toLowerCase().includes(needle)))
+    : [];
+
+  const row = (tool: ClaudeTool) => {
+    const id = idOf(tool);
+    const isPinned = pins.includes(id);
+    return (
+      <li key={id} className="group flex items-center gap-2 rounded-sm px-2 hover:bg-accent">
+        <button
+          type="button"
+          className="flex min-w-0 flex-1 cursor-pointer items-baseline gap-1.5 py-1.5 text-left"
+          onClick={() => void flip(tool)}
+        >
+          <span className="truncate">{tool.name}</span>
+          <span className="shrink-0 text-muted-foreground">{kinds[tool.group]}</span>
+          <span className="ms-auto shrink-0 text-muted-foreground tabular-nums">
+            {tool.tokens === null ? "–" : count(tool.tokens)}
+          </span>
+        </button>
+        <span
+          className={cn(
+            !isPinned && "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100",
+          )}
+        >
+          <Button
+            size="icon-xs"
+            variant="ghost-muted"
+            aria-label={
+              isPinned ? gt`Unpin ${{ name: tool.name }}` : gt`Pin ${{ name: tool.name }}`
+            }
+            aria-pressed={isPinned}
+            onClick={() =>
+              setPins((current) =>
+                current.includes(id) ? current.filter((pin) => pin !== id) : [...current, id],
+              )
+            }
+          >
+            <PinIcon className={cn(isPinned && "fill-current text-primary")} />
+          </Button>
+        </span>
+        <Switch
+          size="sm"
+          checked={tool.on}
+          disabled={!canWrite}
+          aria-label={tool.name}
+          onCheckedChange={() => void flip(tool)}
+        />
+      </li>
+    );
+  };
+
+  const section = (title: string, rows: ReadonlyArray<ClaudeTool>) =>
+    rows.length === 0 ? null : (
+      <section>
+        <h3 className="px-2 pt-2 pb-0.5 text-muted-foreground uppercase">{title}</h3>
+        <ul>{rows.map(row)}</ul>
+      </section>
+    );
+
   return (
-    <div className="flex flex-col gap-2">
-      <p>
-        {gt`About ${{ tokens: count(sum(tools)) }} tokens in every new chat. Changes apply to new chats.`}
-      </p>
+    <div className="flex w-80 flex-col text-xs">
       <Input
+        autoFocus
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder={gt`Search`}
+        onKeyDown={(event) => {
+          const first = found[0];
+          if (event.key === "Enter" && first) void flip(first);
+        }}
+        placeholder={gt`Search, Enter to switch`}
         aria-label={gt`Search`}
       />
-      <div className="flex gap-1">
-        {orders.map(([value, label]) => (
-          <Button
-            key={value}
-            size="xs"
-            variant={order === value ? "secondary" : "ghost-muted"}
-            onClick={() => setOrder(value)}
-          >
-            {label}
-          </Button>
-        ))}
+      <p className="px-2 pt-2 text-muted-foreground">
+        {gt`About ${{ tokens: count(total) }} tokens in every new chat.`}
+      </p>
+      <div className="max-h-[60vh] overflow-y-auto">
+        {needle ? (
+          <ul className="pt-1">{found.map(row)}</ul>
+        ) : (
+          <>
+            {section(gt`Pinned`, pinned)}
+            {section(gt`On`, active)}
+            <div className="mt-2 border-t pt-1">
+              {GROUPS.map((group) => {
+                const off = sorted(tools.filter((tool) => tool.group === group && !tool.on));
+                if (off.length === 0) return null;
+                const open = unfolded === group;
+                return (
+                  <section key={group}>
+                    <button
+                      type="button"
+                      className="flex w-full cursor-pointer items-center gap-1 rounded-sm px-2 py-1.5 text-muted-foreground hover:bg-accent"
+                      aria-expanded={open}
+                      onClick={() => setUnfolded(open ? null : group)}
+                    >
+                      <ChevronRightIcon className={cn("size-3.5", open && "rotate-90")} />
+                      {titles[group]}
+                      <span className="ms-auto tabular-nums">{gt`${{ count: off.length }} off`}</span>
+                    </button>
+                    {open ? <ul>{off.map(row)}</ul> : null}
+                  </section>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
-      {GROUPS.map((group) => {
-        const all = tools.filter((tool) => tool.group === group);
-        const shown = all
-          .filter((tool) => tool.name.toLowerCase().includes(needle))
-          .toSorted((a, b) => COMPARE[order](a, b) || a.name.localeCompare(b.name));
-        if (shown.length === 0) return null;
-        return (
-          <section key={group}>
-            <h3 className="sticky top-0 z-10 flex justify-between bg-popover py-1 text-muted-foreground uppercase">
-              <span>{titles[group]}</span>
-              <span className="tabular-nums">
-                {all.filter((tool) => tool.on).length}/{all.length} · {count(sum(all))}
-              </span>
-            </h3>
-            <ul>
-              {shown.map((tool) => (
-                <li key={tool.key} className="flex items-center gap-2 py-1.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate">{tool.name}</span>
-                    <span className="block h-0.5">
-                      <span
-                        className="block h-full rounded-full bg-primary"
-                        style={{ width: `${((tool.tokens ?? 0) / largest) * 100}%` }}
-                      />
-                    </span>
-                  </span>
-                  <span className="text-muted-foreground tabular-nums">
-                    {tool.tokens === null ? "–" : count(tool.tokens)}
-                  </span>
-                  <Switch
-                    size="sm"
-                    checked={tool.on}
-                    disabled={!canWrite}
-                    aria-label={tool.name}
-                    onCheckedChange={(on) => void flip(tool, on)}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </div>
   );
 }
 
-/** Claude's connectors, MCP servers, plugins and skills: what each costs, and its switch. */
+/** Claude's connectors, MCP servers, plugins and skills: what each costs, its switch and its pin. */
 export function ClaudeToolsButton({ environmentId }: { environmentId: EnvironmentId }) {
   const gt = useGT();
-  const [open, setOpen] = useState(false);
+  const m = useMessages();
+  // Read ahead, so the list is there when the button is pressed.
+  useEnvironmentQuery(serverEnvironment.claudeTools({ environmentId, input: {} }), m);
   return (
-    <>
-      <Button
-        variant="ghost-muted"
-        size="icon-xs"
-        className="[-webkit-app-region:no-drag]"
-        aria-label={gt`Claude's tools`}
-        title={gt`Claude's tools`}
-        onClick={() => setOpen(true)}
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            variant="ghost-muted"
+            size="icon-xs"
+            className="[-webkit-app-region:no-drag]"
+            aria-label={gt`Claude's tools`}
+          />
+        }
       >
         <PlugIcon />
-      </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetPopup side="right" className="max-w-96">
-          <SheetHeader>
-            <SheetTitle>{gt`Claude's tools`}</SheetTitle>
-          </SheetHeader>
-          <div className="min-h-0 overflow-y-auto px-6 pb-6 text-xs">
-            {open ? <ToolList environmentId={environmentId} /> : null}
-          </div>
-        </SheetPopup>
-      </Sheet>
-    </>
+      </PopoverTrigger>
+      <PopoverPopup side="bottom" align="end">
+        <ToolList environmentId={environmentId} />
+      </PopoverPopup>
+    </Popover>
   );
 }

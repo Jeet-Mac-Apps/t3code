@@ -18,4 +18,4 @@
 - No pointerleave-based closing in the desktop app: window drag strips fire it.
 - Checks: `effect-tsgo vp check <files>`; types: `effect-tsgo tsc --noEmit -p apps/web`.
 - `ChatStatusMark.tsx` is the one status mark, shared by the sidebar and the Ctrl+Tab list.
-- Claude's tools button (chat header): `apps/server/src/claudeTools/claudeTools.ts` reads costs and flips the switches in `~/.claude/settings.json`; `components/chat/ClaudeToolsButton.tsx`. Same switches as `~/.claude/bin/toggle` and Alfred's Kit.
+- Claude's tools button (chat header): `apps/server/src/claudeTools/claudeTools.ts` reads costs and flips the switches in `~/.claude/settings.json`; `components/chat/ClaudeToolsButton.tsx` (a small dropdown: search + Enter, pinned (localStorage) and on first, the rest folded). Same switches as `~/.claude/bin/toggle` and Alfred's Kit.
