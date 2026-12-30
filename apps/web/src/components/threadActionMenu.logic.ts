@@ -8,6 +8,7 @@ import type { MessageResolver } from "../i18n/messages";
 
 export type ThreadActionMenuId =
   | "find"
+  | "place"
   | "popout"
   | "new-thread-on-branch"
   | "turn-into-project"
@@ -116,6 +117,9 @@ export interface ThreadActionMenuState {
   readonly grouped?: boolean;
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
+  readonly groupName?: string | undefined;
+  /** "Project › folder", shown at the top of the menu. */
+  readonly place?: string | undefined;
   readonly branch: string | null;
   readonly isPinned: boolean;
   readonly isSettled: boolean;
@@ -213,6 +217,8 @@ export function buildGroupMenuItems(
     readonly grouped: boolean;
     readonly groups: ReadonlyArray<ThreadGroup>;
     readonly disabled?: boolean;
+    /** Name of the group the chats are in, when they share one. */
+    readonly groupName?: string | undefined;
   },
   resolve: MessageResolver = mSource,
 ): ReadonlyArray<ContextMenuItem<GroupMenuId>> {
@@ -244,7 +250,9 @@ export function buildGroupMenuItems(
       ? [
           {
             id: "ungroup" as const,
-            label: resolve(msg("Remove from group")),
+            label: state.groupName
+              ? resolve(msg("Remove from {name}")).replace("{name}", () => state.groupName!)
+              : resolve(msg("Remove from group")),
             icon: "ungroup",
             ...lock,
           },
@@ -420,7 +428,10 @@ export function buildSidebarThreadMenuItems(
   ];
   const organize: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> = [
     ...(state.grouped !== undefined
-      ? buildGroupMenuItems({ grouped: state.grouped, groups: state.groups ?? [] }, resolve)
+      ? buildGroupMenuItems(
+          { grouped: state.grouped, groups: state.groups ?? [], groupName: state.groupName },
+          resolve,
+        )
       : []),
     ...(state.canMoveWorkspace
       ? [
@@ -526,7 +537,10 @@ export function buildSidebarThreadMenuItems(
     ],
   ]);
   const items = withShortcutDetails(groupedItems, state.shortcutLabel);
-  return state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
+  const shown = state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
+  return state.place
+    ? [{ id: "place" as const, label: state.place, disabled: true }, ...shown]
+    : shown;
 }
 
 export function buildThreadActionMenuItems(
@@ -597,7 +611,10 @@ export function buildThreadActionMenuItems(
         ]
       : []),
     ...(state.grouped !== undefined
-      ? buildGroupMenuItems({ grouped: state.grouped, groups: state.groups ?? [] }, resolve)
+      ? buildGroupMenuItems(
+          { grouped: state.grouped, groups: state.groups ?? [], groupName: state.groupName },
+          resolve,
+        )
       : []),
     {
       id: "rename",
@@ -706,5 +723,8 @@ export function buildThreadActionMenuItems(
     },
   ];
   const items = withShortcutDetails(menuItems, state.shortcutLabel);
-  return state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
+  const shown = state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
+  return state.place
+    ? [{ id: "place" as const, label: state.place, disabled: true }, ...shown]
+    : shown;
 }

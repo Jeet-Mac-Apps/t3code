@@ -26,6 +26,7 @@ import {
   NO_CLAUDE_SIDEBAR,
 } from "~/hooks/useReloadClaudeSidebar";
 import { draftSendGroup } from "~/lib/draftThreadGroup";
+import { groupOfProject } from "~/lib/groupOfProject";
 import { ProjectGlyph } from "../sidebar/glyphs";
 import { projectLook } from "../sidebar/projectLooks";
 import { useSidebarFolders } from "../sidebar/sidebarFolders";
@@ -118,9 +119,22 @@ export function NewChatRunBar({
   }
   // What the first send will use, so the bar never says less than it will do.
   const shownGroup = group ?? draftSendGroup(undefined, environmentId, projectRef.projectId);
-  const chooseGroup = (next: ThreadGroup | null) => {
-    const project = folders.find((entry) => entry.id === projectRef.projectId);
+  // Each folder belongs to at most one project; the list offers only the shown project's.
+  const ownerOf = (project: (typeof folders)[number]) =>
+    groupOfProject({
+      project,
+      projects: folders,
+      threads: threads.filter((thread) => thread.environmentId === environmentId),
+      folders: claude.folders,
+    });
+  const ownedBy = (id: string) => folders.filter((entry) => ownerOf(entry)?.id === id);
+  const offered = shownGroup ? ownedBy(shownGroup.id) : [];
+  const chooseGroup = async (next: ThreadGroup) => {
+    const own = ownedBy(next.id);
+    const kept = own.find((entry) => entry.id === projectRef.projectId);
+    const project = kept ?? own[0] ?? folders.find((entry) => entry.id === projectRef.projectId);
     if (!project) return;
+    if (project.id !== projectRef.projectId) await choose(project);
     useComposerDraftStore
       .getState()
       .setLogicalProjectDraftThreadId(
@@ -128,7 +142,7 @@ export function NewChatRunBar({
           project,
           selectProjectGroupingSettings(getClientSettings()),
         ),
-        projectRef,
+        scopeProjectRef(project.environmentId, project.id),
         draftId,
         { group: next },
       );
@@ -196,7 +210,8 @@ export function NewChatRunBar({
           run: () => startInCloud(entry.id),
         }))
     : [
-        ...folders
+        // A project with no folder of its own yet offers them all.
+        ...(offered.length === 0 ? folders : offered)
           .toSorted(
             (x, y) =>
               Number(HOME_ROOT.test(y.workspaceRoot)) - Number(HOME_ROOT.test(x.workspaceRoot)),
@@ -228,7 +243,7 @@ export function NewChatRunBar({
       label: sidebarFolders.looks?.[entry.id]?.name ?? entry.name,
       icon: <ProjectGlyph name={look.icon} style={{ color: look.color }} />,
       checked: shownGroup?.id === entry.id,
-      run: () => chooseGroup(entry),
+      run: () => void chooseGroup(entry),
     };
   });
 

@@ -270,6 +270,7 @@ import {
   ungrouped,
   useSetThreadGroups,
 } from "./ThreadGroupDialog";
+import { chatPlace } from "../lib/chatPlace";
 import {
   outlineGroupId,
   outlineSection,
@@ -3275,6 +3276,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 ? buildGroupMenuItems(
                     {
                       grouped: selectedThreads.some((thread) => thread.group),
+                      groupName: selectedThreads.every(
+                        (thread) => thread.group?.id === selectedThreads[0]?.group?.id,
+                      )
+                        ? selectedThreads[0] && chatPlace(selectedThreads[0]).groupName
+                        : undefined,
                       groups,
                       disabled: !canOperateThreads(selectedThreads),
                     },
@@ -3514,6 +3520,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
                   ? { grouped: !!thread.group, groups: joinableGroups([thread]) ?? [] }
                   : {}),
+                ...chatPlace(thread),
                 branch: thread.branch ?? null,
                 isPinned,
                 isSettled,
