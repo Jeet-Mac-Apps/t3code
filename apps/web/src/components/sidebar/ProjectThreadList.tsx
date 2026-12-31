@@ -38,6 +38,7 @@ import { ChatStatusMark, useChatStatus } from "./ChatStatusMark";
 import { projectLook } from "./projectLooks";
 import { CustomizeDialog } from "./CustomizeDialog";
 import { ProjectGlyph } from "./glyphs";
+import { chatSeries } from "./chatSeries";
 import { arrangeChats, type DropZone, moveChat } from "./chatArrangement";
 import { useSidebarFolders } from "./sidebarFolders";
 import { readThreadDrag, THREAD_DRAG_TYPE, writeThreadDrag } from "./threadDrag";
@@ -280,11 +281,33 @@ export function ProjectThreadList(props: {
     event.stopPropagation();
   };
 
+  // Earlier chats of a series sit under the latest one, unless they still want attention.
+  const series = chatSeries([...props.threads, ...props.allSettledThreads]);
+  const tucked = new Set(
+    [...series.values()]
+      .flat()
+      .filter(
+        (thread) =>
+          !isThreadWorking(thread) &&
+          !thread.hasPendingApprovals &&
+          !thread.hasPendingUserInput &&
+          thread.pinnedAt == null,
+      )
+      .map((thread) => thread.id),
+  );
+  const untucked = (chats: ReadonlyArray<EnvironmentThreadShell>) =>
+    chats.filter((thread) => !tucked.has(thread.id));
+  const [openSeries, setOpenSeries] = useState<ReadonlySet<string>>(new Set());
+
   const working = props.threads.filter(isThreadWorking);
   const idle = props.threads.filter((thread) => !isThreadWorking(thread));
 
   // `siblings` is a folder's chats; the Working and Settled shelves pass none and keep their order.
-  const row = (thread: EnvironmentThreadShell, depth = 0, siblings?: ReadonlyArray<string>) => {
+  const row = (
+    thread: EnvironmentThreadShell,
+    depth = 0,
+    siblings?: ReadonlyArray<string>,
+  ): ReactNode => {
     const ref = scopeThreadRef(thread.environmentId, thread.id);
     const key = scopedThreadKey(ref);
     const local = thread.environmentId === primaryEnvironmentId;
@@ -303,6 +326,13 @@ export function ProjectThreadList(props: {
         </li>
       );
     }
+    const older = series.get(thread.id)?.filter((other) => tucked.has(other.id)) ?? [];
+    const open =
+      openSeries.has(thread.id) ||
+      older.some(
+        (other) =>
+          scopedThreadKey(scopeThreadRef(other.environmentId, other.id)) === props.routeThreadKey,
+      );
     return (
       <li key={key} className="list-none" style={{ paddingLeft: `${depth * 14}px` }}>
         <button
@@ -361,7 +391,32 @@ export function ProjectThreadList(props: {
               }[over.zone],
           )}
         >
-          <span className="min-w-0 flex-1 truncate">{thread.title}</span>
+          <span className="flex min-w-0 flex-1 items-center gap-1">
+            <span className="truncate">{thread.title}</span>
+            {older.length > 0 ? (
+              <span
+                role="button"
+                tabIndex={-1}
+                aria-label={gt`Earlier chats`}
+                aria-expanded={open}
+                className="shrink-0 rounded p-0.5 opacity-35 hover:opacity-100"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setOpenSeries((current) => {
+                    const next = new Set(current);
+                    if (!next.delete(thread.id)) next.add(thread.id);
+                    return next;
+                  });
+                }}
+                onDoubleClick={(event) => event.stopPropagation()}
+              >
+                <ChevronRightIcon
+                  aria-hidden
+                  className={cn("size-3 transition-transform", open && "rotate-90")}
+                />
+              </span>
+            ) : null}
+          </span>
           <RowStatus thread={thread} onContinue={() => void continueInNewChat(thread)} />
           {local ? null : (
             <CloudIcon
@@ -371,6 +426,9 @@ export function ProjectThreadList(props: {
             />
           )}
         </button>
+        {open && older.length > 0 ? (
+          <ul className="flex flex-col gap-px pt-px">{older.map((other) => row(other, 1))}</ul>
+        ) : null}
       </li>
     );
   };
@@ -490,7 +548,7 @@ export function ProjectThreadList(props: {
   };
   const rows = (chats: ReadonlyArray<EnvironmentThreadShell>) => {
     const byKey = new Map(
-      chats.map((thread) => [
+      untucked(chats).map((thread) => [
         scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)),
         thread,
       ]),
@@ -771,6 +829,9 @@ export function ProjectThreadList(props: {
     else pickPath(picked, only);
   };
 
+  const settledShown =
+    props.settledCount - props.allSettledThreads.filter((thread) => tucked.has(thread.id)).length;
+
   return (
     <ul data-chat-list className="flex flex-1 flex-col gap-0.5">
       {[...groups.values()].map((group) => {
@@ -831,14 +892,14 @@ export function ProjectThreadList(props: {
           {working.map((thread) => row(thread))}
         </Section>
       ) : null}
-      {props.settledCount > 0 ? (
+      {settledShown > 0 ? (
         <Section
           label={gt`Settled`}
-          count={props.settledCount}
+          count={settledShown}
           open={props.settledExpanded}
           onToggle={props.onToggleSettled}
         >
-          {props.settledThreads.map((thread) => row(thread))}
+          {untucked(props.settledThreads).map((thread) => row(thread))}
           {props.hiddenSettledCount > 0 ? (
             <li className="list-none">
               <button

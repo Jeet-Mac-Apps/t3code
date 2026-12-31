@@ -1,5 +1,6 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { ProjectThreadList } from "./sidebar/ProjectThreadList";
+import { useContinueInNewChat } from "./sidebar/useContinueInNewChat";
 import { type M, msg, T, useGT, useMessages, plural, part } from "gt-react";
 import { useSearchQueryHistoryStore } from "../searchQueryHistoryStore";
 import { attachSidebarTree } from "../lib/sidebarTree";
@@ -3464,6 +3465,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     },
   );
 
+  const continueInNewChat = useContinueInNewChat();
   const handleThreadContextMenu = useStableCallback(
     (
       threadRef: ScopedThreadRef,
@@ -3533,6 +3535,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   canShareWithGuestAtom(threadRef.environmentId),
                 ),
                 canMoveWorkspace: canMoveThreadWorkspace(thread),
+                canContinueInNewChat: true,
                 canContinueElsewhere:
                   threadCanStartHandoff(thread.handoff) &&
                   readCanMoveThreads(threadRef.environmentId),
@@ -3639,6 +3642,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "move-workspace":
             openThreadWorkspaceDialog(threadRef, "project");
+            return;
+          case "continue-new-chat":
+            void continueInNewChat(thread);
             return;
           case "continue-elsewhere":
             openThreadHandoffDialog(threadRef);

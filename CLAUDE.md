@@ -19,3 +19,4 @@
 - Checks: `effect-tsgo vp check <files>`; types: `effect-tsgo tsc --noEmit -p apps/web`.
 - `ChatStatusMark.tsx` is the one status mark, shared by the sidebar and the Ctrl+Tab list.
 - Claude's tools button (chat header): `apps/server/src/claudeTools/claudeTools.ts` reads costs and flips the switches in `~/.claude/settings.json`; `components/chat/ClaudeToolsButton.tsx` (a small dropdown: search + Enter, pinned (localStorage) and on first, the rest folded). Same switches as `~/.claude/bin/toggle` and Alfred's Kit.
+- Chat series (`sidebar/chatSeries.ts`): "X", "X 1", "X 2" in one project show as the highest number, earlier ones behind a faint arrow (display only; working, waiting or pinned ones stay listed). "Continue in new chat" names the next number and settles the old chat.
