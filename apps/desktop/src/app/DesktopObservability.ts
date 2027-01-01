@@ -39,7 +39,7 @@ import desktopPackageJson from "../../package.json" with { type: "json" };
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 
 const DESKTOP_LOG_FILE_MAX_BYTES = 10 * 1024 * 1024;
-const DESKTOP_LOG_FILE_MAX_FILES = 10;
+const DESKTOP_LOG_FILE_MAX_FILES = 5;
 const DESKTOP_BACKEND_CHILD_LOG_FIBER_ID = "#backend-child";
 const DESKTOP_TRACE_BATCH_WINDOW_MS = 1_000;
 const DESKTOP_BACKEND_OUTPUT_BUFFER_MAX_BYTES = 1024 * 1024;
@@ -702,6 +702,7 @@ const layerTelemetry = Layer.unwrap(
           maxBytes: DESKTOP_LOG_FILE_MAX_BYTES,
           maxFiles: DESKTOP_LOG_FILE_MAX_FILES,
           batchWindowMs: DESKTOP_TRACE_BATCH_WINDOW_MS,
+          compressBackups: true,
         });
         // Unscoped: Electron can exit without closing the app scope, e.g. when the display drops.
         process.once("exit", sink.flushSync);

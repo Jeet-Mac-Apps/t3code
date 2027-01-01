@@ -12,6 +12,8 @@ import * as Option from "effect/Option";
 
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- one short-lived question to a local CLI
 import * as NodeChildProcess from "node:child_process";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- a plain directory watch for the updater
+import * as NodeFS from "node:fs";
 
 import * as Electron from "electron";
 
@@ -50,8 +52,33 @@ function installOnQuit() {
 }
 
 /** The updater script's `--check` succeeds while a newer local build is not installed. */
+// Tells open windows to ask again the moment a build lands: a new installer, or a manual
+// `touch release/.ready`.
+let releaseWatcher: NodeFS.FSWatcher | undefined;
+const watchForBuilds = () => {
+  if (releaseWatcher) return;
+  let settle: NodeJS.Timeout | undefined;
+  try {
+    releaseWatcher = NodeFS.watch(`${process.env.HOME}/Developer/Others/T3Code/release`, () => {
+      clearTimeout(settle);
+      // The installer is written in pieces.
+      // oxlint-disable-next-line effecttsgo/global-timers -- debounces the watcher, outside any Effect
+      settle = setTimeout(() => {
+        for (const window of Electron.BrowserWindow.getAllWindows()) {
+          void window.webContents
+            .executeJavaScript('window.dispatchEvent(new Event("t3-build-ready"))')
+            .catch(() => undefined);
+        }
+      }, 5_000);
+    });
+  } catch {
+    // No release folder yet: the next focus asks again.
+  }
+};
+
 const askForLocalBuild = () =>
   new Promise<boolean>((resolve) => {
+    watchForBuilds();
     NodeChildProcess.execFile(
       "/bin/zsh",
       [updateScriptPath(), "--check"],

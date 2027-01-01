@@ -17,9 +17,13 @@ export function UpdateButton() {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks the updater script whether a newer local build is waiting
   useEffect(() => {
     const check = () => void window.desktopBridge?.openExternal("t3-update://check").then(setBuilt);
+    // No timer: a new installer in release/ sends the event (see ElectronShell).
+    const events = ["focus", "t3-build-ready"] as const;
     check();
-    const timer = setInterval(check, 60 * 1000);
-    return () => clearInterval(timer);
+    for (const event of events) window.addEventListener(event, check);
+    return () => {
+      for (const event of events) window.removeEventListener(event, check);
+    };
   }, []);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks GitHub for the newest release, now and every six hours
   useEffect(() => {

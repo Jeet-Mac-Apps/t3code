@@ -2,7 +2,7 @@
 
 # Fork notes (branch `simple`, public fork `jeet-mac-apps/t3code`, remote `mine`)
 
-- After every checked change, commit and push to `mine` `simple` without asking: no branches, PRs or merges. `.vite-hooks/post-commit` pushes each commit. The fork is public: no keys or personal details.
+- After every checked change, commit and push to `mine` `simple` without asking: no branches or PRs. The only merges are upstream releases. `.vite-hooks/post-commit` pushes each commit. The fork is public: no keys or personal details.
 
 - Build: commit first, then `T3CODE_DESKTOP_VERSION=0.1.18 vp run dist:desktop:dmg:arm64`. `~/Documents/Scripts/update-t3.command` installs the newest DMG in `release/` when T3 Code quits.
 - `native/steady-cursor`: skips redundant `-[NSCursor set]` calls, which are slow with a customised macOS pointer. Loaded by `apps/desktop/src/electron/SteadyCursor.ts`, packaged by `scripts/build-desktop-artifact.ts`.
@@ -20,3 +20,6 @@
 - `ChatStatusMark.tsx` is the one status mark, shared by the sidebar and the Ctrl+Tab list.
 - Claude's tools button (chat header): `apps/server/src/claudeTools/claudeTools.ts` reads costs and flips the switches in `~/.claude/settings.json`; `components/chat/ClaudeToolsButton.tsx` (a small dropdown: search + Enter, pinned (localStorage) and on first, the rest folded). Same switches as `~/.claude/bin/toggle` and Alfred's Kit.
 - Chat series (`sidebar/chatSeries.ts`): "X", "X 1", "X 2" in one project show as the highest number, earlier ones behind a faint arrow (display only; working, waiting or pinned ones stay listed). "Continue in new chat" names the next number and settles the old chat.
+- Upstream is merged, never rebased (`update-t3.command` merges each new stable tag). Base now: nightly `v0.1.19-nightly.20261231.7058`; keep building as 0.1.18 until stable 0.1.19 is merged.
+- The update button has no timer: it asks on focus and when `release/` changes (`ElectronShell.ts`; manual: `touch release/.ready`). `update-t3.command` backs up `statev2.sqlite` before each install.
+- Performance presets are in `performancePresets.ts`: Ultra efficiency = everything lowest/off, Speed = max quality.

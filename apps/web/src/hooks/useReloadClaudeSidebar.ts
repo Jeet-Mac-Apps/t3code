@@ -142,7 +142,7 @@ export function useReloadClaudeSidebar() {
 
   const syncQuietly = useEffectEvent(() => {
     // The next pass tries again, and the reload button reports what is wrong.
-    if (!document.hidden) void sync(false).catch(() => undefined);
+    if (document.hasFocus()) void sync(false).catch(() => undefined);
   });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the sidebar in step with Claude Desktop's files, on a timer and on focus

@@ -24,9 +24,9 @@ const background = (gitSeconds: number, healthMinutes: number, pauseWhenOnBatter
 /** One press sets every control; each stays adjustable afterwards. */
 export const PERFORMANCE_PRESETS = {
   efficiency: {
-    performanceSceneFps: 5,
+    performanceSceneFps: -1,
     performanceIdleSeconds: 30,
-    performanceBlur: true,
+    performanceBlur: false,
     performanceMotion: "off",
     agentPriority: "background",
     agentChangedFilesOnly: true,
@@ -46,12 +46,12 @@ export const PERFORMANCE_PRESETS = {
     backgroundActivity: background(180, 5, false),
   },
   speed: {
-    performanceSceneFps: 20,
-    performanceIdleSeconds: 300,
+    performanceSceneFps: 30,
+    performanceIdleSeconds: 0,
     performanceBlur: true,
     performanceMotion: "full",
     agentPriority: "normal",
-    agentChangedFilesOnly: true,
+    agentChangedFilesOnly: false,
     agentOneHeavyCommand: false,
     responseStreamingMode: "paragraph",
     backgroundActivity: background(30, 1, false),

@@ -29,10 +29,10 @@ import type * as ResourceAttribution from "../resourceTelemetry/ResourceAttribut
 const MEBIBYTE = 1024 * 1024;
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const DEFAULT_MAX_BYTES = 10 * MEBIBYTE;
-const DEFAULT_MAX_FILES = 10;
+const DEFAULT_MAX_FILES = 3;
 const DEFAULT_BATCH_WINDOW_MS = 1_000;
-const DEFAULT_MAX_TOTAL_BYTES = 512 * MEBIBYTE;
-const DEFAULT_MAX_AGE_MS = 14 * DAY_MS;
+const DEFAULT_MAX_TOTAL_BYTES = 128 * MEBIBYTE;
+const DEFAULT_MAX_AGE_MS = 7 * DAY_MS;
 const DEFAULT_RETENTION_CHECK_INTERVAL_MS = 5 * 60 * 1_000;
 const FLUSH_THRESHOLD_BYTES = MEBIBYTE;
 const FLUSH_THRESHOLD_RECORDS = 512;
@@ -674,6 +674,7 @@ export const makeEventNdjsonLogStore = Effect.fnUntraced(function* (
       filePath,
       maxBytes: resolved.maxBytes,
       maxFiles: resolved.maxFiles,
+      compressBackups: true,
     }).pipe(
       Effect.provideService(FileSystem.FileSystem, fs),
       Effect.provideService(Path.Path, path),
